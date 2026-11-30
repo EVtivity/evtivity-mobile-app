@@ -74,7 +74,7 @@ const defaultBrand = {
   easProjectId: 'a38c536f-3b16-4d02-b070-31fe6117b892',
   // Languages offered in the app. First entry is the default. A white-label
   // brand can narrow this (e.g. ['en'] or ['en', 'es']).
-  languages: ['en', 'es', 'zh', 'de', 'ko', 'zh-TW'],
+  languages: ['en', 'es', 'zh', 'de', 'zh-TW'],
   // Empty = derive the legal links from the operator's CSMS portal URL (the
   // pages live at the portal's /terms-of-service and /privacy-policy). A
   // white-label brand can hardcode full URLs here to override that.

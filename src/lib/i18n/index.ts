@@ -18,7 +18,6 @@ export const LANGUAGE_LABELS: Record<LanguageCode, string> = {
   es: 'Español',
   zh: '简体中文',
   de: 'Deutsch',
-  ko: '한국어',
   'zh-TW': '繁體中文',
 };
 
@@ -30,7 +29,6 @@ const LOADERS: Record<LanguageCode, () => Record<string, unknown>> = {
   es: () => require('./es.json') as Record<string, unknown>,
   zh: () => require('./zh.json') as Record<string, unknown>,
   de: () => require('./de.json') as Record<string, unknown>,
-  ko: () => require('./ko.json') as Record<string, unknown>,
   'zh-TW': () => require('./zh-TW.json') as Record<string, unknown>,
 };
 

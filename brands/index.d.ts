@@ -33,7 +33,7 @@ export interface BrandColors {
 
 // A language the CSMS supports. The mobile app ships catalogues for all of
 // these; a brand enables a subset via Brand.languages.
-export type LanguageCode = 'en' | 'de' | 'es' | 'ko' | 'zh' | 'zh-TW';
+export type LanguageCode = 'en' | 'de' | 'es' | 'zh' | 'zh-TW';
 
 export interface Brand {
   name: string;

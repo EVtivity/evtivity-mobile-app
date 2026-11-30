@@ -21,9 +21,8 @@ Driver-facing mobile app for the EVtivity EV charging platform. It mirrors the
 web driver portal as native iOS and Android, not a web view. The app is fully
 self-contained: API client, types, state, i18n, and UI live in this repo with no
 shared package and no cross-repo dependency. It talks to the EVtivity REST API
-(`/v1/portal/*`) over Bearer auth at the active brand's `apiUrl`. It ships six
-languages: English, Spanish, Simplified Chinese, German, Korean, and Traditional
-Chinese.
+(`/v1/portal/*`) over Bearer auth at the active brand's `apiUrl`. It ships five
+languages: English, Spanish, Simplified Chinese, German, and Traditional Chinese.
 
 The app is white-label. An operator forks the repo, adds a brand under
 `brands/`, sets `ACTIVE_BRAND`, and ships to the App Store and Play Store under

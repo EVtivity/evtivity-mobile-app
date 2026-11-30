@@ -2,16 +2,15 @@
 // SPDX-License-Identifier: BUSL-1.1
 
 // TC-AI-DR-UI-07: the driver AI support keys exist and are filled in every
-// language, and the Chinese and Korean texts use the driver terms.
+// language, and the Chinese texts use the driver terms.
 
 import en from '../en.json';
 import de from '../de.json';
 import es from '../es.json';
-import ko from '../ko.json';
 import zh from '../zh.json';
 import zhTW from '../zh-TW.json';
 
-const LOCALES: Record<string, unknown> = { en, de, es, ko, zh, 'zh-TW': zhTW };
+const LOCALES: Record<string, unknown> = { en, de, es, zh, 'zh-TW': zhTW };
 
 function flatten(node: unknown, prefix = ''): [string, string][] {
   if (typeof node === 'string') return [[prefix, node]];
@@ -115,12 +114,6 @@ describe('TC-AI-DR-UI-07 driver AI support locales', () => {
     expect(flatten(zhTW).filter(([, text]) => text.includes('司機'))).toEqual([]);
     expect(value(zhTW, 'ai.dataNotice.body')).toContain('駕駛員');
     expect(value(zhTW, 'support.ai.dataNotice.body')).toContain('駕駛員');
-  });
-
-  it('calls a driver 운전자 in Korean, never 드라이버', () => {
-    expect(flatten(ko).filter(([, text]) => text.includes('드라이버'))).toEqual([]);
-    expect(value(ko, 'ai.dataNotice.body')).toContain('운전자');
-    expect(value(ko, 'support.ai.dataNotice.body')).toContain('운전자');
   });
 });
 

@@ -109,7 +109,7 @@ describe('no baked brand on iOS, defaults supply everything', () => {
     expect(cfg.API_BASE_URL).toBe('http://127.0.0.1:8000');
   });
   it('enables every shipped language when neither source lists any', () => {
-    expect(cfg.ENABLED_LANGUAGES).toEqual(['en', 'es', 'zh', 'de', 'ko', 'zh-TW']);
+    expect(cfg.ENABLED_LANGUAGES).toEqual(['en', 'es', 'zh', 'de', 'zh-TW']);
   });
   it('derives legal URLs from the portal, or empty when absent', () => {
     expect(cfg.resolveLegalUrls('https://portal.test/')).toEqual({

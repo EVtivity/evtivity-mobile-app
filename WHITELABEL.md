@@ -16,19 +16,19 @@ your brand object.
 
 2. Edit the fields on your new brand object:
 
-   | Field                              | What to set                                                                                                                                                                   |
-   | ---------------------------------- | ----------------------------------------------------------------------------------------------------------------------------------------------------------------------------- |
-   | `name`                             | Display name shown under the icon and in stores.                                                                                                                              |
-   | `slug`                             | Unique short id. Matches the registry key and `ACTIVE_BRAND`.                                                                                                                 |
-   | `scheme`                           | URL scheme for deep links (`acme://`). Lowercase, no spaces. With Adyen, list it in the CSMS setting `mobile.app.urlSchemes` (iOS card 3D Secure returns to it).              |
-   | `iosBundleId`                      | Your reverse-DNS iOS bundle identifier (`com.acme.driver`).                                                                                                                   |
-   | `androidPackage`                   | Your Android package name (`com.acme.driver`). With Adyen, list it in the CSMS setting `mobile.app.androidPackageNames` (Android card 3D Secure returns to it).               |
-   | `apiUrl`                           | Base URL of your EVtivity API deployment.                                                                                                                                     |
-   | `easProjectId`                     | Your Expo EAS project id. Required to mint push tokens.                                                                                                                       |
-   | `termsUrl` / `privacyUrl`          | Full URLs to your legal pages. Leave empty to derive them from your CSMS portal.                                                                                              |
-   | `languages`                        | Languages offered in the app, from `en`, `es`, `zh`, `de`, `ko`, `zh-TW`. The first entry is the default for a fresh install. Omit to offer all. See [Languages](#languages). |
-   | `colors`                           | Light and dark palettes. See below.                                                                                                                                           |
-   | `icon` / `adaptiveIcon` / `splash` | Asset paths, default to `./assets/*`.                                                                                                                                         |
+   | Field                              | What to set                                                                                                                                                             |
+   | ---------------------------------- | ----------------------------------------------------------------------------------------------------------------------------------------------------------------------- |
+   | `name`                             | Display name shown under the icon and in stores.                                                                                                                        |
+   | `slug`                             | Unique short id. Matches the registry key and `ACTIVE_BRAND`.                                                                                                           |
+   | `scheme`                           | URL scheme for deep links (`acme://`). Lowercase, no spaces. With Adyen, list it in the CSMS setting `mobile.app.urlSchemes` (iOS card 3D Secure returns to it).        |
+   | `iosBundleId`                      | Your reverse-DNS iOS bundle identifier (`com.acme.driver`).                                                                                                             |
+   | `androidPackage`                   | Your Android package name (`com.acme.driver`). With Adyen, list it in the CSMS setting `mobile.app.androidPackageNames` (Android card 3D Secure returns to it).         |
+   | `apiUrl`                           | Base URL of your EVtivity API deployment.                                                                                                                               |
+   | `easProjectId`                     | Your Expo EAS project id. Required to mint push tokens.                                                                                                                 |
+   | `termsUrl` / `privacyUrl`          | Full URLs to your legal pages. Leave empty to derive them from your CSMS portal.                                                                                        |
+   | `languages`                        | Languages offered in the app, from `en`, `es`, `zh`, `de`, `zh-TW`. The first entry is the default for a fresh install. Omit to offer all. See [Languages](#languages). |
+   | `colors`                           | Light and dark palettes. See below.                                                                                                                                     |
+   | `icon` / `adaptiveIcon` / `splash` | Asset paths, default to `./assets/*`.                                                                                                                                   |
 
 3. Register the brand in the `brands` map in the same file:
 
@@ -96,11 +96,11 @@ and scheme of every registered brand. Run it after you change a palette.
 ## Languages
 
 The app ships full translations for every language the CSMS supports: `en`
-(English), `es` (Español), `zh` (简体中文), `de` (Deutsch), `ko` (한국어), and
-`zh-TW` (繁體中文).
+(English), `es` (Español), `zh` (简体中文), `de` (Deutsch), and `zh-TW`
+(繁體中文).
 
 Set `languages` on your brand to the subset you want to offer. The first entry
-is the default for a fresh install. Omit the field to offer all six.
+is the default for a fresh install. Omit the field to offer all five.
 
 ```js
 languages: ['en', 'es'],   // English + Spanish, English is the default

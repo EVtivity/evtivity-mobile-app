@@ -15,7 +15,6 @@ import { DEFAULT_PASSWORD_POLICY } from '@/lib/password-policy';
 import de from '@/lib/i18n/de.json';
 import en from '@/lib/i18n/en.json';
 import es from '@/lib/i18n/es.json';
-import ko from '@/lib/i18n/ko.json';
 import zh from '@/lib/i18n/zh.json';
 import zhTW from '@/lib/i18n/zh-TW.json';
 
@@ -91,7 +90,7 @@ describe('PasswordRules', () => {
 });
 
 describe('password and sign-in error copy', () => {
-  const locales = { de, en, es, ko, zh, 'zh-TW': zhTW };
+  const locales = { de, en, es, zh, 'zh-TW': zhTW };
 
   it.each(Object.entries(locales))('%s has every password rule and error message', (_, l) => {
     expect(l.auth.passwordNeeds).toBeTruthy();

@@ -140,7 +140,7 @@ describe('apiErrorMessage', () => {
     const err = new ApiError(504, { error: 'English text', code: 'STATUS_CHECK_TIMEOUT' });
     expect(apiErrorMessage(err, tr)).toBe('Zeitüberschreitung bei der Statusabfrage.');
   });
-  const LANGS = ['en', 'es', 'zh', 'de', 'ko', 'zh-TW'];
+  const LANGS = ['en', 'es', 'zh', 'de', 'zh-TW'];
   const CODES: [string, number][] = [
     ['FLEET_CREDIT_LIMIT_REACHED', 402],
     ['PAYMENT_METHOD_REQUIRED', 400],
@@ -170,7 +170,7 @@ describe('apiErrorMessage', () => {
       return typeof value === 'string' ? value : key;
     };
 
-  it.each(['en', 'de', 'es', 'ko', 'zh', 'zh-TW'])(
+  it.each(['en', 'de', 'es', 'zh', 'zh-TW'])(
     'never shows the English server message of a portal refusal (%s)',
     (lang) => {
       const tl = localeT(lang);
@@ -205,8 +205,8 @@ describe('apiErrorMessage', () => {
     expect(apiErrorMessage(v({ details: { phone: 'x' } }), localeT('en'), 'en')).toBe(
       'Check the highlighted fields.',
     );
-    expect(apiErrorMessage(v({}), localeT('ko'), 'ko')).toBe(
-      localeT('ko')('errors.VALIDATION_ERROR'),
+    expect(apiErrorMessage(v({}), localeT('zh'), 'zh')).toBe(
+      localeT('zh')('errors.VALIDATION_ERROR'),
     );
     // A missing top-level field: Ajv's empty path leaves `details` out, the
     // error names the field.
@@ -284,9 +284,9 @@ describe('getApiErrorFieldDetails', () => {
   it('names a missing top-level field from a VALIDATION_ERROR reply only', () => {
     const error = "body must have required property 'password'";
     expect(
-      getApiErrorFieldDetails(new ApiError(400, { error, code: 'VALIDATION_ERROR' }), t, 'ko'),
+      getApiErrorFieldDetails(new ApiError(400, { error, code: 'VALIDATION_ERROR' }), t, 'zh'),
     ).toEqual({ password: 'fieldErrors.required' });
-    expect(getApiErrorFieldDetails(new ApiError(400, { error, code: 'OTHER' }), t, 'ko')).toEqual(
+    expect(getApiErrorFieldDetails(new ApiError(400, { error, code: 'OTHER' }), t, 'zh')).toEqual(
       {},
     );
   });

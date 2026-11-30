@@ -162,12 +162,12 @@ it('asks the driver to check the inbox, then goes back to sign in', async () => 
 });
 
 it('sends the language the app shows', async () => {
-  mockAppLanguage = 'ko';
+  mockAppLanguage = 'zh-TW';
   mockRegister.mockResolvedValue(undefined);
   try {
     await fillAndSubmit();
     await waitFor(() =>
-      expect(mockRegister).toHaveBeenCalledWith(expect.objectContaining({ language: 'ko' })),
+      expect(mockRegister).toHaveBeenCalledWith(expect.objectContaining({ language: 'zh-TW' })),
     );
   } finally {
     mockAppLanguage = 'en';

@@ -5,11 +5,10 @@ import { VEHICLE_BODY_TYPES, VEHICLE_COLORS, isVehicleBodyType } from '../vehicl
 import en from '../i18n/en.json';
 import de from '../i18n/de.json';
 import es from '../i18n/es.json';
-import ko from '../i18n/ko.json';
 import zh from '../i18n/zh.json';
 import zhTW from '../i18n/zh-TW.json';
 
-const LOCALES = { en, de, es, ko, zh, 'zh-TW': zhTW } as const;
+const LOCALES = { en, de, es, zh, 'zh-TW': zhTW } as const;
 
 describe('vehicle body types', () => {
   it('lists the CSMS body types in the CSMS order', () => {

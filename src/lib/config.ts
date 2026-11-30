@@ -91,7 +91,7 @@ export const APP_NAME = BRAND.name;
 
 // Every language the app ships a catalogue for. Order is the display order in
 // the picker. A brand enables a subset via brand.languages.
-export const SUPPORTED_LANGUAGES = ['en', 'es', 'zh', 'de', 'ko', 'zh-TW'] as const;
+export const SUPPORTED_LANGUAGES = ['en', 'es', 'zh', 'de', 'zh-TW'] as const;
 export type LanguageCode = (typeof SUPPORTED_LANGUAGES)[number];
 
 // Languages this brand enables, validated against the shipped catalogues. Falls

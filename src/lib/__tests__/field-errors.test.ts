@@ -4,7 +4,6 @@
 import en from '@/lib/i18n/en.json';
 import de from '@/lib/i18n/de.json';
 import es from '@/lib/i18n/es.json';
-import ko from '@/lib/i18n/ko.json';
 import zh from '@/lib/i18n/zh.json';
 import zhTW from '@/lib/i18n/zh-TW.json';
 import { isEnglishLanguage, localizeFieldError, localizeFieldErrors } from '@/lib/field-errors';
@@ -63,7 +62,7 @@ describe('localizeFieldError', () => {
     ['must NOT have fewer than 1 items', 'tooFew', '1'],
     ['must NOT have more than 5 items', 'tooMany', '5'],
   ])('maps "%s" with its limit', (message, key, n) => {
-    expect(localizeFieldError(` ${message} `, t, 'ko')).toBe(
+    expect(localizeFieldError(` ${message} `, t, 'zh')).toBe(
       `fieldErrors.${key}:${JSON.stringify({ n })}`,
     );
   });
@@ -90,10 +89,10 @@ describe('localizeFieldError', () => {
 
   it('has every field message in all six languages', () => {
     const keys = Object.keys(en.fieldErrors).sort();
-    for (const locale of [de, es, ko, zh, zhTW]) {
+    for (const locale of [de, es, zh, zhTW]) {
       expect(Object.keys(locale.fieldErrors).sort()).toEqual(keys);
     }
-    for (const locale of [en, de, es, ko, zh, zhTW]) {
+    for (const locale of [en, de, es, zh, zhTW]) {
       for (const code of [
         'UNAUTHORIZED',
         'NOT_FOUND',
@@ -146,7 +145,7 @@ describe('localizeFieldErrors', () => {
         { email: 'must match format "email"' },
         "body must have required property 'email'",
         t,
-        'ko',
+        'zh',
       ),
     ).toEqual({ email: 'fieldErrors.email' });
   });

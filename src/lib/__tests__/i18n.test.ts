@@ -9,7 +9,7 @@ jest.mock('@react-native-async-storage/async-storage', () => ({
   default: { getItem: jest.fn(), setItem: jest.fn() },
 }));
 jest.mock('@/lib/config', () => ({
-  SUPPORTED_LANGUAGES: ['en', 'es', 'zh', 'de', 'ko', 'zh-TW'],
+  SUPPORTED_LANGUAGES: ['en', 'es', 'zh', 'de', 'zh-TW'],
   ENABLED_LANGUAGES: ['en', 'es', 'de'],
   DEFAULT_LANGUAGE: 'en',
 }));
@@ -223,10 +223,10 @@ describe('lazy catalogue loading', () => {
     await bootstrapLanguage();
     expect(i18n.language).toBe('zh');
   });
-  it('loads the Korean catalogue on demand', async () => {
+  it('falls back to English for a stored language the app no longer has', async () => {
     store.getItem.mockResolvedValue('ko');
     await bootstrapLanguage();
-    expect(i18n.language).toBe('ko');
+    expect(i18n.language).toBe('en');
   });
   it('loads the traditional Chinese catalogue on demand', async () => {
     store.getItem.mockResolvedValue(null);
