@@ -143,6 +143,7 @@ describe('apiErrorMessage', () => {
   const LANGS = ['en', 'es', 'zh', 'de', 'zh-TW'];
   const CODES: [string, number][] = [
     ['FLEET_CREDIT_LIMIT_REACHED', 402],
+    ['FLEET_USAGE_LIMIT_REACHED', 402],
     ['PAYMENT_METHOD_REQUIRED', 400],
     ['AUTOCHARGE_CLAIM_REQUIRED', 409],
     ['VEHICLE_ID_IN_USE', 409],
