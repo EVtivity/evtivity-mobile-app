@@ -734,6 +734,7 @@
     "PAYMENT_PREAUTH_FAILED": "Payment authorization declined",
     "FLEET_CREDIT_LIMIT_REACHED": "The credit limit of the fleet your charging is billed to is reached. Contact your fleet manager.",
     "FLEET_USAGE_LIMIT_REACHED": "A usage limit of the fleet your charging is billed to is reached. Contact your fleet manager.",
+    "FLEET_CHARGE_SCOPE_NOT_ALLOWED": "Your fleet does not allow charging at this station. Contact your fleet manager.",
     "PAYMENT_METHOD_REQUIRED": "Add a new payment method and try again.",
     "PAYMENT_METHOD_NOT_FOUND": "Payment method not found",
     "PAYMENT_METHOD_IN_USE": "Payment method is in use by an active charging session",

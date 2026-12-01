@@ -734,6 +734,7 @@
     "PAYMENT_PREAUTH_FAILED": "Autorización de pago rechazada",
     "FLEET_CREDIT_LIMIT_REACHED": "Se alcanzó el límite de crédito de la flota a la que se factura su carga. Contacte al responsable de su flota.",
     "FLEET_USAGE_LIMIT_REACHED": "Se alcanzó un límite de uso de la flota a la que se factura su carga. Contacte al responsable de su flota.",
+    "FLEET_CHARGE_SCOPE_NOT_ALLOWED": "Su flota no permite cargar en esta estación. Contacte al responsable de su flota.",
     "PAYMENT_METHOD_REQUIRED": "Agregue un nuevo método de pago e inténtelo de nuevo.",
     "PAYMENT_METHOD_NOT_FOUND": "Método de pago no encontrado",
     "PAYMENT_METHOD_IN_USE": "El método de pago está en uso por una sesión de carga activa",
