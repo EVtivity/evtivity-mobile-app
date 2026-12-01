@@ -3,6 +3,7 @@
 
 import React from 'react';
 import { View, Pressable } from 'react-native';
+import { useTranslation } from 'react-i18next';
 import { Text } from './Text';
 import { Button } from './Button';
 import { CardSurface } from './surface';
@@ -34,6 +35,7 @@ interface PendingState {
 // and only proceeds when the user taps the confirm button. Renders a centered
 // glass card over a dim backdrop.
 export function ConfirmProvider({ children }: { children: React.ReactNode }): React.JSX.Element {
+  const { t } = useTranslation();
   const surfaceVars = useSurfaceTextVars();
   const [pending, setPending] = React.useState<PendingState | null>(null);
 
@@ -79,14 +81,14 @@ export function ConfirmProvider({ children }: { children: React.ReactNode }): Re
               <View className="flex-row gap-3">
                 <View className="flex-1">
                   <Button
-                    title={opts?.cancelText ?? 'Cancel'}
+                    title={opts?.cancelText ?? t('common.cancel')}
                     variant="secondary"
                     onPress={() => settle(false)}
                   />
                 </View>
                 <View className="flex-1">
                   <Button
-                    title={opts?.confirmText ?? 'Confirm'}
+                    title={opts?.confirmText ?? t('common.confirm')}
                     variant={opts?.destructive === false ? 'primary' : 'destructive'}
                     onPress={() => settle(true)}
                   />
