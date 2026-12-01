@@ -5,7 +5,7 @@ import React from 'react';
 import { View, Pressable } from 'react-native';
 import { useRouter, type Href } from 'expo-router';
 import { useTranslation } from 'react-i18next';
-import { Zap, ChevronRight, Pause, type LucideIcon } from '@/components/icons';
+import { Zap, ChevronRight, Pause, Users, type LucideIcon } from '@/components/icons';
 import {
   Screen,
   Text,
@@ -26,6 +26,7 @@ import { usePullToRefresh } from '@/lib/use-pull-to-refresh';
 import { formatEnergyWh } from '@/lib/format';
 import { notifyError } from '@/lib/haptics';
 import { useActiveSessions, useRecentSessions, useStopSession } from '@/features/sessions';
+import { useFleetInvitations } from '@/features/fleet-invitations';
 import { apiErrorMessage } from '@/lib/api';
 
 function QuickAction({
@@ -74,6 +75,7 @@ export default function HomeScreen(): React.JSX.Element {
   const active = useActiveSessions();
   const recent = useRecentSessions(3);
   const stop = useStopSession();
+  const invitationCount = useFleetInvitations().data?.length ?? 0;
 
   const homeCards = useHomeCards((s) => s.cards);
   const loadHomeCards = useHomeCards((s) => s.load);
@@ -136,6 +138,22 @@ export default function HomeScreen(): React.JSX.Element {
           {t('home.readyToCharge')}
         </Text>
       </View>
+
+      {invitationCount > 0 ? (
+        <Card
+          testID="home-fleet-invitations-notice"
+          className="flex-row items-center gap-3 border border-info/30"
+          onPress={() => router.push('/account/fleet-invitations')}
+        >
+          <View className="h-11 w-11 items-center justify-center rounded-2xl bg-info/14">
+            <Users size={22} color={hsl('info')} />
+          </View>
+          <Text weight="semibold" className="flex-1 text-sm">
+            {t('fleetInvitations.notice', { count: invitationCount })}
+          </Text>
+          <ChevronRight size={20} color={hsl('mutedForeground')} />
+        </Card>
+      ) : null}
 
       {activeSession != null ? (
         <Card className="gap-3 border border-success/30">

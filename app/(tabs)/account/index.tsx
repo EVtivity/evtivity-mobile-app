@@ -18,8 +18,10 @@ import {
   Star,
   LifeBuoy,
   Info,
+  Users,
+  ChevronRight,
 } from '@/components/icons';
-import { Screen, Text, Card, ListRow, Button } from '@/components/ui';
+import { Screen, Text, Card, ListRow, Button, Badge } from '@/components/ui';
 import { AppHeader } from '@/components/AppHeader';
 import { useAuth } from '@/lib/auth';
 import { hsl } from '@/lib/theme';
@@ -27,6 +29,7 @@ import { formatDate } from '@/lib/format';
 import { DriverAvatar } from '@/components/DriverAvatar';
 import { useDriverAvatar } from '@/features/avatar';
 import { useFleetEnabled, useSupportEnabled } from '@/features/app-info';
+import { useFleetInvitations } from '@/features/fleet-invitations';
 
 export default function AccountScreen(): React.JSX.Element {
   const { t } = useTranslation();
@@ -36,6 +39,10 @@ export default function AccountScreen(): React.JSX.Element {
   const avatar = useDriverAvatar();
   const supportEnabled = useSupportEnabled();
   const fleetEnabled = useFleetEnabled();
+  const invitations = useFleetInvitations();
+  // The row shows once the list has loaded (a server without invitations
+  // answers 404), with the open count when there is one.
+  const invitationCount = invitations.data?.length ?? 0;
 
   const fullName = driver != null ? `${driver.firstName} ${driver.lastName}`.trim() : '';
 
@@ -121,6 +128,27 @@ export default function AccountScreen(): React.JSX.Element {
           left={<FileText size={20} color={hsl('mutedForeground')} />}
           onPress={() => router.push('/account/invoices')}
         />
+        {fleetEnabled && invitations.isSuccess ? (
+          <ListRow
+            testID="account-row-fleet-invitations"
+            className="border-t border-muted-foreground/30"
+            title={t('fleetInvitations.title')}
+            left={<Users size={20} color={hsl('mutedForeground')} />}
+            right={
+              invitationCount > 0 ? (
+                <View className="flex-row items-center gap-2">
+                  <Badge
+                    testID="account-fleet-invitations-count"
+                    label={String(invitationCount)}
+                    variant="info"
+                  />
+                  <ChevronRight size={18} color={hsl('mutedForeground')} />
+                </View>
+              ) : undefined
+            }
+            onPress={() => router.push('/account/fleet-invitations')}
+          />
+        ) : null}
         <ListRow
           testID="account-row-rfid"
           className="border-t border-muted-foreground/30"
