@@ -762,7 +762,9 @@
     "UNSUPPORTED_MEDIA_TYPE": "不支持的内容类型",
     "RFID_SELF_SERVICE_DISABLED": "您的 RFID 卡由运营商管理。如需添加、更改、停用或移除卡片，请联系运营商。",
     "NOTIFICATION_EVENT_MANDATORY": "运营商要求在此渠道接收此通知，因此无法关闭",
-    "TOKEN_MANAGED_BY_FLEET": "此 RFID 卡属于您的车队。如需更改，请联系您的车队。"
+    "TOKEN_MANAGED_BY_FLEET": "此 RFID 卡属于您的车队。如需更改，请联系您的车队。",
+    "FLEET_INVITATION_NOT_FOUND": "未找到该车队邀请。",
+    "FLEET_INVITATION_NOT_PENDING": "此邀请已不再有效。它已被接受、拒绝、撤销或已过期。"
   },
   "fleetBilling": {
     "billedTo": "记账到 {{fleet}}",
@@ -787,6 +789,26 @@
     "memberSessionLine": "经由 {{fleet}} 向您开票：{{state}}",
     "invoice": "发票",
     "memberPaymentMethodsNote": "您的充电费用每月经由 {{fleet}} 向您开票，充电无需支付方式。"
+  },
+  "fleetInvitations": {
+    "title": "车队邀请",
+    "loadFailed": "无法加载邀请。",
+    "empty": "您没有待处理的车队邀请。",
+    "accept": "接受",
+    "decline": "拒绝",
+    "accepted": "您已加入车队。",
+    "declined": "已拒绝邀请。",
+    "acceptTitle": "加入车队",
+    "acceptConfirm": "您将成为车队成员。车队管理员可以看到您的姓名以及由车队付费的充电会话。只有车队管理员或运营商可以将您移出车队。",
+    "declineTitle": "拒绝邀请",
+    "declineConfirm": "邀请将关闭并通知发送人。以后加入需要新的邀请。",
+    "billingCard": "加入后，您使用自己的支付方式支付充电费用。",
+    "billingFleet": "加入后，您的充电费用由 {{fleet}} 支付。您不需要支付卡。",
+    "billingMember": "加入后，您的充电费用记入 {{fleet}} 的账户，并每月向您开具发票。",
+    "company": "公司：{{company}}",
+    "invitedBy": "邀请人：{{name}}",
+    "expires": "{{date}} 过期",
+    "notice": "待处理的车队邀请：{{count}}。点按以回复。"
   },
   "ai": {
     "dataNotice": {

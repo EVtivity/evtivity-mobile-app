@@ -171,3 +171,55 @@ describe('member invoice locales', () => {
     }
   });
 });
+
+// The Fleet Invitations screen, its Account row and Home notice, and the two
+// refusals of an answer.
+const INVITATION_KEYS = [
+  ...flatten(value(en, 'fleetInvitations')).map(([k]) => `fleetInvitations.${k}`),
+  'errors.FLEET_INVITATION_NOT_FOUND',
+  'errors.FLEET_INVITATION_NOT_PENDING',
+];
+
+describe('fleet invitation locales', () => {
+  it('has the fleet invitation keys in English', () => {
+    expect(INVITATION_KEYS).toEqual(
+      expect.arrayContaining([
+        'fleetInvitations.title',
+        'fleetInvitations.empty',
+        'fleetInvitations.acceptConfirm',
+        'fleetInvitations.declineConfirm',
+        'fleetInvitations.billingMember',
+        'fleetInvitations.notice',
+      ]),
+    );
+  });
+
+  it.each(Object.keys(LOCALES))('has every fleet invitation key filled in %s', (lang) => {
+    const missing = INVITATION_KEYS.filter((key) => {
+      const text = value(LOCALES[lang], key);
+      return typeof text !== 'string' || text.trim() === '';
+    });
+    expect(missing).toEqual([]);
+  });
+
+  it('has no fleet invitation key in another language that English lacks', () => {
+    const enKeys = new Set(INVITATION_KEYS);
+    for (const [lang, locale] of Object.entries(LOCALES)) {
+      const extra = flatten(value(locale, 'fleetInvitations'))
+        .map(([k]) => `fleetInvitations.${k}`)
+        .filter((k) => !enKeys.has(k));
+      expect([lang, extra]).toEqual([lang, []]);
+    }
+  });
+
+  it('keeps the placeholders of every fleet invitation text', () => {
+    const placeholders = (text: unknown): string[] =>
+      typeof text === 'string' ? (text.match(/\{\{\w+\}\}/g) ?? []).sort() : [];
+    for (const [lang, locale] of Object.entries(LOCALES)) {
+      const wrong = INVITATION_KEYS.filter(
+        (key) => placeholders(value(locale, key)).join() !== placeholders(value(en, key)).join(),
+      );
+      expect([lang, wrong]).toEqual([lang, []]);
+    }
+  });
+});

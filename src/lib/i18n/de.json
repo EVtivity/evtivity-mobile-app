@@ -762,7 +762,9 @@
     "UNSUPPORTED_MEDIA_TYPE": "Nicht unterstützter Inhaltstyp",
     "RFID_SELF_SERVICE_DISABLED": "Ihr Betreiber verwaltet Ihre RFID-Karten. Wenden Sie sich an den Betreiber, um eine Karte hinzuzufügen, zu ändern, zu deaktivieren oder zu entfernen.",
     "NOTIFICATION_EVENT_MANDATORY": "Dein Betreiber schreibt diese Benachrichtigung auf diesem Kanal vor, daher kann sie nicht deaktiviert werden",
-    "TOKEN_MANAGED_BY_FLEET": "Diese RFID-Karte gehört Ihrer Flotte. Wenden Sie sich an Ihre Flotte, um sie zu ändern."
+    "TOKEN_MANAGED_BY_FLEET": "Diese RFID-Karte gehört Ihrer Flotte. Wenden Sie sich an Ihre Flotte, um sie zu ändern.",
+    "FLEET_INVITATION_NOT_FOUND": "Die Flotteneinladung wurde nicht gefunden.",
+    "FLEET_INVITATION_NOT_PENDING": "Diese Einladung ist nicht mehr offen. Sie wurde angenommen, abgelehnt, widerrufen oder ist abgelaufen."
   },
   "fleetBilling": {
     "billedTo": "Abgerechnet über {{fleet}}",
@@ -787,6 +789,26 @@
     "memberSessionLine": "Dir in Rechnung gestellt über {{fleet}}: {{state}}",
     "invoice": "Rechnung",
     "memberPaymentMethodsNote": "Dein Laden wird dir monatlich über {{fleet}} in Rechnung gestellt. Zum Laden brauchst du keine Zahlungsmethode."
+  },
+  "fleetInvitations": {
+    "title": "Flotteneinladungen",
+    "loadFailed": "Die Einladung konnte nicht geladen werden.",
+    "empty": "Du hast keine offenen Flotteneinladungen.",
+    "accept": "Annehmen",
+    "decline": "Ablehnen",
+    "accepted": "Du bist der Flotte beigetreten.",
+    "declined": "Einladung abgelehnt.",
+    "acceptTitle": "Der Flotte beitreten",
+    "acceptConfirm": "Du wirst Mitglied der Flotte. Der Flottenmanager sieht deinen Namen und die Ladevorgänge, die die Flotte bezahlt. Nur der Flottenmanager oder der Betreiber kann dich aus der Flotte entfernen.",
+    "declineTitle": "Einladung ablehnen",
+    "declineConfirm": "Die Einladung wird geschlossen und der Absender benachrichtigt. Für einen späteren Beitritt brauchst du eine neue Einladung.",
+    "billingCard": "Nach dem Beitritt bezahlst du deine Ladevorgänge mit deiner eigenen Zahlungsmethode.",
+    "billingFleet": "Nach dem Beitritt werden deine Ladevorgänge {{fleet}} in Rechnung gestellt. Du brauchst keine Zahlungskarte.",
+    "billingMember": "Nach dem Beitritt werden deine Ladevorgänge über das Konto von {{fleet}} abgerechnet und dir monatlich in Rechnung gestellt.",
+    "company": "Unternehmen: {{company}}",
+    "invitedBy": "Eingeladen von {{name}}",
+    "expires": "Läuft am {{date}} ab",
+    "notice": "Offene Flotteneinladungen: {{count}}. Tippe, um zu antworten."
   },
   "ai": {
     "dataNotice": {

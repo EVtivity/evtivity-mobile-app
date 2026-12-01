@@ -762,7 +762,9 @@
     "UNSUPPORTED_MEDIA_TYPE": "不支援的內容類型",
     "RFID_SELF_SERVICE_DISABLED": "您的 RFID 卡由營運商管理。如需新增、變更、停用或移除卡片，請聯絡營運商。",
     "NOTIFICATION_EVENT_MANDATORY": "營運商要求在此管道接收此通知，因此無法關閉",
-    "TOKEN_MANAGED_BY_FLEET": "此 RFID 卡屬於您的車隊。如需變更，請聯絡您的車隊。"
+    "TOKEN_MANAGED_BY_FLEET": "此 RFID 卡屬於您的車隊。如需變更，請聯絡您的車隊。",
+    "FLEET_INVITATION_NOT_FOUND": "找不到該車隊邀請。",
+    "FLEET_INVITATION_NOT_PENDING": "此邀請已不再有效。它已被接受、拒絕、撤銷或已過期。"
   },
   "fleetBilling": {
     "billedTo": "記帳到 {{fleet}}",
@@ -787,6 +789,26 @@
     "memberSessionLine": "透過 {{fleet}} 向您開立發票：{{state}}",
     "invoice": "發票",
     "memberPaymentMethodsNote": "您的充電費用每月透過 {{fleet}} 向您開立發票，充電無需支付方式。"
+  },
+  "fleetInvitations": {
+    "title": "車隊邀請",
+    "loadFailed": "無法載入邀請。",
+    "empty": "您沒有待處理的車隊邀請。",
+    "accept": "接受",
+    "decline": "拒絕",
+    "accepted": "您已加入車隊。",
+    "declined": "已拒絕邀請。",
+    "acceptTitle": "加入車隊",
+    "acceptConfirm": "您將成為車隊成員。車隊管理員可以看到您的姓名以及由車隊付費的充電工作階段。只有車隊管理員或營運商可以將您移出車隊。",
+    "declineTitle": "拒絕邀請",
+    "declineConfirm": "邀請將關閉並通知傳送人。之後加入需要新的邀請。",
+    "billingCard": "加入後，您使用自己的付款方式支付充電費用。",
+    "billingFleet": "加入後，您的充電費用由 {{fleet}} 支付。您不需要付款卡。",
+    "billingMember": "加入後，您的充電費用記入 {{fleet}} 的帳戶，並每月向您開立發票。",
+    "company": "公司：{{company}}",
+    "invitedBy": "邀請人：{{name}}",
+    "expires": "{{date}} 過期",
+    "notice": "待處理的車隊邀請：{{count}}。點按以回覆。"
   },
   "ai": {
     "dataNotice": {

@@ -58,6 +58,7 @@ import {
   Eye as PEye,
   EyeSlash as PEyeSlash,
   PencilSimple as PPencilSimple,
+  Users as PUsers,
 } from 'phosphor-react-native';
 
 // App icon set, backed by Phosphor (SVG via react-native-svg). Components keep
@@ -133,3 +134,4 @@ export const Receipt = make(PReceipt);
 export const Eye = make(PEye);
 export const EyeSlash = make(PEyeSlash);
 export const Pencil = make(PPencilSimple);
+export const Users = make(PUsers);

@@ -762,7 +762,9 @@
     "UNSUPPORTED_MEDIA_TYPE": "Unsupported content type",
     "RFID_SELF_SERVICE_DISABLED": "Your operator manages your RFID cards. Contact the operator to add, change, deactivate or remove a card.",
     "NOTIFICATION_EVENT_MANDATORY": "Your operator requires this notification on this channel, so it cannot be turned off",
-    "TOKEN_MANAGED_BY_FLEET": "This RFID card belongs to your fleet. Contact your fleet to change it."
+    "TOKEN_MANAGED_BY_FLEET": "This RFID card belongs to your fleet. Contact your fleet to change it.",
+    "FLEET_INVITATION_NOT_FOUND": "The fleet invitation was not found.",
+    "FLEET_INVITATION_NOT_PENDING": "This invitation is no longer open. It was accepted, declined, revoked or has expired."
   },
   "fleetBilling": {
     "billedTo": "Billed to {{fleet}}",
@@ -787,6 +789,26 @@
     "memberSessionLine": "Billed to you via {{fleet}}: {{state}}",
     "invoice": "Invoice",
     "memberPaymentMethodsNote": "Your charging is invoiced to you monthly via {{fleet}}. You need no payment method to charge."
+  },
+  "fleetInvitations": {
+    "title": "Fleet Invitations",
+    "loadFailed": "The invitation could not be loaded.",
+    "empty": "You have no open fleet invitations.",
+    "accept": "Accept",
+    "decline": "Decline",
+    "accepted": "You joined the fleet.",
+    "declined": "Invitation declined.",
+    "acceptTitle": "Join the Fleet",
+    "acceptConfirm": "You become a member of the fleet. The fleet manager sees your name and the charging sessions the fleet pays for. Only the fleet manager or the operator can remove you from the fleet.",
+    "declineTitle": "Decline Invitation",
+    "declineConfirm": "The invitation closes and the sender is told. You need a new invitation to join later.",
+    "billingCard": "After joining, you pay for your charging with your own payment method.",
+    "billingFleet": "After joining, your charging is billed to {{fleet}}. You do not need a payment card.",
+    "billingMember": "After joining, your charging is charged on account of {{fleet}} and invoiced to you each month.",
+    "company": "Company: {{company}}",
+    "invitedBy": "Invited by {{name}}",
+    "expires": "Expires on {{date}}",
+    "notice": "Open fleet invitations: {{count}}. Tap to answer."
   },
   "ai": {
     "dataNotice": {

@@ -762,7 +762,9 @@
     "UNSUPPORTED_MEDIA_TYPE": "Tipo de contenido no admitido",
     "RFID_SELF_SERVICE_DISABLED": "Su operador gestiona sus tarjetas RFID. Contacte al operador para añadir, cambiar, desactivar o eliminar una tarjeta.",
     "NOTIFICATION_EVENT_MANDATORY": "Tu operador exige esta notificación en este canal, por lo que no se puede desactivar",
-    "TOKEN_MANAGED_BY_FLEET": "Esta tarjeta RFID pertenece a su flota. Contacte a su flota para cambiarla."
+    "TOKEN_MANAGED_BY_FLEET": "Esta tarjeta RFID pertenece a su flota. Contacte a su flota para cambiarla.",
+    "FLEET_INVITATION_NOT_FOUND": "No se encontró la invitación a la flota.",
+    "FLEET_INVITATION_NOT_PENDING": "Esta invitación ya no está abierta. Se aceptó, se rechazó, se revocó o caducó."
   },
   "fleetBilling": {
     "billedTo": "Facturado a {{fleet}}",
@@ -787,6 +789,26 @@
     "memberSessionLine": "Facturado a usted a través de {{fleet}}: {{state}}",
     "invoice": "Factura",
     "memberPaymentMethodsNote": "Su carga se le factura mensualmente a través de {{fleet}}. No necesita un método de pago para cargar."
+  },
+  "fleetInvitations": {
+    "title": "Invitaciones a flotas",
+    "loadFailed": "No se pudo cargar la invitación.",
+    "empty": "No tiene invitaciones a flotas abiertas.",
+    "accept": "Aceptar",
+    "decline": "Rechazar",
+    "accepted": "Se unió a la flota.",
+    "declined": "Invitación rechazada.",
+    "acceptTitle": "Unirse a la flota",
+    "acceptConfirm": "Pasará a ser miembro de la flota. El gestor de la flota ve su nombre y las cargas que paga la flota. Solo el gestor de la flota o el operador pueden quitarle de la flota.",
+    "declineTitle": "Rechazar invitación",
+    "declineConfirm": "La invitación se cierra y se avisa al remitente. Necesitará una nueva invitación para unirse más tarde.",
+    "billingCard": "Después de unirse, paga sus cargas con su propio método de pago.",
+    "billingFleet": "Después de unirse, sus cargas se facturan a {{fleet}}. No necesita una tarjeta de pago.",
+    "billingMember": "Después de unirse, sus cargas se cargan a la cuenta de {{fleet}} y se le facturan cada mes.",
+    "company": "Empresa: {{company}}",
+    "invitedBy": "Invitado por {{name}}",
+    "expires": "Caduca el {{date}}",
+    "notice": "Invitaciones a flotas abiertas: {{count}}. Toque para responder."
   },
   "ai": {
     "dataNotice": {
