@@ -13,19 +13,14 @@ import { AuthFooter } from '@/components/AuthFooter';
 import { PasswordRules } from '@/components/PasswordRules';
 import { useAuth } from '@/lib/auth';
 import { currentAppLanguage } from '@/lib/i18n';
-import { ApiError, getApiErrorFieldDetails, apiErrorMessage } from '@/lib/api';
+import { ApiError, getApiErrorFieldDetails, apiErrorMessage, webUrl } from '@/lib/api';
 import { validateEmail, validatePassword } from '@/lib/validation';
 import { usePasswordPolicy, useWeakPasswordReply } from '@/features/password-policy';
 import { useBranding, useRegistrationStatus } from '@/features/app-info';
 import { useCurrentLegalVersions } from '@/features/legal';
 import { resolveLegalUrls } from '@/lib/config';
 import { hsl } from '@/lib/theme';
-import {
-  legalAcceptancesFor,
-  legalDocumentNameKey,
-  legalDocumentUrl,
-  type LegalDocumentType,
-} from '@/lib/legal';
+import { legalAcceptancesFor, legalDocumentNameKey, legalDocumentUrl } from '@/lib/legal';
 import type { PasswordRule } from '@/lib/password-policy';
 
 export default function RegisterScreen(): React.JSX.Element {
@@ -37,7 +32,8 @@ export default function RegisterScreen(): React.JSX.Element {
   const legal = useCurrentLegalVersions();
   const { data: branding } = useBranding();
   const legalUrls = resolveLegalUrls(branding?.portalUrl);
-  const [legalChecked, setLegalChecked] = React.useState<ReadonlySet<LegalDocumentType>>(new Set());
+  // Keyed by version id: a newer version loaded while the form is open shows unchecked.
+  const [legalChecked, setLegalChecked] = React.useState<ReadonlySet<string>>(new Set());
 
   const [firstName, setFirstName] = React.useState('');
   const [lastName, setLastName] = React.useState('');
@@ -63,7 +59,7 @@ export default function RegisterScreen(): React.JSX.Element {
     if (passwordError != null) errs.password = passwordError;
     const owed = legal.data?.owed ?? [];
     for (const doc of owed) {
-      if (!legalChecked.has(doc.type)) {
+      if (!legalChecked.has(doc.versionId)) {
         errs[`legal.${doc.type}`] = t(
           doc.requirement === 'accept' ? 'legal.acceptRequired' : 'legal.acknowledgeRequired',
         );
@@ -90,8 +86,13 @@ export default function RegisterScreen(): React.JSX.Element {
     } catch (err) {
       const details = err instanceof ApiError ? getApiErrorFieldDetails(err, t) : {};
       const weakMissing = weakPasswordReply(err);
-      if (err instanceof ApiError && err.code === 'LEGAL_ACCEPTANCE_REQUIRED') {
-        // A version was published since the form loaded: read the documents again.
+      if (
+        err instanceof ApiError &&
+        (err.code === 'LEGAL_ACCEPTANCE_REQUIRED' || err.code === 'LEGAL_DOCUMENT_VERSION_STALE')
+      ) {
+        // A version was published since the form loaded (400 before the request
+        // was taken, 409 while it was recorded): clear the answers and read the
+        // documents again.
         setLegalChecked(new Set());
         void legal.refetch();
         setFieldErrors({ legal: apiErrorMessage(err, t) });
@@ -225,18 +226,19 @@ export default function RegisterScreen(): React.JSX.Element {
         <PasswordRules password={password} policy={policy} serverMissing={serverMissing} />
         {legal.data.owed.map((doc) => {
           const name = t(legalDocumentNameKey(doc.type));
-          const url = legalDocumentUrl(doc.type, legalUrls);
+          // Operator-provided: only an http(s) URL opens.
+          const url = webUrl(legalDocumentUrl(doc.type, legalUrls)) ?? '';
           const error = fieldErrors[`legal.${doc.type}`];
           return (
             <View key={doc.type} className="gap-1">
               <Checkbox
                 testID={`register-legal-${doc.type}`}
-                checked={legalChecked.has(doc.type)}
+                checked={legalChecked.has(doc.versionId)}
                 error={error != null}
                 onChange={(value) => {
                   const next = new Set(legalChecked);
-                  if (value) next.add(doc.type);
-                  else next.delete(doc.type);
+                  if (value) next.add(doc.versionId);
+                  else next.delete(doc.versionId);
                   setLegalChecked(next);
                 }}
                 label={
