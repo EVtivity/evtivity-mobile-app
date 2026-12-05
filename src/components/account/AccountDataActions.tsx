@@ -46,13 +46,17 @@ export function AccountDataActions(): React.JSX.Element {
   const [deleting, setDeleting] = React.useState(false);
   const [error, setError] = React.useState('');
 
+  // Read when the section renders, so a blocker disables Delete Account before
+  // the sheet opens; read again when the sheet opens.
   const status = useQuery({
     queryKey: ACCOUNT_DELETION_KEY,
     queryFn: getAccountDeletionStatus,
-    enabled: open,
     staleTime: 0,
   });
   const blockers = status.data?.blockers ?? [];
+  // Enabled only once the status lists no blocker. A failed read keeps it
+  // enabled: the sheet shows the error with Retry.
+  const deleteDisabled = status.isPending || blockers.length > 0;
   const prepaid = status.data?.prepaidBalance ?? null;
   const portalOnly = status.data != null && needsPortalProof(status.data.proofKinds);
   const portalUrl = portalPageUrl(branding.data?.portalUrl, PORTAL_ACCOUNT_DATA_PATH);
@@ -130,8 +134,24 @@ export function AccountDataActions(): React.JSX.Element {
           variant="destructive"
           title={t('accountData.delete')}
           leftIcon={<Trash2 size={18} color="#ffffff" />}
-          onPress={() => setOpen(true)}
+          disabled={deleteDisabled}
+          onPress={() => {
+            setOpen(true);
+            void status.refetch();
+          }}
         />
+        {blockers.length > 0 ? (
+          <View testID="account-delete-blocked-inline" className="gap-1">
+            <Text weight="semibold" className="text-sm text-destructive">
+              {t('accountData.deleteBlocked')}
+            </Text>
+            {blockers.map((b) => (
+              <Text key={b} className="text-sm text-destructive">
+                {`• ${t(`accountData.blockers.${b}`)}`}
+              </Text>
+            ))}
+          </View>
+        ) : null}
       </View>
       <Sheet visible={open} onClose={close} title={t('accountData.deleteTitle')}>
         <ScrollView keyboardShouldPersistTaps="handled" contentContainerClassName="gap-4">

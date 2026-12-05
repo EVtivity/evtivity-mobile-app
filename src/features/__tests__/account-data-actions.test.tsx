@@ -63,9 +63,19 @@ async function renderActions(): Promise<void> {
   );
 }
 
+function deleteDisabled(): boolean {
+  return screen.getByTestId('account-data-delete').props.accessibilityState.disabled === true;
+}
+
+/** Waits until the status read enables Delete Account, then presses it. */
+async function pressDelete(): Promise<void> {
+  await waitFor(() => expect(deleteDisabled()).toBe(false));
+  await fireEvent.press(screen.getByTestId('account-data-delete'));
+}
+
 async function openDelete(): Promise<void> {
   await renderActions();
-  await fireEvent.press(screen.getByTestId('account-data-delete'));
+  await pressDelete();
   await screen.findByText('Delete Your Account?');
   await waitFor(() => expect(mockGet).toHaveBeenCalledWith(STATUS));
 }
@@ -126,42 +136,63 @@ describe('Download My Data', () => {
 });
 
 describe('Delete Account', () => {
-  it('reads the status only when the dialog opens', async () => {
+  it('reads the status when the section renders and keeps Delete Account off until then', async () => {
+    let answer: (v: AccountDeletionStatus) => void = () => undefined;
+    mockGet.mockImplementation((path: string) =>
+      path === STATUS
+        ? new Promise((resolve) => {
+            answer = resolve;
+          })
+        : Promise.resolve({ portalUrl: 'https://p.test' }),
+    );
     await renderActions();
-    expect(mockGet).not.toHaveBeenCalledWith(STATUS);
-    await fireEvent.press(screen.getByTestId('account-data-delete'));
     await waitFor(() => expect(mockGet).toHaveBeenCalledWith(STATUS));
+    expect(deleteDisabled()).toBe(true);
+    answer(status);
+    await waitFor(() => expect(deleteDisabled()).toBe(false));
   });
 
-  it('lists what stops the deletion and offers no proof', async () => {
+  it.each([
+    ['DRIVER_HAS_ACTIVE_SESSION', '• A charging session is in progress. Stop it first.'],
+    ['DRIVER_HAS_OPEN_PAYMENT_HOLD', '• A payment is still open. Try again once it is settled.'],
+    ['DRIVER_HAS_UNPAID_BALANCE', '• You have an unpaid invoice. Pay it first.'],
+    [
+      'DRIVER_HAS_UNSETTLED_CHARGES',
+      '• Some charges are not settled yet. Wait until they are paid.',
+    ],
+  ] as const)('disables Delete Account and shows why beside it with %s', async (blocker, text) => {
+    status = { proofKinds: ['password'], codeMethod: null, blockers: [blocker] };
+    await renderActions();
+    const inline = await screen.findByTestId('account-delete-blocked-inline');
+    expect(inline).toBeTruthy();
+    expect(screen.getByText('Your account cannot be deleted right now:')).toBeTruthy();
+    expect(screen.getByText(text)).toBeTruthy();
+    expect(deleteDisabled()).toBe(true);
+  });
+
+  it('keeps Delete Account on with prepaid credit, a warning only', async () => {
+    status = {
+      proofKinds: ['password'],
+      codeMethod: null,
+      blockers: [],
+      prepaidBalance: { cents: 1250, currency: 'USD' },
+    };
+    await renderActions();
+    await waitFor(() => expect(deleteDisabled()).toBe(false));
+    expect(screen.queryByTestId('account-delete-blocked-inline')).toBeNull();
+  });
+
+  it('lists a blocker that came up after the section rendered and offers no proof', async () => {
+    await renderActions();
+    await waitFor(() => expect(deleteDisabled()).toBe(false));
     status = {
       proofKinds: ['password'],
       codeMethod: null,
       blockers: ['DRIVER_HAS_ACTIVE_SESSION', 'DRIVER_HAS_UNPAID_BALANCE'],
     };
-    await openDelete();
-    expect(await screen.findByText('Your account cannot be deleted right now:')).toBeTruthy();
-    expect(screen.getByText('• A charging session is in progress. Stop it first.')).toBeTruthy();
-    expect(screen.getByText('• You have an unpaid invoice. Pay it first.')).toBeTruthy();
+    await fireEvent.press(screen.getByTestId('account-data-delete'));
+    expect(await screen.findByTestId('account-delete-blockers')).toBeTruthy();
     expect(screen.queryByTestId('account-delete-proof')).toBeNull();
-    expect(screen.getByTestId('account-delete-confirm').props.accessibilityState).toEqual({
-      disabled: true,
-    });
-  });
-
-  it('lists unsettled charges as a blocker and offers no proof', async () => {
-    status = {
-      proofKinds: ['password'],
-      codeMethod: null,
-      blockers: ['DRIVER_HAS_UNSETTLED_CHARGES'],
-    };
-    await openDelete();
-    expect(await screen.findByText('Your account cannot be deleted right now:')).toBeTruthy();
-    expect(
-      screen.getByText('• Some charges are not settled yet. Wait until they are paid.'),
-    ).toBeTruthy();
-    expect(screen.queryByTestId('account-delete-proof')).toBeNull();
-    expect(screen.queryByTestId('account-delete-password')).toBeNull();
     expect(screen.getByTestId('account-delete-confirm').props.accessibilityState).toEqual({
       disabled: true,
     });
@@ -385,11 +416,11 @@ describe('Delete Account', () => {
     mockPost.mockResolvedValue({ challengeId: 9 });
     await renderActions();
     expect(postsTo(FACTOR_PROOF)).toHaveLength(0);
-    await fireEvent.press(screen.getByTestId('account-data-delete'));
+    await pressDelete();
     await waitFor(() => expect(postsTo(FACTOR_PROOF)).toHaveLength(1));
     await fireEvent.press(screen.getByText('Cancel'));
     expect(screen.queryByText('Delete Your Account?')).toBeNull();
-    await fireEvent.press(screen.getByTestId('account-data-delete'));
+    await pressDelete();
     await waitFor(() => expect(postsTo(FACTOR_PROOF)).toHaveLength(2));
   });
 });
