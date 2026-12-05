@@ -769,7 +769,7 @@
     "LEGAL_ACCEPTANCE_REQUIRED": "Accept or acknowledge the legal documents to continue.",
     "LEGAL_ACCEPTANCE_UNAVAILABLE": "The legal documents cannot be checked right now. Try again shortly.",
     "LEGAL_DOCUMENT_VERSION_STALE": "A newer version of the document was published. Read it and answer again.",
-    "DRIVER_HAS_ACTIVE_SESSION": "The driver has an active charging session",
+    "DRIVER_HAS_ACTIVE_SESSION": "You have a charging session in progress. Try again once it has ended.",
     "DRIVER_HAS_OPEN_PAYMENT_HOLD": "A payment is still open. Try again once it is settled.",
     "DRIVER_HAS_UNPAID_BALANCE": "You have an unpaid invoice. Pay it before you delete your account.",
     "DRIVER_ERASED": "The driver was erased",

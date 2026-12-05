@@ -769,7 +769,7 @@
     "LEGAL_ACCEPTANCE_REQUIRED": "Acepte o confirme los documentos legales para continuar.",
     "LEGAL_ACCEPTANCE_UNAVAILABLE": "No se pueden comprobar los documentos legales en este momento. Inténtelo de nuevo en breve.",
     "LEGAL_DOCUMENT_VERSION_STALE": "Se publicó una versión más reciente del documento. Léala y responda de nuevo.",
-    "DRIVER_HAS_ACTIVE_SESSION": "El conductor tiene una sesión de carga activa",
+    "DRIVER_HAS_ACTIVE_SESSION": "Tiene una sesión de carga en curso. Inténtelo de nuevo cuando haya terminado.",
     "DRIVER_HAS_OPEN_PAYMENT_HOLD": "Hay un pago pendiente. Inténtelo de nuevo cuando se haya liquidado.",
     "DRIVER_HAS_UNPAID_BALANCE": "Tiene una factura sin pagar. Páguela antes de eliminar su cuenta.",
     "DRIVER_ERASED": "Los datos del conductor se han borrado",
