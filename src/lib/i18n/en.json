@@ -414,6 +414,7 @@
     "removeCardMessage": "This card will be removed from your account.",
     "newPassword": "New password",
     "phone": "Phone",
+    "phoneInvalid": "Enter a valid phone number. A number without a country code takes the company country's code, for example +49 151 23456789.",
     "preferences": "Preferences",
     "timezone": "Timezone",
     "themeLight": "Light",

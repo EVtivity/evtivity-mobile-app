@@ -26,6 +26,7 @@ import { enabledLanguageOptions, setAppLanguage, LANGUAGE_LABELS } from '@/lib/i
 import type { LanguageCode } from '@/lib/config';
 import type { PriceDisplay } from '@/lib/price-display';
 import { parseUiTheme, UI_THEMES, useUiTheme, type UiTheme } from '@/lib/ui-theme';
+import { formatPhoneAsTyped, formatPhoneForField, phoneForCountry } from '@/lib/phone.generated';
 
 // Brand-configured languages, in display order.
 const LANGUAGE_OPTIONS = enabledLanguageOptions();
@@ -54,7 +55,12 @@ export default function PersonalInfoScreen(): React.JSX.Element {
 
   const [firstName, setFirstName] = React.useState(driver?.firstName ?? '');
   const [lastName, setLastName] = React.useState(driver?.lastName ?? '');
-  const [phone, setPhone] = React.useState(driver?.phone ?? '');
+  const country = branding.data?.country ?? null;
+  // The phone field is grouped for the company country; null shows the stored number.
+  const [phoneText, setPhoneText] = React.useState<string | null>(null);
+  const storedPhone = driver?.phone ?? '';
+  const phone = phoneText ?? (storedPhone === '' ? '' : formatPhoneForField(storedPhone, country));
+  const phoneE164 = phoneForCountry(phone, country);
   const [language, setLanguage] = React.useState(driver?.language ?? 'en');
   const [timezone, setTimezone] = React.useState(driver?.timezone ?? '');
   const [distanceUnit, setDistanceUnit] = React.useState<DistanceUnit>(
@@ -99,7 +105,13 @@ export default function PersonalInfoScreen(): React.JSX.Element {
     const input: Parameters<typeof updateProfile.mutateAsync>[0] = {};
     if (firstName.trim() !== (driver?.firstName ?? '')) input.firstName = firstName.trim();
     if (lastName.trim() !== (driver?.lastName ?? '')) input.lastName = lastName.trim();
-    if (phone.trim() !== (driver?.phone ?? '')) input.phone = phone.trim();
+    // Sent in E.164: a national number takes the company country code.
+    const phoneToSend = phone.trim() === '' ? '' : (phoneE164 ?? phone.trim());
+    if (phoneToSend !== storedPhone) input.phone = phoneToSend;
+    if (phone.trim() !== '' && phoneE164 == null) {
+      setFieldErrors({ phone: t('account.phoneInvalid') });
+      return;
+    }
     if (language !== (driver?.language ?? '')) input.language = language;
     if (timezone.trim() !== (driver?.timezone ?? '')) input.timezone = timezone.trim();
     if (distanceUnit !== driver?.distanceUnit) input.distanceUnit = distanceUnit;
@@ -128,8 +140,14 @@ export default function PersonalInfoScreen(): React.JSX.Element {
         setFieldErrors({ phone: message });
         await portalNotice(message, portalPageUrl(err.portalUrl, PORTAL_PERSONAL_PATH));
       } else if (err instanceof ApiError) {
-        setFieldErrors(getApiErrorFieldDetails(err, t, i18n.language));
-        toast.show(apiErrorMessage(err, t, i18n.language), 'error');
+        const errors = getApiErrorFieldDetails(err, t, i18n.language);
+        // An invalid number names the phone field: say why in the app language.
+        if (errors.phone != null) errors.phone = t('account.phoneInvalid');
+        setFieldErrors(errors);
+        toast.show(
+          errors.phone != null ? errors.phone : apiErrorMessage(err, t, i18n.language),
+          'error',
+        );
       } else {
         toast.show(t('common.offline'), 'error');
       }
@@ -164,7 +182,13 @@ export default function PersonalInfoScreen(): React.JSX.Element {
           testID="personal-phone"
           label={t('account.phone')}
           value={phone}
-          onChangeText={setPhone}
+          onChangeText={(next) => {
+            // Deleting keeps the text, so a grouping character never blocks a backspace.
+            setPhoneText(next.length > phone.length ? formatPhoneAsTyped(next, country) : next);
+          }}
+          onBlur={() => {
+            setPhoneText(formatPhoneForField(phone, country));
+          }}
           keyboardType="phone-pad"
           autoComplete="tel"
           error={fieldErrors.phone}

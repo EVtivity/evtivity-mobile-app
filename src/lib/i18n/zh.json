@@ -414,6 +414,7 @@
     "removeCardMessage": "此卡将从您的账户中移除。",
     "newPassword": "新密码",
     "phone": "电话",
+    "phoneInvalid": "请输入有效的电话号码。不带国家代码的号码会使用公司所在国家的代码，例如 +49 151 23456789。",
     "preferences": "偏好设置",
     "timezone": "时区",
     "themeLight": "浅色",

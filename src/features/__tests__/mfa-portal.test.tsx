@@ -366,6 +366,55 @@ describe('Personal Info screen', () => {
     expect(mockPortalNotice).not.toHaveBeenCalled();
   });
 
+  it('gives a national number the company country code and saves it in E.164', async () => {
+    branding = { portalUrl: PORTAL, country: 'DE' };
+    mockPatch.mockResolvedValue(mockAuthState.driver);
+    const screen = await renderScreen(<PersonalInfoScreen />);
+    await waitFor(() => expect(mockGet).toHaveBeenCalledWith('/v1/portal/branding'));
+    const field = screen.getByTestId('personal-phone');
+    await fireEvent.changeText(field, '030 1234567');
+    await fireEvent(field, 'blur');
+    await waitFor(() =>
+      expect(screen.getByTestId('personal-phone').props.value).toBe('+49 30 1234567'),
+    );
+    await fireEvent.press(screen.getByText('Save'));
+    await waitFor(() =>
+      expect(mockPatch).toHaveBeenCalledWith('/v1/portal/driver/profile', {
+        phone: '+49301234567',
+      }),
+    );
+  });
+
+  it('names an invalid phone number at the field and saves nothing', async () => {
+    const screen = await renderScreen(<PersonalInfoScreen />);
+    await fireEvent.changeText(screen.getByTestId('personal-phone'), '123-123-1231');
+    await fireEvent.press(screen.getByText('Save'));
+    expect(screen.getByTestId('personal-phone-error')).toHaveTextContent(
+      "Enter a valid phone number. A number without a country code takes the company country's code, for example +49 151 23456789.",
+    );
+    expect(mockPatch).not.toHaveBeenCalled();
+  });
+
+  it('shows a phone number the server refused at the field in the app language', async () => {
+    mockPatch.mockRejectedValue(
+      new ApiError(400, {
+        error: 'Enter a valid phone number, with its country code (such as +49 151 23456789)',
+        code: 'VALIDATION_ERROR',
+        details: {
+          phone: 'Enter a valid phone number, with its country code (such as +49 151 23456789)',
+        },
+      }),
+    );
+    const screen = await renderScreen(<PersonalInfoScreen />);
+    await fireEvent.changeText(screen.getByTestId('personal-phone'), '+12015550177');
+    await fireEvent.press(screen.getByText('Save'));
+    await waitFor(() =>
+      expect(screen.getByTestId('personal-phone-error')).toHaveTextContent(
+        "Enter a valid phone number. A number without a country code takes the company country's code, for example +49 151 23456789.",
+      ),
+    );
+  });
+
   it('says a server refusal with a portalUrl in the app language, under the field too', async () => {
     const error =
       'Changing the phone number of an account with two-factor authentication needs a confirmation this app cannot give yet. Change it in the driver portal at https://portal.test.';

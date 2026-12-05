@@ -414,6 +414,7 @@
     "removeCardMessage": "Diese Karte wird aus deinem Konto entfernt.",
     "newPassword": "Neues Passwort",
     "phone": "Telefon",
+    "phoneInvalid": "Gib eine gültige Telefonnummer ein. Eine Nummer ohne Landesvorwahl erhält die Vorwahl des Firmenlandes, zum Beispiel +49 151 23456789.",
     "preferences": "Einstellungen",
     "timezone": "Zeitzone",
     "themeLight": "Hell",
