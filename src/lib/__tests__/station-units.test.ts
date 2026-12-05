@@ -294,6 +294,23 @@ describe('locationChargers', () => {
     expect(chargers[0]).toMatchObject({ unitId: null, evseCount: 1, availableCount: 0 });
   });
 
+  it('names a charger by its station id when no row names the station', () => {
+    const chargers = locationChargers(
+      [],
+      [
+        {
+          stationId: 'CS-9',
+          unitId: null,
+          unitName: null,
+          evseIds: [],
+          evseCount: 0,
+          availableCount: 0,
+        },
+      ],
+    );
+    expect(chargers[0]?.stationName).toBe('CS-9');
+  });
+
   it('lists nothing when the reply has no chargers', () => {
     expect(locationChargers([], [])).toEqual([]);
   });

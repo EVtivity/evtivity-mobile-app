@@ -23,6 +23,7 @@ import i18n, {
   applyDriverLanguage,
   currentAppLanguage,
   enabledLanguageOf,
+  deviceLocale,
 } from '@/lib/i18n';
 
 const store = AsyncStorage as unknown as { getItem: jest.Mock; setItem: jest.Mock };
@@ -177,10 +178,20 @@ describe('enabledLanguageOf', () => {
   it('maps a locale to an enabled language only', () => {
     expect(enabledLanguageOf('de-DE')).toBe('de');
     expect(enabledLanguageOf('es-419')).toBe('es');
+    // Chinese is not enabled for this brand: both scripts map, neither is offered.
+    expect(enabledLanguageOf('zh-CN')).toBeNull();
+    expect(enabledLanguageOf('zh-Hant-HK')).toBeNull();
     expect(enabledLanguageOf('ko-KR')).toBeNull();
     expect(enabledLanguageOf('fr')).toBeNull();
     expect(enabledLanguageOf('')).toBeNull();
     expect(enabledLanguageOf(null)).toBeNull();
+  });
+
+  it('reads no device locale when Intl cannot tell', () => {
+    (Intl.DateTimeFormat as unknown as jest.Mock).mockImplementationOnce(() => {
+      throw new Error('no Intl');
+    });
+    expect(deviceLocale()).toBeNull();
   });
 });
 

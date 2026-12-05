@@ -101,6 +101,8 @@ export function enabledLanguageOf(locale: string | null | undefined): LanguageCo
   if (lower.startsWith('zh')) {
     code = /^zh-(tw|hk|mo|hant)\b/.test(lower) ? 'zh-TW' : 'zh';
   } else {
+    // split always returns at least one part; the default is unreachable.
+    /* istanbul ignore next */
     code = lower.split('-')[0] ?? '';
   }
   return isEnabled(code) ? code : null;

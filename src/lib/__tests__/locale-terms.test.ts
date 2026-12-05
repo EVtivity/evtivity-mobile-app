@@ -9,14 +9,6 @@ import zhTW from '../i18n/zh-TW.json';
 
 const LOCALES: Record<string, unknown> = { en, de, es, zh, 'zh-TW': zhTW };
 
-function flatten(node: unknown, prefix = ''): [string, string][] {
-  if (typeof node === 'string') return [[prefix, node]];
-  if (node == null || typeof node !== 'object') return [];
-  return Object.entries(node as Record<string, unknown>).flatMap(([k, v]) =>
-    flatten(v, prefix === '' ? k : `${prefix}.${k}`),
-  );
-}
-
 function value(locale: unknown, key: string): unknown {
   return key
     .split('.')

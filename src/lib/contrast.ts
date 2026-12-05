@@ -20,6 +20,9 @@ function hslToRgb(token: string): [number, number, number] {
 }
 
 function luminanceOfRgb(rgb: readonly number[]): number {
+  // Every caller passes three channels; the defaults only satisfy
+  // noUncheckedIndexedAccess and are unreachable at runtime.
+  /* istanbul ignore next */
   const [r = 0, g = 0, b = 0] = rgb.map((c) =>
     c <= 0.04045 ? c / 12.92 : ((c + 0.055) / 1.055) ** 2.4,
   );
@@ -43,6 +46,8 @@ export function contrastOnTint(
   alpha: number,
 ): number {
   const toneRgb = hslToRgb(tone);
+  // Both colors have three channels; the default is unreachable at runtime.
+  /* istanbul ignore next */
   const tint = hslToRgb(surface).map((c, i) => c * (1 - alpha) + (toneRgb[i] ?? 0) * alpha);
   return ratio(luminanceOfRgb(hslToRgb(foreground)), luminanceOfRgb(tint));
 }
