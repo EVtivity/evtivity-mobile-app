@@ -51,6 +51,57 @@ describe('legalHtmlBlocks', () => {
     ]);
   });
 
+  it('drops template, noscript, textarea and select contents', () => {
+    expect(
+      legalHtmlBlocks(
+        '<p>A<template><p>T</p></template>B</p><noscript><p>N</p></noscript><title>Ti</title>' +
+          '<textarea><p>X</p></textarea><select><option>O1</option><option>O2</option></select>' +
+          '<option>Loose</option><iframe>F</iframe><object><p>Ob</p></object>' +
+          '<svg><text>S</text><svg/></svg><p>Kept</p>',
+      ),
+    ).toEqual([
+      { kind: 'paragraph', text: 'AB' },
+      { kind: 'paragraph', text: 'Kept' },
+    ]);
+  });
+
+  it('keeps text after a self-closing svg, a stray closing tag and a hidden void element', () => {
+    expect(legalHtmlBlocks('<p>A<svg />B</template><img hidden>C<br hidden>D</p>')).toEqual([
+      { kind: 'paragraph', text: 'ABC\nD' },
+    ]);
+  });
+
+  it('drops the rest of the document after an unclosed hidden element', () => {
+    expect(legalHtmlBlocks('<p>A</p><script>x<p>B</p>')).toEqual([
+      { kind: 'paragraph', text: 'A' },
+    ]);
+    expect(legalHtmlBlocks('<p>A</p><template><p>B</p>')).toEqual([
+      { kind: 'paragraph', text: 'A' },
+    ]);
+  });
+
+  it('drops display:none and hidden elements', () => {
+    expect(
+      legalHtmlBlocks(
+        '<p>A<span style="display:none">1</span>B</p>' +
+          "<div style='color: red; display : none !important'><div>2</div>3</div>" +
+          '<p>C<span style=visibility:hidden>4</span><span hidden>5</span>' +
+          '<span style="color:/* x */red;display&#58;none">6</span>D</p>' +
+          '<p class="x" style>E<span style="display:block">F</span></p>',
+      ),
+    ).toEqual([
+      { kind: 'paragraph', text: 'AB' },
+      { kind: 'paragraph', text: 'CD' },
+      { kind: 'paragraph', text: 'EF' },
+    ]);
+  });
+
+  it("keeps a '>' inside an attribute out of the text", () => {
+    expect(legalHtmlBlocks('<p>See <a title="a>b" data-x=\'c>d\'>the terms</a>.</p>')).toEqual([
+      { kind: 'paragraph', text: 'See the terms.' },
+    ]);
+  });
+
   it('reads plain text without tags', () => {
     expect(legalHtmlBlocks('Just text')).toEqual([{ kind: 'paragraph', text: 'Just text' }]);
     expect(legalHtmlBlocks('')).toEqual([]);

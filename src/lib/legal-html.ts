@@ -24,6 +24,47 @@ const BLOCKS = new Set([
   'hr',
 ]);
 const LISTS = new Set(['ul', 'ol']);
+// Elements whose content is raw text up to their own closing tag: never shown.
+const RAW_TEXT = new Set(['script', 'style', 'textarea', 'title', 'noscript', 'iframe']);
+// Elements whose content (nested markup included) the web does not show as text.
+const HIDDEN_CONTENT = new Set(['template', 'select', 'option', 'object', 'svg']);
+// Elements that never have content, so a hidden one hides nothing after it.
+const VOID = new Set([
+  'area',
+  'base',
+  'br',
+  'col',
+  'embed',
+  'hr',
+  'img',
+  'input',
+  'link',
+  'meta',
+  'source',
+  'track',
+  'wbr',
+]);
+
+// A tag: its name, then attributes where a quoted value may hold a '>'.
+const TAG_RE = /<(\/?)([a-zA-Z][a-zA-Z0-9-]*)(?=[\s/>])((?:[^>"']|"[^"]*"|'[^']*')*)>/g;
+const ATTR_RE = /([^\s"'=/>]+)(?:\s*=\s*(?:"([^"]*)"|'([^']*)'|([^\s"'>]+)))?/g;
+const HIDING_STYLE = /(?:^|[;\s])(?:display\s*:\s*none|visibility\s*:\s*hidden)\b/i;
+
+/** True when the attributes hide the element: the hidden attribute, or display:none or visibility:hidden. */
+function hidesContent(attributes: string): boolean {
+  for (const match of attributes.matchAll(ATTR_RE)) {
+    const name = String(match[1]).toLowerCase();
+    if (name === 'hidden') return true;
+    if (name === 'style') {
+      const value = decodeEntities(match[2] ?? match[3] ?? match[4] ?? '').replace(
+        /\/\*[\s\S]*?\*\//g,
+        '',
+      );
+      if (HIDING_STYLE.test(value)) return true;
+    }
+  }
+  return false;
+}
 
 const NAMED_ENTITIES: Record<string, string> = {
   amp: '&',
@@ -52,12 +93,13 @@ export function decodeEntities(text: string): string {
  * Turns the operator's legal document HTML (from the CSMS editor) into plain
  * text blocks: headings, paragraphs and list items with their bullet or
  * number. Every tag and attribute is dropped, so nothing in the text can run
- * or load anything; script and style contents and comments are removed.
+ * or load anything. Comments and the content the web does not show are removed:
+ * script, style, template, noscript, title, textarea, select, option, iframe,
+ * object and svg, and any element with the hidden attribute or a display:none
+ * or visibility:hidden style.
  */
 export function legalHtmlBlocks(html: string): LegalTextBlock[] {
-  const source = html
-    .replace(/<!--[\s\S]*?-->/g, '')
-    .replace(/<(script|style)\b[\s\S]*?<\/\1\s*>/gi, '');
+  const source = html.replace(/<!--[\s\S]*?-->/g, '');
   const blocks: LegalTextBlock[] = [];
   const lists: { ordered: boolean; count: number }[] = [];
   let kind: LegalTextBlock['kind'] = 'paragraph';
@@ -85,14 +127,45 @@ export function legalHtmlBlocks(html: string): LegalTextBlock[] {
     buffer += decodeEntities(raw.replace(/\s+/g, ' '));
   };
 
-  const tagRe = /<(\/?)([a-zA-Z][a-zA-Z0-9-]*)\b[^>]*>/g;
+  const tagRe = new RegExp(TAG_RE.source, 'g');
+  // The hidden element being skipped and how deep its own tag name is nested in it.
+  let skip: { name: string; depth: number } | null = null;
   let last = 0;
   for (let match = tagRe.exec(source); match != null; match = tagRe.exec(source)) {
+    const closing = match[1] === '/';
+    // The pattern always captures the tag name and the (possibly empty) attributes.
+    const name = String(match[2]).toLowerCase();
+    const attributes = String(match[3]);
+    // An svg element may close itself (<svg/>); other elements ignore a trailing slash.
+    const selfClosed = name === 'svg' && attributes.trimEnd().endsWith('/');
+    if (skip != null) {
+      last = tagRe.lastIndex;
+      if (name === skip.name && !selfClosed) {
+        skip.depth += closing ? -1 : 1;
+        if (skip.depth === 0) skip = null;
+      }
+      continue;
+    }
     addText(source.slice(last, match.index));
     last = tagRe.lastIndex;
-    const closing = match[1] === '/';
-    // The pattern always captures the tag name.
-    const name = String(match[2]).toLowerCase();
+    // A closing tag without its opening tag hides nothing, so only opening tags start a skip.
+    if (!closing && RAW_TEXT.has(name)) {
+      // Raw text ends only at its own closing tag; an unclosed one hides the rest.
+      const end = new RegExp(`</${name}(?=[\\s/>])[^>]*>`, 'gi');
+      end.lastIndex = last;
+      last = end.exec(source) != null ? end.lastIndex : source.length;
+      tagRe.lastIndex = last;
+      continue;
+    }
+    if (
+      !closing &&
+      (HIDDEN_CONTENT.has(name) || hidesContent(attributes)) &&
+      !VOID.has(name) &&
+      !selfClosed
+    ) {
+      skip = { name, depth: 1 };
+      continue;
+    }
     if (name === 'br') {
       buffer += '\n';
     } else if (HEADINGS.has(name)) {
@@ -117,7 +190,8 @@ export function legalHtmlBlocks(html: string): LegalTextBlock[] {
       flush();
     }
   }
-  addText(source.slice(last));
+  // An unclosed hidden element hides the rest of the document.
+  if (skip == null) addText(source.slice(last));
   flush();
   return blocks;
 }
