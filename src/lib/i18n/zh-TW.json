@@ -773,6 +773,7 @@
     "DRIVER_HAS_ACTIVE_SESSION": "您有進行中的充電工作階段。請在工作階段結束後再試一次。",
     "DRIVER_HAS_OPEN_PAYMENT_HOLD": "仍有未完成的付款。請在付款結算後重試。",
     "DRIVER_HAS_UNPAID_BALANCE": "您有未付款的發票。請在刪除帳戶前付款。",
+    "DRIVER_HAS_UNSETTLED_CHARGES": "您有部分費用尚未結清。請在付清後再刪除帳戶。",
     "DRIVER_ERASED": "駕駛員資料已被清除",
     "MFA_CODE_INVALID": "驗證碼無效",
     "MFA_CHALLENGE_EXHAUSTED": "驗證失敗次數過多，請重新申請新驗證碼。",
@@ -985,7 +986,8 @@
     "blockers": {
       "DRIVER_HAS_ACTIVE_SESSION": "有充電工作階段正在進行。請先停止。",
       "DRIVER_HAS_OPEN_PAYMENT_HOLD": "仍有未完成的付款。請在付款結算後重試。",
-      "DRIVER_HAS_UNPAID_BALANCE": "您有未付款的發票。請先付款。"
+      "DRIVER_HAS_UNPAID_BALANCE": "您有未付款的發票。請先付款。",
+      "DRIVER_HAS_UNSETTLED_CHARGES": "部分費用尚未結清。請等待付清。"
     },
     "deleted": "您的帳戶已刪除。",
     "deleteFailed": "無法刪除您的帳戶。請重試。",

@@ -773,6 +773,7 @@
     "DRIVER_HAS_ACTIVE_SESSION": "Du hast einen laufenden Ladevorgang. Versuche es erneut, sobald er beendet ist.",
     "DRIVER_HAS_OPEN_PAYMENT_HOLD": "Eine Zahlung ist noch offen. Versuche es erneut, sobald sie abgeschlossen ist.",
     "DRIVER_HAS_UNPAID_BALANCE": "Du hast eine unbezahlte Rechnung. Bezahle sie, bevor du dein Konto löschst.",
+    "DRIVER_HAS_UNSETTLED_CHARGES": "Einige deiner Gebühren sind noch nicht abgerechnet. Lösche dein Konto, sobald sie bezahlt sind.",
     "DRIVER_ERASED": "Die Daten des Fahrers wurden gelöscht",
     "MFA_CODE_INVALID": "Ungültiger Verifizierungscode",
     "MFA_CHALLENGE_EXHAUSTED": "Zu viele fehlgeschlagene Versuche. Fordere einen neuen Code an.",
@@ -985,7 +986,8 @@
     "blockers": {
       "DRIVER_HAS_ACTIVE_SESSION": "Ein Ladevorgang läuft. Beende ihn zuerst.",
       "DRIVER_HAS_OPEN_PAYMENT_HOLD": "Eine Zahlung ist noch offen. Versuche es erneut, sobald sie abgeschlossen ist.",
-      "DRIVER_HAS_UNPAID_BALANCE": "Du hast eine unbezahlte Rechnung. Bezahle sie zuerst."
+      "DRIVER_HAS_UNPAID_BALANCE": "Du hast eine unbezahlte Rechnung. Bezahle sie zuerst.",
+      "DRIVER_HAS_UNSETTLED_CHARGES": "Einige Gebühren sind noch nicht abgerechnet. Warte, bis sie bezahlt sind."
     },
     "deleted": "Dein Konto wurde gelöscht.",
     "deleteFailed": "Dein Konto konnte nicht gelöscht werden. Versuche es erneut.",

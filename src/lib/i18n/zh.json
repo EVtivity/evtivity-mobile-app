@@ -773,6 +773,7 @@
     "DRIVER_HAS_ACTIVE_SESSION": "您有正在进行的充电会话。请在会话结束后重试。",
     "DRIVER_HAS_OPEN_PAYMENT_HOLD": "仍有未完成的付款。请在付款结算后重试。",
     "DRIVER_HAS_UNPAID_BALANCE": "您有未支付的发票。请在删除账户前付款。",
+    "DRIVER_HAS_UNSETTLED_CHARGES": "您有部分费用尚未结清。请在付清后再删除账户。",
     "DRIVER_ERASED": "驾驶员数据已被清除",
     "MFA_CODE_INVALID": "验证码无效",
     "MFA_CHALLENGE_EXHAUSTED": "尝试失败次数过多。请请求新代码。",
@@ -985,7 +986,8 @@
     "blockers": {
       "DRIVER_HAS_ACTIVE_SESSION": "有充电会话正在进行。请先停止。",
       "DRIVER_HAS_OPEN_PAYMENT_HOLD": "仍有未完成的付款。请在付款结算后重试。",
-      "DRIVER_HAS_UNPAID_BALANCE": "您有未支付的发票。请先付款。"
+      "DRIVER_HAS_UNPAID_BALANCE": "您有未支付的发票。请先付款。",
+      "DRIVER_HAS_UNSETTLED_CHARGES": "部分费用尚未结清。请等待付清。"
     },
     "deleted": "您的账户已删除。",
     "deleteFailed": "无法删除您的账户。请重试。",

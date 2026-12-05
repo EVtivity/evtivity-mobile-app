@@ -115,6 +115,9 @@ describe('refusals', () => {
     expect(deletionBlockerOf(new ApiError(409, { code: 'DRIVER_HAS_UNPAID_BALANCE' }))).toBe(
       'DRIVER_HAS_UNPAID_BALANCE',
     );
+    expect(deletionBlockerOf(new ApiError(409, { code: 'DRIVER_HAS_UNSETTLED_CHARGES' }))).toBe(
+      'DRIVER_HAS_UNSETTLED_CHARGES',
+    );
     expect(deletionBlockerOf(new ApiError(409, { code: 'DRIVER_ERASED' }))).toBeNull();
     expect(deletionBlockerOf(new ApiError(400, { code: 'DRIVER_HAS_ACTIVE_SESSION' }))).toBeNull();
     expect(deletionBlockerOf(new Error('x'))).toBeNull();

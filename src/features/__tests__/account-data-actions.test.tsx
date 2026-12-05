@@ -149,6 +149,24 @@ describe('Delete Account', () => {
     });
   });
 
+  it('lists unsettled charges as a blocker and offers no proof', async () => {
+    status = {
+      proofKinds: ['password'],
+      codeMethod: null,
+      blockers: ['DRIVER_HAS_UNSETTLED_CHARGES'],
+    };
+    await openDelete();
+    expect(await screen.findByText('Your account cannot be deleted right now:')).toBeTruthy();
+    expect(
+      screen.getByText('• Some charges are not settled yet. Wait until they are paid.'),
+    ).toBeTruthy();
+    expect(screen.queryByTestId('account-delete-proof')).toBeNull();
+    expect(screen.queryByTestId('account-delete-password')).toBeNull();
+    expect(screen.getByTestId('account-delete-confirm').props.accessibilityState).toEqual({
+      disabled: true,
+    });
+  });
+
   it('warns that prepaid credit is lost before the proof, and still allows the deletion', async () => {
     status = {
       proofKinds: ['password'],

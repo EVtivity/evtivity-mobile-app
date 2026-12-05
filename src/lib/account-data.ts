@@ -10,12 +10,16 @@ export const ACCOUNT_DELETION_KEY = ['portal-account-deletion'] as const;
 
 /** What stops the driver from deleting the account now (the 409 codes of the delete route). */
 export type AccountDeletionBlocker =
-  'DRIVER_HAS_ACTIVE_SESSION' | 'DRIVER_HAS_OPEN_PAYMENT_HOLD' | 'DRIVER_HAS_UNPAID_BALANCE';
+  | 'DRIVER_HAS_ACTIVE_SESSION'
+  | 'DRIVER_HAS_OPEN_PAYMENT_HOLD'
+  | 'DRIVER_HAS_UNPAID_BALANCE'
+  | 'DRIVER_HAS_UNSETTLED_CHARGES';
 
 export const ACCOUNT_DELETION_BLOCKERS: readonly AccountDeletionBlocker[] = [
   'DRIVER_HAS_ACTIVE_SESSION',
   'DRIVER_HAS_OPEN_PAYMENT_HOLD',
   'DRIVER_HAS_UNPAID_BALANCE',
+  'DRIVER_HAS_UNSETTLED_CHARGES',
 ];
 
 /** GET /v1/portal/driver/account/deletion. */

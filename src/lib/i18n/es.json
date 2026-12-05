@@ -773,6 +773,7 @@
     "DRIVER_HAS_ACTIVE_SESSION": "Tiene una sesión de carga en curso. Inténtelo de nuevo cuando haya terminado.",
     "DRIVER_HAS_OPEN_PAYMENT_HOLD": "Hay un pago pendiente. Inténtelo de nuevo cuando se haya liquidado.",
     "DRIVER_HAS_UNPAID_BALANCE": "Tiene una factura sin pagar. Páguela antes de eliminar su cuenta.",
+    "DRIVER_HAS_UNSETTLED_CHARGES": "Algunos de sus cargos aún no están liquidados. Elimine su cuenta cuando estén pagados.",
     "DRIVER_ERASED": "Los datos del conductor se han borrado",
     "MFA_CODE_INVALID": "Código de verificación inválido",
     "MFA_CHALLENGE_EXHAUSTED": "Demasiados intentos fallidos. Solicite un nuevo código.",
@@ -985,7 +986,8 @@
     "blockers": {
       "DRIVER_HAS_ACTIVE_SESSION": "Hay una sesión de carga en curso. Deténgala primero.",
       "DRIVER_HAS_OPEN_PAYMENT_HOLD": "Hay un pago pendiente. Inténtelo de nuevo cuando se haya liquidado.",
-      "DRIVER_HAS_UNPAID_BALANCE": "Tiene una factura sin pagar. Páguela primero."
+      "DRIVER_HAS_UNPAID_BALANCE": "Tiene una factura sin pagar. Páguela primero.",
+      "DRIVER_HAS_UNSETTLED_CHARGES": "Algunos cargos aún no están liquidados. Espere hasta que estén pagados."
     },
     "deleted": "Su cuenta se ha eliminado.",
     "deleteFailed": "No se pudo eliminar su cuenta. Inténtelo de nuevo.",

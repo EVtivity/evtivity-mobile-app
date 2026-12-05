@@ -773,6 +773,7 @@
     "DRIVER_HAS_ACTIVE_SESSION": "You have a charging session in progress. Try again once it has ended.",
     "DRIVER_HAS_OPEN_PAYMENT_HOLD": "A payment is still open. Try again once it is settled.",
     "DRIVER_HAS_UNPAID_BALANCE": "You have an unpaid invoice. Pay it before you delete your account.",
+    "DRIVER_HAS_UNSETTLED_CHARGES": "Some of your charges are not settled yet. Delete your account once they are paid.",
     "DRIVER_ERASED": "The driver was erased",
     "MFA_CODE_INVALID": "Invalid verification code",
     "MFA_CHALLENGE_EXHAUSTED": "Too many failed attempts. Request a new code.",
@@ -985,7 +986,8 @@
     "blockers": {
       "DRIVER_HAS_ACTIVE_SESSION": "A charging session is in progress. Stop it first.",
       "DRIVER_HAS_OPEN_PAYMENT_HOLD": "A payment is still open. Try again once it is settled.",
-      "DRIVER_HAS_UNPAID_BALANCE": "You have an unpaid invoice. Pay it first."
+      "DRIVER_HAS_UNPAID_BALANCE": "You have an unpaid invoice. Pay it first.",
+      "DRIVER_HAS_UNSETTLED_CHARGES": "Some charges are not settled yet. Wait until they are paid."
     },
     "deleted": "Your account was deleted.",
     "deleteFailed": "Your account could not be deleted. Try again.",
