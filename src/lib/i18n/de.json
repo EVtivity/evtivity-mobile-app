@@ -563,8 +563,8 @@
     "reply": "Antworten",
     "none": "Keine Supportfälle",
     "submit": "Absenden",
-    "closeCase": "Fall Schließen",
-    "closeConfirmTitle": "Diesen Fall Schließen?",
+    "closeCase": "Fall schließen",
+    "closeConfirmTitle": "Diesen Fall schließen?",
     "closeConfirmDescription": "Das Support-Team sieht, dass Sie ihn geschlossen haben. Mit einer neuen Nachricht öffnen Sie ihn jederzeit wieder.",
     "closeFailed": "Der Fall konnte nicht geschlossen werden. Bitte versuchen Sie es erneut.",
     "reopenNote": "Eine neue Nachricht öffnet diesen Fall wieder.",
@@ -711,7 +711,7 @@
     "costInclTax": "Kosten (inkl. Steuer)"
   },
   "watch": {
-    "notifyWhenFree": "Benachrichtigen, Wenn Frei",
+    "notifyWhenFree": "Benachrichtigen, wenn frei",
     "watching": "Nicht mehr beobachten",
     "added": "Du wirst benachrichtigt, wenn diese Station frei ist.",
     "removed": "Beobachtung entfernt.",
