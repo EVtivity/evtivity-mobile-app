@@ -1,8 +1,9 @@
 // Copyright (c) 2024-2026 EVtivity. All rights reserved.
 // SPDX-License-Identifier: BUSL-1.1
 
-// Account > Legal Information: each document's current version and date, the
-// driver's own answer and the full text from GET /v1/portal/legal.
+// Account > Legal Information: each active document with a published version,
+// in the operator's order, with its name, version and date, the driver's own
+// answer and the full text from GET /v1/portal/legal.
 
 const mockGet = jest.fn();
 
@@ -25,7 +26,9 @@ import LegalInformationScreen from '../../../app/(tabs)/account/legal';
 const legal: DriverLegal = {
   documents: [
     {
-      type: 'terms_of_service',
+      key: 'terms_of_service',
+      name: 'Terms of Service',
+      system: true,
       requirement: 'accept',
       current: {
         id: 'ldv_t2',
@@ -42,7 +45,9 @@ const legal: DriverLegal = {
       owed: false,
     },
     {
-      type: 'privacy_policy',
+      key: 'privacy_policy',
+      name: 'Privacy Policy',
+      system: true,
       requirement: 'acknowledge',
       current: {
         id: 'ldv_p1',
@@ -91,6 +96,51 @@ it('lists each document with its version, date and the driver answer', async () 
   expect(screen.getByText('You accepted version 2 on Dec 2, 2026')).toBeTruthy();
   expect(screen.getByText('Version 1, published Nov 1, 2026')).toBeTruthy();
   expect(screen.getByText('Not answered')).toBeTruthy();
+});
+
+it('lists every active document in the API order with the name the API gives', async () => {
+  mockGet.mockResolvedValue({
+    documents: [
+      legal.documents[1]!,
+      {
+        key: 'house_rules',
+        name: 'Charging House Rules',
+        system: false,
+        requirement: 'none',
+        current: {
+          id: 'ldv_h1',
+          number: 1,
+          publishedAt: '2026-12-03T12:00:00Z',
+          html: '<p>House rules text</p>',
+        },
+        acceptance: null,
+        owed: false,
+      },
+      // Not published yet: not listed.
+      {
+        key: 'parking',
+        name: 'Parking Rules',
+        system: false,
+        requirement: 'none',
+        current: null,
+        acceptance: null,
+        owed: false,
+      },
+      legal.documents[0]!,
+    ],
+    owed: [],
+  } satisfies DriverLegal);
+  await renderScreen();
+  expect(await screen.findByText('Charging House Rules')).toBeTruthy();
+  expect(screen.getAllByTestId(/^legal-info-toggle-/).map((el) => el.props.testID)).toEqual([
+    'legal-info-toggle-privacy_policy',
+    'legal-info-toggle-house_rules',
+    'legal-info-toggle-terms_of_service',
+  ]);
+  expect(screen.queryByText('Parking Rules')).toBeNull();
+  expect(screen.getByText('Version 1, published Dec 3, 2026')).toBeTruthy();
+  await fireEvent.press(screen.getByTestId('legal-info-toggle-house_rules'));
+  expect(screen.getByText('House rules text')).toBeTruthy();
 });
 
 it('shows and hides the full text', async () => {

@@ -223,3 +223,23 @@ describe('fleet invitation locales', () => {
     }
   });
 });
+
+// The legal step, registration boxes and Legal Information, and the refusals an
+// answer can get.
+const LEGAL_KEYS = [
+  ...flatten(value(en, 'legal')).map(([k]) => `legal.${k}`),
+  'errors.LEGAL_ACCEPTANCE_REQUIRED',
+  'errors.LEGAL_ACCEPTANCE_UNAVAILABLE',
+  'errors.LEGAL_DOCUMENT_VERSION_STALE',
+  'errors.LEGAL_DOCUMENT_NOT_FOUND',
+];
+
+describe('legal document locales', () => {
+  it.each(Object.keys(LOCALES))('has every legal key filled in %s', (lang) => {
+    const missing = LEGAL_KEYS.filter((key) => {
+      const text = value(LOCALES[lang], key);
+      return typeof text !== 'string' || text.trim() === '';
+    });
+    expect([lang, missing]).toEqual([lang, []]);
+  });
+});

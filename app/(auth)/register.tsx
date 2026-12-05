@@ -20,7 +20,7 @@ import { useBranding, useRegistrationStatus } from '@/features/app-info';
 import { useCurrentLegalVersions } from '@/features/legal';
 import { resolveLegalUrls } from '@/lib/config';
 import { hsl } from '@/lib/theme';
-import { legalAcceptancesFor, legalDocumentNameKey, legalDocumentUrl } from '@/lib/legal';
+import { legalAcceptancesFor, legalDocumentName, legalDocumentUrl } from '@/lib/legal';
 import type { PasswordRule } from '@/lib/password-policy';
 
 export default function RegisterScreen(): React.JSX.Element {
@@ -29,7 +29,7 @@ export default function RegisterScreen(): React.JSX.Element {
   const register = useAuth((s) => s.register);
   const registration = useRegistrationStatus();
   // What a new account owes: one unchecked box per document, sent with the request.
-  const legal = useCurrentLegalVersions();
+  const legal = useCurrentLegalVersions(currentAppLanguage());
   const { data: branding } = useBranding();
   const legalUrls = resolveLegalUrls(branding?.portalUrl);
   // Keyed by version id: a newer version loaded while the form is open shows unchecked.
@@ -60,7 +60,7 @@ export default function RegisterScreen(): React.JSX.Element {
     const owed = legal.data?.owed ?? [];
     for (const doc of owed) {
       if (!legalChecked.has(doc.versionId)) {
-        errs[`legal.${doc.type}`] = t(
+        errs[`legal.${doc.key}`] = t(
           doc.requirement === 'accept' ? 'legal.acceptRequired' : 'legal.acknowledgeRequired',
         );
       }
@@ -224,15 +224,16 @@ export default function RegisterScreen(): React.JSX.Element {
           error={fieldErrors.password}
         />
         <PasswordRules password={password} policy={policy} serverMissing={serverMissing} />
+        {/* The owed documents in the operator's order, each named as the API names it. */}
         {legal.data.owed.map((doc) => {
-          const name = t(legalDocumentNameKey(doc.type));
+          const name = legalDocumentName(doc.key, legal.data.documents);
           // Operator-provided: only an http(s) URL opens.
-          const url = webUrl(legalDocumentUrl(doc.type, legalUrls)) ?? '';
-          const error = fieldErrors[`legal.${doc.type}`];
+          const url = webUrl(legalDocumentUrl(doc.key, legalUrls, branding?.portalUrl)) ?? '';
+          const error = fieldErrors[`legal.${doc.key}`];
           return (
-            <View key={doc.type} className="gap-1">
+            <View key={doc.key} className="gap-1">
               <Checkbox
-                testID={`register-legal-${doc.type}`}
+                testID={`register-legal-${doc.key}`}
                 checked={legalChecked.has(doc.versionId)}
                 error={error != null}
                 onChange={(value) => {
@@ -249,7 +250,7 @@ export default function RegisterScreen(): React.JSX.Element {
               >
                 {url !== '' ? (
                   <Pressable
-                    testID={`register-legal-link-${doc.type}`}
+                    testID={`register-legal-link-${doc.key}`}
                     accessibilityRole="link"
                     accessibilityLabel={name}
                     hitSlop={8}

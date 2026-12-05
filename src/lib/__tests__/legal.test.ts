@@ -13,7 +13,7 @@ import {
   isLegalAcceptanceRequired,
   isLegalUnavailable,
   legalAcceptancesFor,
-  legalDocumentNameKey,
+  legalDocumentName,
   legalDocumentUrl,
   legalGateFromMe,
   owedDocuments,
@@ -23,14 +23,18 @@ import {
 } from '@/lib/legal';
 
 const terms: DriverLegalDocument = {
-  type: 'terms_of_service',
+  key: 'terms_of_service',
+  name: 'Terms of Service',
+  system: true,
   requirement: 'accept',
   current: { id: 'ldv_t2', number: 2, publishedAt: '2026-12-01T00:00:00Z', html: '<p>T</p>' },
   acceptance: null,
   owed: true,
 };
 const privacy: DriverLegalDocument = {
-  type: 'privacy_policy',
+  key: 'privacy_policy',
+  name: 'Privacy Policy',
+  system: true,
   requirement: 'acknowledge',
   current: { id: 'ldv_p1', number: 1, publishedAt: '2026-11-01T00:00:00Z', html: '<p>P</p>' },
   acceptance: {
@@ -41,8 +45,17 @@ const privacy: DriverLegalDocument = {
   },
   owed: false,
 };
+const houseRules: DriverLegalDocument = {
+  key: 'house_rules',
+  name: 'Charging House Rules',
+  system: false,
+  requirement: 'accept',
+  current: { id: 'ldv_h1', number: 1, publishedAt: '2026-12-02T00:00:00Z', html: '<p>H</p>' },
+  acceptance: null,
+  owed: true,
+};
 const owedTerms: OwedLegalDocument = {
-  type: 'terms_of_service',
+  key: 'terms_of_service',
   versionId: 'ldv_t2',
   versionNumber: 2,
   requirement: 'accept',
@@ -90,33 +103,62 @@ describe('documents', () => {
     expect(owedDocuments(legal)).toEqual([terms]);
   });
 
-  it('legalAcceptancesFor sends each owed current version', () => {
-    expect(legalAcceptancesFor([owedTerms])).toEqual([
-      { documentType: 'terms_of_service', versionId: 'ldv_t2' },
+  it('owedDocuments keeps the API order, an added document included', () => {
+    const legal: DriverLegal = {
+      documents: [{ ...privacy, owed: true }, houseRules, terms],
+      owed: [],
+    };
+    expect(owedDocuments(legal).map((d) => d.key)).toEqual([
+      'privacy_policy',
+      'house_rules',
+      'terms_of_service',
     ]);
   });
 
-  it('names and links each document', () => {
-    expect(legalDocumentNameKey('terms_of_service')).toBe('account.termsOfService');
-    expect(legalDocumentNameKey('privacy_policy')).toBe('account.privacyPolicy');
+  it('legalAcceptancesFor sends each owed current version by key, in order', () => {
+    expect(
+      legalAcceptancesFor([
+        owedTerms,
+        { key: 'house_rules', versionId: 'ldv_h1', versionNumber: 1, requirement: 'accept' },
+      ]),
+    ).toEqual([
+      { documentKey: 'terms_of_service', versionId: 'ldv_t2' },
+      { documentKey: 'house_rules', versionId: 'ldv_h1' },
+    ]);
+  });
+
+  it('names a document from its list, else by its key', () => {
+    const docs = [terms, houseRules];
+    expect(legalDocumentName('house_rules', docs)).toBe('Charging House Rules');
+    expect(legalDocumentName('terms_of_service', docs)).toBe('Terms of Service');
+    expect(legalDocumentName('parking', docs)).toBe('parking');
+  });
+
+  it('links the system documents to their pages and an added one to /legal/<key>', () => {
     const urls = { terms: 'https://t', privacy: 'https://p' };
-    expect(legalDocumentUrl('terms_of_service', urls)).toBe('https://t');
-    expect(legalDocumentUrl('privacy_policy', urls)).toBe('https://p');
+    expect(legalDocumentUrl('terms_of_service', urls, 'https://portal.test')).toBe('https://t');
+    expect(legalDocumentUrl('privacy_policy', urls, 'https://portal.test')).toBe('https://p');
+    expect(legalDocumentUrl('house_rules', urls, 'https://portal.test/')).toBe(
+      'https://portal.test/legal/house_rules',
+    );
+    // No http(s) portal: no page.
+    expect(legalDocumentUrl('house_rules', urls, undefined)).toBe('');
+    expect(legalDocumentUrl('house_rules', urls, 'javascript:alert(1)//')).toBe('');
   });
 });
 
 describe('answerLegalDocuments', () => {
   it('answers each document with its current version and returns what is still owed', async () => {
     mockPost
-      .mockResolvedValueOnce({ owed: [{ ...owedTerms, type: 'privacy_policy' }] })
+      .mockResolvedValueOnce({ owed: [{ ...owedTerms, key: 'privacy_policy' }] })
       .mockResolvedValueOnce({ owed: [] });
     const owed = await answerLegalDocuments([terms, { ...privacy, owed: true }]);
     expect(mockPost).toHaveBeenNthCalledWith(1, '/v1/portal/legal/accept', {
-      documentType: 'terms_of_service',
+      documentKey: 'terms_of_service',
       versionId: 'ldv_t2',
     });
     expect(mockPost).toHaveBeenNthCalledWith(2, '/v1/portal/legal/accept', {
-      documentType: 'privacy_policy',
+      documentKey: 'privacy_policy',
       versionId: 'ldv_p1',
     });
     expect(owed).toEqual([]);

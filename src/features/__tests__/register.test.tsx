@@ -4,7 +4,8 @@
 // The register screen: the API answers the same for a new and a known email
 // and signs nobody in, so the screen asks the driver to check the inbox. A new
 // account answers every owed legal document (GET /v1/portal/legal/current) with
-// one unchecked box each, sent as legalAcceptances.
+// one unchecked box each in the operator's order, sent as legalAcceptances by
+// document key.
 
 const mockRegister = jest.fn();
 const mockReplace = jest.fn();
@@ -23,7 +24,7 @@ jest.mock('@/lib/api', () => {
     api: {
       get: (url: string, ...args: unknown[]) => {
         if (url === '/v1/portal/features') return mockFeatures();
-        if (url === '/v1/portal/legal/current') return mockLegalCurrent();
+        if (url === `/v1/portal/legal/current?lang=${mockAppLanguage}`) return mockLegalCurrent();
         if (url === '/v1/portal/branding') return Promise.resolve({ portalUrl: mockPortalUrl });
         return mockGet(url, ...args);
       },
@@ -177,17 +178,48 @@ beforeAll(async () => {
 });
 
 const NOTHING_OWED = { documents: [], owed: [] };
+const TERMS_DOC = {
+  key: 'terms_of_service',
+  name: 'Terms of Service',
+  system: true,
+  requirement: 'accept',
+  current: { id: 'ldv_t2', number: 2, publishedAt: '2026-12-01T00:00:00Z' },
+};
+const PRIVACY_DOC = {
+  key: 'privacy_policy',
+  name: 'Privacy Policy',
+  system: true,
+  requirement: 'acknowledge',
+  current: { id: 'ldv_p1', number: 1, publishedAt: '2026-11-01T00:00:00Z' },
+};
+const HOUSE_RULES_DOC = {
+  key: 'house_rules',
+  name: 'Charging House Rules',
+  system: false,
+  requirement: 'accept',
+  current: { id: 'ldv_h1', number: 1, publishedAt: '2026-12-02T00:00:00Z' },
+};
 const BOTH_OWED = {
-  documents: [],
+  documents: [TERMS_DOC, PRIVACY_DOC],
   owed: [
-    { type: 'terms_of_service', versionId: 'ldv_t2', versionNumber: 2, requirement: 'accept' },
-    { type: 'privacy_policy', versionId: 'ldv_p1', versionNumber: 1, requirement: 'acknowledge' },
+    { key: 'terms_of_service', versionId: 'ldv_t2', versionNumber: 2, requirement: 'accept' },
+    { key: 'privacy_policy', versionId: 'ldv_p1', versionNumber: 1, requirement: 'acknowledge' },
+  ],
+};
+// The operator put its own document between the two system documents.
+const THREE_OWED = {
+  documents: [PRIVACY_DOC, HOUSE_RULES_DOC, TERMS_DOC],
+  owed: [
+    { key: 'privacy_policy', versionId: 'ldv_p1', versionNumber: 1, requirement: 'acknowledge' },
+    { key: 'house_rules', versionId: 'ldv_h1', versionNumber: 1, requirement: 'accept' },
+    { key: 'terms_of_service', versionId: 'ldv_t2', versionNumber: 2, requirement: 'accept' },
   ],
 };
 
 beforeEach(() => {
   jest.clearAllMocks();
   mockPortalUrl = 'https://p.test';
+  mockAppLanguage = 'en';
   mockGet.mockResolvedValue({ recaptchaEnabled: false });
   mockFeatures.mockResolvedValue({ registrationEnabled: true });
   mockLegalCurrent.mockResolvedValue(NOTHING_OWED);
@@ -336,8 +368,8 @@ describe('legal documents', () => {
       expect(mockRegister).toHaveBeenCalledWith(
         expect.objectContaining({
           legalAcceptances: [
-            { documentType: 'terms_of_service', versionId: 'ldv_t2' },
-            { documentType: 'privacy_policy', versionId: 'ldv_p1' },
+            { documentKey: 'terms_of_service', versionId: 'ldv_t2' },
+            { documentKey: 'privacy_policy', versionId: 'ldv_p1' },
           ],
         }),
       ),
@@ -362,6 +394,51 @@ describe('legal documents', () => {
     expect(mockOpenBrowser).toHaveBeenCalledWith('https://p.test/privacy-policy');
   });
 
+  it('lists an added document between the system ones in the API order and sends each by key', async () => {
+    mockLegalCurrent.mockResolvedValue(THREE_OWED);
+    mockRegister.mockResolvedValue(undefined);
+    await fillAndSubmit();
+    expect(screen.getAllByRole('checkbox').map((box) => box.props.testID)).toEqual([
+      'register-legal-privacy_policy',
+      'register-legal-house_rules',
+      'register-legal-terms_of_service',
+    ]);
+    // The name comes from the API.
+    expect(screen.getByText('I accept the Charging House Rules.')).toBeTruthy();
+    expect(await screen.findAllByText('Accept this document to continue.')).toHaveLength(2);
+    await fireEvent.press(screen.getByTestId('register-legal-privacy_policy'));
+    await fireEvent.press(screen.getByTestId('register-legal-house_rules'));
+    await fireEvent.press(screen.getByTestId('register-legal-terms_of_service'));
+    await fireEvent.press(screen.getByTestId('register-submit'));
+    await waitFor(() => expect(mockRegister).toHaveBeenCalled());
+    expect(mockRegister.mock.calls[0][0].legalAcceptances).toEqual([
+      { documentKey: 'privacy_policy', versionId: 'ldv_p1' },
+      { documentKey: 'house_rules', versionId: 'ldv_h1' },
+      { documentKey: 'terms_of_service', versionId: 'ldv_t2' },
+    ]);
+  });
+
+  it('opens an added document at /legal/<key> on the portal', async () => {
+    mockLegalCurrent.mockResolvedValue(THREE_OWED);
+    await renderScreen();
+    await fireEvent.press(await screen.findByTestId('register-legal-link-house_rules'));
+    expect(mockOpenBrowser).toHaveBeenCalledWith('https://p.test/legal/house_rules');
+    await fireEvent.press(screen.getByTestId('register-legal-link-terms_of_service'));
+    expect(mockOpenBrowser).toHaveBeenLastCalledWith('https://p.test/terms-of-service');
+  });
+
+  it('reads the names in the app language', async () => {
+    mockAppLanguage = 'de';
+    mockLegalCurrent.mockResolvedValue({
+      ...THREE_OWED,
+      documents: [PRIVACY_DOC, { ...HOUSE_RULES_DOC, name: 'Hausordnung' }, TERMS_DOC],
+    });
+    await renderScreen();
+    expect(await screen.findByTestId('register-legal-house_rules')).toBeTruthy();
+    expect(mockLegalCurrent).toHaveBeenCalledTimes(1);
+    expect(screen.getByText(/Hausordnung/)).toBeTruthy();
+  });
+
   it('opens no link when the portal URL is not http(s)', async () => {
     mockPortalUrl = 'javascript:alert(1)//';
     mockLegalCurrent.mockResolvedValue(BOTH_OWED);
@@ -373,6 +450,15 @@ describe('legal documents', () => {
     expect(mockOpenBrowser).not.toHaveBeenCalled();
   });
 
+  it('opens no link for an added document when the portal URL is not http(s)', async () => {
+    mockPortalUrl = 'javascript:alert(1)//';
+    mockLegalCurrent.mockResolvedValue(THREE_OWED);
+    await renderScreen();
+    expect(await screen.findByTestId('register-legal-house_rules')).toBeTruthy();
+    await waitFor(() => expect(client.getQueryState(['branding'])?.status).toBe('success'));
+    expect(screen.queryByTestId('register-legal-link-house_rules')).toBeNull();
+  });
+
   it('shows a newer version unchecked after its box was ticked for the older one', async () => {
     mockLegalCurrent.mockResolvedValue(BOTH_OWED);
     await renderScreen();
@@ -381,7 +467,7 @@ describe('legal documents', () => {
     mockLegalCurrent.mockResolvedValue({
       ...BOTH_OWED,
       owed: [
-        { type: 'terms_of_service', versionId: 'ldv_t3', versionNumber: 3, requirement: 'accept' },
+        { key: 'terms_of_service', versionId: 'ldv_t3', versionNumber: 3, requirement: 'accept' },
         BOTH_OWED.owed[1],
       ],
     });
@@ -408,7 +494,7 @@ describe('legal documents', () => {
         details: {
           owed: [
             {
-              documentType: 'terms_of_service',
+              key: 'terms_of_service',
               versionId: 'ldv_t3',
               versionNumber: 3,
               requirement: 'accept',

@@ -19,7 +19,7 @@ import { LegalText } from '@/components/legal/LegalText';
 import { ApiError, apiErrorMessage } from '@/lib/api';
 import { formatDate } from '@/lib/format';
 import { currentAppLanguage } from '@/lib/i18n';
-import { legalDocumentNameKey, type DriverLegalDocument } from '@/lib/legal';
+import type { DriverLegalDocument } from '@/lib/legal';
 import { hsl } from '@/lib/theme';
 import { useDriverLegal } from '@/features/legal';
 
@@ -28,9 +28,9 @@ function LegalDocumentCard({ doc }: { doc: DriverLegalDocument }): React.JSX.Ele
   const [open, setOpen] = React.useState(false);
   if (doc.current == null) return null;
   return (
-    <Card testID={`legal-info-${doc.type}`} className="gap-3">
+    <Card testID={`legal-info-${doc.key}`} className="gap-3">
       <View className="gap-1">
-        <Text variant="h3">{t(legalDocumentNameKey(doc.type))}</Text>
+        <Text variant="h3">{doc.name}</Text>
         <Text variant="caption">
           {t('legal.versionPublished', {
             number: doc.current.number,
@@ -50,7 +50,7 @@ function LegalDocumentCard({ doc }: { doc: DriverLegalDocument }): React.JSX.Ele
         />
       )}
       <Pressable
-        testID={`legal-info-toggle-${doc.type}`}
+        testID={`legal-info-toggle-${doc.key}`}
         accessibilityRole="button"
         accessibilityState={{ expanded: open }}
         onPress={() => setOpen((v) => !v)}
@@ -65,13 +65,14 @@ function LegalDocumentCard({ doc }: { doc: DriverLegalDocument }): React.JSX.Ele
           {open ? t('legal.hideFullText') : t('legal.readFullText')}
         </Text>
       </Pressable>
-      {open ? <LegalText testID={`legal-info-text-${doc.type}`} html={doc.current.html} /> : null}
+      {open ? <LegalText testID={`legal-info-text-${doc.key}`} html={doc.current.html} /> : null}
     </Card>
   );
 }
 
 /**
- * Account > Legal Information: each document's current version and date, the
+ * Account > Legal Information: each active document in the operator's order
+ * with its name, current version and date, the
  * driver's own answer and the full text (GET /v1/portal/legal), at any time
  * after sign-in.
  */
@@ -108,7 +109,7 @@ export default function LegalInformationScreen(): React.JSX.Element {
           title={t('legal.nonePublished')}
         />
       ) : (
-        query.data.documents.map((doc) => <LegalDocumentCard key={doc.type} doc={doc} />)
+        query.data.documents.map((doc) => <LegalDocumentCard key={doc.key} doc={doc} />)
       )}
     </Screen>
   );

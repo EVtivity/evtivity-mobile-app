@@ -49,7 +49,9 @@ const LEGAL = '/v1/portal/legal?lang=de';
 const owedBoth: DriverLegal = {
   documents: [
     {
-      type: 'terms_of_service',
+      key: 'terms_of_service',
+      name: 'Nutzungsbedingungen',
+      system: true,
       requirement: 'accept',
       current: {
         id: 'ldv_t2',
@@ -61,7 +63,9 @@ const owedBoth: DriverLegal = {
       owed: true,
     },
     {
-      type: 'privacy_policy',
+      key: 'privacy_policy',
+      name: 'Datenschutzerklärung',
+      system: true,
       requirement: 'acknowledge',
       current: {
         id: 'ldv_p1',
@@ -74,8 +78,8 @@ const owedBoth: DriverLegal = {
     },
   ],
   owed: [
-    { type: 'terms_of_service', versionId: 'ldv_t2', versionNumber: 2, requirement: 'accept' },
-    { type: 'privacy_policy', versionId: 'ldv_p1', versionNumber: 1, requirement: 'acknowledge' },
+    { key: 'terms_of_service', versionId: 'ldv_t2', versionNumber: 2, requirement: 'accept' },
+    { key: 'privacy_policy', versionId: 'ldv_p1', versionNumber: 1, requirement: 'acknowledge' },
   ],
 };
 
@@ -125,8 +129,10 @@ it('shows each owed document with its version, text and an unchecked box', async
   expect(screen.getByText('Terms')).toBeTruthy();
   expect(screen.getByText('Use the chargers kindly.')).toBeTruthy();
   expect(screen.queryByText(/x\(\)/)).toBeNull();
-  expect(screen.getByText('I accept the Terms of Service.')).toBeTruthy();
-  expect(screen.getByText('I have read the Privacy Policy.')).toBeTruthy();
+  // The names come from the API (asked in the app language).
+  expect(screen.getByText('Nutzungsbedingungen')).toBeTruthy();
+  expect(screen.getByText('I accept the Nutzungsbedingungen.')).toBeTruthy();
+  expect(screen.getByText('I have read the Datenschutzerklärung.')).toBeTruthy();
   expect(screen.getByTestId('legal-step-check-terms_of_service').props.accessibilityState).toEqual({
     checked: false,
   });
@@ -134,6 +140,60 @@ it('shows each owed document with its version, text and an unchecked box', async
   expect(screen.getByText('Do Not Want to Accept?')).toBeTruthy();
   expect(screen.getByTestId('account-data-download')).toBeTruthy();
   expect(screen.getByTestId('account-data-delete')).toBeTruthy();
+});
+
+// The operator put its own document between the two system documents.
+const houseRules = {
+  key: 'house_rules',
+  name: 'Hausordnung',
+  system: false,
+  requirement: 'accept',
+  current: {
+    id: 'ldv_h1',
+    number: 4,
+    publishedAt: '2026-12-02T00:00:00Z',
+    html: '<p>Park only while charging.</p>',
+  },
+  acceptance: null,
+  owed: true,
+} as const;
+const owedThree: DriverLegal = {
+  documents: [owedBoth.documents[1]!, houseRules, owedBoth.documents[0]!],
+  owed: [
+    owedBoth.owed[1]!,
+    { key: 'house_rules', versionId: 'ldv_h1', versionNumber: 4, requirement: 'accept' },
+    owedBoth.owed[0]!,
+  ],
+};
+
+it('lists an added document in the API order and answers each by key', async () => {
+  mockGet.mockImplementation((path: string) =>
+    Promise.resolve(path === LEGAL ? owedThree : { portalUrl: 'https://p.test' }),
+  );
+  mockPost.mockResolvedValue({ owed: [] });
+  await renderGate();
+  expect(await screen.findByText('I accept the Hausordnung.')).toBeTruthy();
+  expect(screen.getByText('Park only while charging.')).toBeTruthy();
+  expect(screen.getByText('Version 4')).toBeTruthy();
+  expect(screen.getAllByTestId(/^legal-step-check-/).map((el) => el.props.testID)).toEqual([
+    'legal-step-check-privacy_policy',
+    'legal-step-check-house_rules',
+    'legal-step-check-terms_of_service',
+  ]);
+  await fireEvent.press(screen.getByTestId('legal-step-check-privacy_policy'));
+  await fireEvent.press(screen.getByTestId('legal-step-check-terms_of_service'));
+  await fireEvent.press(screen.getByTestId('legal-step-continue'));
+  // The added document still needs its box.
+  expect(await screen.findByText('Accept this document to continue.')).toBeTruthy();
+  expect(mockPost).not.toHaveBeenCalled();
+  await fireEvent.press(screen.getByTestId('legal-step-check-house_rules'));
+  await fireEvent.press(screen.getByTestId('legal-step-continue'));
+  await waitFor(() => expect(mockCheckLegal).toHaveBeenCalled());
+  expect(mockPost.mock.calls).toEqual([
+    ['/v1/portal/legal/accept', { documentKey: 'privacy_policy', versionId: 'ldv_p1' }],
+    ['/v1/portal/legal/accept', { documentKey: 'house_rules', versionId: 'ldv_h1' }],
+    ['/v1/portal/legal/accept', { documentKey: 'terms_of_service', versionId: 'ldv_t2' }],
+  ]);
 });
 
 it('asks for every box before it sends anything', async () => {
@@ -155,11 +215,11 @@ it('records both answers and opens the app once nothing is owed', async () => {
   await fireEvent.press(screen.getByTestId('legal-step-continue'));
   await waitFor(() => expect(mockCheckLegal).toHaveBeenCalled());
   expect(mockPost).toHaveBeenCalledWith('/v1/portal/legal/accept', {
-    documentType: 'terms_of_service',
+    documentKey: 'terms_of_service',
     versionId: 'ldv_t2',
   });
   expect(mockPost).toHaveBeenCalledWith('/v1/portal/legal/accept', {
-    documentType: 'privacy_policy',
+    documentKey: 'privacy_policy',
     versionId: 'ldv_p1',
   });
 });

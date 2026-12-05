@@ -21,7 +21,7 @@ import type { AuthSuccess, Driver, LoginResult } from './types';
 import {
   isLegalUnavailable,
   legalGateFromMe,
-  type LegalDocumentType,
+  type LegalDocumentKey,
   type LegalGateState,
 } from './legal';
 import { isMfaRequired } from './types';
@@ -61,7 +61,7 @@ interface AuthState {
     /** The app language the visitor registers in (the new account's language). */
     language?: string;
     /** The current version of every document a new account owes (GET /v1/portal/legal/current). */
-    legalAcceptances?: { documentType: LegalDocumentType; versionId: string }[];
+    legalAcceptances?: { documentKey: LegalDocumentKey; versionId: string }[];
   }) => Promise<void>;
   verifyMfa: (mfaToken: string, code: string, challengeId?: number) => Promise<void>;
   logout: () => Promise<void>;

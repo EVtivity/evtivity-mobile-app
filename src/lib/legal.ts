@@ -1,26 +1,36 @@
 // Copyright (c) 2024-2026 EVtivity. All rights reserved.
 // SPDX-License-Identifier: BUSL-1.1
 
-import { api, ApiError } from './api';
+import { api, ApiError, portalPageUrl } from './api';
 
-/** The two legal documents an operator publishes for drivers. */
-export type LegalDocumentType = 'terms_of_service' | 'privacy_policy';
+/**
+ * The stable key of a legal document: terms_of_service and privacy_policy for
+ * the two system documents, any other key for a document the operator added.
+ */
+export type LegalDocumentKey = string;
+
+/** The keys of the two system documents. */
+export const TERMS_OF_SERVICE_KEY = 'terms_of_service';
+export const PRIVACY_POLICY_KEY = 'privacy_policy';
 
 /** none: shown only; acknowledge: confirm having read it; accept: agree to it. */
 export type LegalRequirement = 'none' | 'acknowledge' | 'accept';
 
 /** A document the driver or a new account must still accept or acknowledge. */
 export interface OwedLegalDocument {
-  type: LegalDocumentType;
+  key: LegalDocumentKey;
   versionId: string;
   versionNumber: number;
   requirement: Exclude<LegalRequirement, 'none'>;
 }
 
-/** GET /v1/portal/legal/current (public): what a new account owes. */
+/** GET /v1/portal/legal/current (public): the active documents in order and what a new account owes. */
 export interface CurrentLegalVersions {
   documents: {
-    type: LegalDocumentType;
+    key: LegalDocumentKey;
+    /** In the requested language, else English. */
+    name: string;
+    system: boolean;
     requirement: LegalRequirement;
     current: { id: string; number: number; publishedAt: string } | null;
   }[];
@@ -29,7 +39,10 @@ export interface CurrentLegalVersions {
 
 /** One document of GET /v1/portal/legal (signed in). */
 export interface DriverLegalDocument {
-  type: LegalDocumentType;
+  key: LegalDocumentKey;
+  /** In the requested language, else English. */
+  name: string;
+  system: boolean;
   requirement: LegalRequirement;
   current: { id: string; number: number; publishedAt: string; html: string } | null;
   acceptance: {
@@ -41,7 +54,7 @@ export interface DriverLegalDocument {
   owed: boolean;
 }
 
-/** GET /v1/portal/legal: both documents with the driver's answers and what is owed. */
+/** GET /v1/portal/legal: the active documents in order with the driver's answers and what is owed. */
 export interface DriverLegal {
   documents: DriverLegalDocument[];
   owed: OwedLegalDocument[];
@@ -91,21 +104,32 @@ export function owedDocuments(legal: DriverLegal): DriverLegalDocument[] {
 /** The answers a registration sends for the owed documents. */
 export function legalAcceptancesFor(
   owed: readonly OwedLegalDocument[],
-): { documentType: LegalDocumentType; versionId: string }[] {
-  return owed.map((o) => ({ documentType: o.type, versionId: o.versionId }));
+): { documentKey: LegalDocumentKey; versionId: string }[] {
+  return owed.map((o) => ({ documentKey: o.key, versionId: o.versionId }));
 }
 
-/** The translation key of a document's name. */
-export function legalDocumentNameKey(type: LegalDocumentType): string {
-  return type === 'terms_of_service' ? 'account.termsOfService' : 'account.privacyPolicy';
-}
-
-/** The public page of a document (the brand's or the portal's), empty when none is known. */
-export function legalDocumentUrl(
-  type: LegalDocumentType,
-  urls: { terms: string; privacy: string },
+/** The name of a document from the list it belongs to; the key when the list lacks it. */
+export function legalDocumentName(
+  key: LegalDocumentKey,
+  documents: readonly { key: LegalDocumentKey; name: string }[],
 ): string {
-  return type === 'terms_of_service' ? urls.terms : urls.privacy;
+  return documents.find((d) => d.key === key)?.name ?? key;
+}
+
+/**
+ * The public page of a document, empty when none is known. The system
+ * documents keep their pages (the brand's or the portal's /terms-of-service
+ * and /privacy-policy); a document the operator added has /legal/<key> on the
+ * portal.
+ */
+export function legalDocumentUrl(
+  key: LegalDocumentKey,
+  urls: { terms: string; privacy: string },
+  portalUrl: string | null | undefined,
+): string {
+  if (key === TERMS_OF_SERVICE_KEY) return urls.terms;
+  if (key === PRIVACY_POLICY_KEY) return urls.privacy;
+  return portalPageUrl(portalUrl, `legal/${encodeURIComponent(key)}`) ?? '';
 }
 
 interface AcceptReply {
@@ -127,7 +151,7 @@ export async function answerLegalDocuments(
   for (const doc of docs) {
     if (doc.current == null) continue;
     const reply = await api.post<AcceptReply>('/v1/portal/legal/accept', {
-      documentType: doc.type,
+      documentKey: doc.key,
       versionId: doc.current.id,
     });
     owed = reply.owed;

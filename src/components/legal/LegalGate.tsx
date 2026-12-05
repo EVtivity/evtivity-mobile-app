@@ -13,7 +13,6 @@ import { currentAppLanguage } from '@/lib/i18n';
 import {
   answerLegalDocuments,
   DRIVER_LEGAL_KEY,
-  legalDocumentNameKey,
   owedDocuments,
   type DriverLegal,
   type DriverLegalDocument,
@@ -75,7 +74,7 @@ function LegalRetry({
 
 /**
  * The blocking step while the driver owes a legal document: each owed
- * document's text and version with its accept or acknowledge checkbox,
+ * document in the operator's order, with its name, text and version with its accept or acknowledge checkbox,
  * Continue (records every answer, with the channel app) and Sign Out, and
  * below it Download My Data and Delete Account for a driver who does not accept.
  */
@@ -132,17 +131,17 @@ export function LegalAcceptanceStep({ legal }: { legal: DriverLegal }): React.JS
         {docs.map((doc) => {
           const current = doc.current;
           if (current == null) return null;
-          const name = t(legalDocumentNameKey(doc.type));
+          const name = doc.name;
           const missing = submitted && !isChecked(doc);
           return (
-            <Card key={doc.type} testID={`legal-step-${doc.type}`} className="gap-3">
+            <Card key={doc.key} testID={`legal-step-${doc.key}`} className="gap-3">
               <View className="gap-1">
                 <Text variant="h3">{name}</Text>
                 <Text variant="caption">{t('legal.version', { number: current.number })}</Text>
               </View>
               <LegalText html={current.html} />
               <Checkbox
-                testID={`legal-step-check-${doc.type}`}
+                testID={`legal-step-check-${doc.key}`}
                 checked={isChecked(doc)}
                 onChange={(value) => toggle(current.id, value)}
                 error={missing}

@@ -769,6 +769,7 @@
     "LEGAL_ACCEPTANCE_REQUIRED": "Akzeptiere oder bestätige die rechtlichen Dokumente, um fortzufahren.",
     "LEGAL_ACCEPTANCE_UNAVAILABLE": "Die rechtlichen Dokumente können gerade nicht geprüft werden. Versuche es gleich noch einmal.",
     "LEGAL_DOCUMENT_VERSION_STALE": "Eine neuere Version des Dokuments wurde veröffentlicht. Lies sie und antworte erneut.",
+    "LEGAL_DOCUMENT_NOT_FOUND": "Dieses rechtliche Dokument ist nicht mehr verfügbar. Lies die aktuellen Dokumente und antworte erneut.",
     "DRIVER_HAS_ACTIVE_SESSION": "Du hast einen laufenden Ladevorgang. Versuche es erneut, sobald er beendet ist.",
     "DRIVER_HAS_OPEN_PAYMENT_HOLD": "Eine Zahlung ist noch offen. Versuche es erneut, sobald sie abgeschlossen ist.",
     "DRIVER_HAS_UNPAID_BALANCE": "Du hast eine unbezahlte Rechnung. Bezahle sie, bevor du dein Konto löschst.",

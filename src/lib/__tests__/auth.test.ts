@@ -468,7 +468,7 @@ describe('legal documents', () => {
       lastName: 'B',
       email: 'a@b.com',
       password: 'pw',
-      legalAcceptances: [{ documentType: 'terms_of_service' as const, versionId: 'ldv_t2' }],
+      legalAcceptances: [{ documentKey: 'terms_of_service', versionId: 'ldv_t2' }],
     };
     await m.auth.useAuth.getState().register(input);
     expect(m.api.post).toHaveBeenCalledWith('/v1/portal/auth/register', input, {

@@ -27,16 +27,19 @@ export function useDriverLegal(lang: string, enabled = true) {
 const NOTHING_OWED: CurrentLegalVersions = { documents: [], owed: [] };
 
 /**
- * What a new account owes now (public). A server without legal documents
- * answers 404: nothing is owed there. Any other failure (503
+ * The active documents with their names in a language (else English) and what
+ * a new account owes now (public). A server without legal documents answers
+ * 404: nothing is owed there. Any other failure (503
  * LEGAL_ACCEPTANCE_UNAVAILABLE) is an error: the registration form waits.
  */
-export function useCurrentLegalVersions() {
+export function useCurrentLegalVersions(lang: string) {
   return useQuery({
-    queryKey: CURRENT_LEGAL_KEY,
+    queryKey: [...CURRENT_LEGAL_KEY, lang],
     queryFn: async () => {
       try {
-        return await api.get<CurrentLegalVersions>('/v1/portal/legal/current');
+        return await api.get<CurrentLegalVersions>(
+          `/v1/portal/legal/current?lang=${encodeURIComponent(lang)}`,
+        );
       } catch (err) {
         if (err instanceof ApiError && err.status === 404) return NOTHING_OWED;
         throw err;

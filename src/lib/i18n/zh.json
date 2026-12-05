@@ -769,6 +769,7 @@
     "LEGAL_ACCEPTANCE_REQUIRED": "请接受或确认法律文件后继续。",
     "LEGAL_ACCEPTANCE_UNAVAILABLE": "暂时无法检查法律文件，请稍后重试。",
     "LEGAL_DOCUMENT_VERSION_STALE": "该文件已发布新版本，请阅读后重新确认。",
+    "LEGAL_DOCUMENT_NOT_FOUND": "该法律文件已不可用，请阅读当前文件后重新确认。",
     "DRIVER_HAS_ACTIVE_SESSION": "您有正在进行的充电会话。请在会话结束后重试。",
     "DRIVER_HAS_OPEN_PAYMENT_HOLD": "仍有未完成的付款。请在付款结算后重试。",
     "DRIVER_HAS_UNPAID_BALANCE": "您有未支付的发票。请在删除账户前付款。",
