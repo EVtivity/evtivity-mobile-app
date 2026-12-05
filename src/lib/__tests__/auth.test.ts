@@ -29,6 +29,7 @@ jest.mock('@/lib/push', () => ({
   forgetPushRegistration: jest.fn(async () => undefined),
 }));
 jest.mock('@/lib/query', () => ({ queryClient: { clear: jest.fn() } }));
+jest.mock('@/lib/account-data', () => ({ sweepAccountDataFiles: jest.fn() }));
 
 type AuthModule = typeof import('@/lib/auth');
 type ApiMock = {
@@ -61,6 +62,7 @@ interface Loaded {
   store: StoreMock;
   push: PushMock;
   queryClient: QueryMock['queryClient'];
+  sweep: jest.Mock;
 }
 
 function load(): Loaded {
@@ -74,6 +76,8 @@ function load(): Loaded {
       store: require('expo-secure-store') as StoreMock,
       push: require('@/lib/push') as PushMock,
       queryClient: (require('@/lib/query') as QueryMock).queryClient,
+      sweep: (require('@/lib/account-data') as { sweepAccountDataFiles: jest.Mock })
+        .sweepAccountDataFiles,
     };
   });
   return out;
@@ -493,5 +497,20 @@ describe('endLocalSession', () => {
     m.push.forgetPushRegistration.mockRejectedValueOnce(new Error('keychain'));
     await m.auth.useAuth.getState().endLocalSession();
     expect(m.auth.useAuth.getState().status).toBe('unauthenticated');
+  });
+});
+
+describe('data export leftovers', () => {
+  it('are swept at app start, on sign-out and after the account is deleted', async () => {
+    const m = load();
+    m.session.loadSession.mockResolvedValue(false);
+    m.store.getItemAsync.mockResolvedValue('0');
+    await m.auth.useAuth.getState().hydrate();
+    expect(m.sweep).toHaveBeenCalledTimes(1);
+    m.session.hasSession.mockReturnValue(false);
+    await m.auth.useAuth.getState().logout();
+    expect(m.sweep).toHaveBeenCalledTimes(2);
+    await m.auth.useAuth.getState().endLocalSession();
+    expect(m.sweep).toHaveBeenCalledTimes(3);
   });
 });

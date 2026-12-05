@@ -6,12 +6,20 @@ const mockPost = jest.fn();
 const mockShare = jest.fn();
 const mockCreate = jest.fn();
 const mockWrite = jest.fn();
+const mockDelete = jest.fn();
+const mockList = jest.fn();
 
 jest.mock('expo-file-system', () => {
   class File {
     readonly uri: string;
+    readonly name: string;
+    exists = true;
     constructor(dir: { uri: string }, name: string) {
       this.uri = `${dir.uri}/${name}`;
+      this.name = name;
+    }
+    delete(): void {
+      mockDelete(this.uri);
     }
     create(...args: unknown[]): void {
       mockCreate(this.uri, ...args);
@@ -20,7 +28,7 @@ jest.mock('expo-file-system', () => {
       mockWrite(this.uri, ...args);
     }
   }
-  return { File, Paths: { cache: { uri: 'file:///cache' } } };
+  return { File, Paths: { cache: { uri: 'file:///cache', list: () => mockList() } } };
 });
 jest.mock('expo-sharing', () => ({ shareAsync: (...args: unknown[]) => mockShare(...args) }));
 jest.mock('@/lib/api', () => ({
@@ -31,6 +39,7 @@ jest.mock('@/lib/api', () => ({
   },
 }));
 
+import { File, Paths } from 'expo-file-system';
 import { ApiError } from '@/lib/api';
 import {
   accountDataFileName,
@@ -43,7 +52,10 @@ import {
   refusedProofKinds,
   sendProofCode,
   shareAccountData,
+  sweepAccountDataFiles,
 } from '@/lib/account-data';
+
+const warn = jest.spyOn(console, 'warn').mockImplementation(() => undefined);
 
 beforeEach(() => {
   jest.clearAllMocks();
@@ -168,6 +180,39 @@ describe('shareAccountData', () => {
       UTI: 'public.json',
       dialogTitle: accountDataFileName(),
     });
+    // The export holds personal data: gone once the sheet closes.
+    expect(mockDelete).toHaveBeenCalledWith(uri);
+    expect(mockDelete.mock.invocationCallOrder[0]).toBeGreaterThan(
+      mockShare.mock.invocationCallOrder[0] ?? Infinity,
+    );
+  });
+
+  it('deletes the file when the share fails or is cancelled with an error', async () => {
+    mockGet.mockResolvedValue({});
+    const failed = new Error('share failed');
+    mockShare.mockRejectedValue(failed);
+    await expect(shareAccountData()).rejects.toBe(failed);
+    expect(mockDelete).toHaveBeenCalledWith(`file:///cache/${accountDataFileName()}`);
+  });
+
+  it('deletes the file when writing it fails', async () => {
+    mockGet.mockResolvedValue({});
+    mockWrite.mockImplementationOnce(() => {
+      throw new Error('disk full');
+    });
+    await expect(shareAccountData()).rejects.toThrow('disk full');
+    expect(mockShare).not.toHaveBeenCalled();
+    expect(mockDelete).toHaveBeenCalledWith(`file:///cache/${accountDataFileName()}`);
+  });
+
+  it('keeps the share result when the file cannot be deleted, and logs it', async () => {
+    mockGet.mockResolvedValue({});
+    mockShare.mockResolvedValue(undefined);
+    mockDelete.mockImplementationOnce(() => {
+      throw new Error('locked');
+    });
+    await expect(shareAccountData()).resolves.toBeUndefined();
+    expect(warn).toHaveBeenCalled();
   });
 
   it('passes a refusal on (429 RATE_LIMITED) without writing a file', async () => {
@@ -176,5 +221,42 @@ describe('shareAccountData', () => {
     await expect(shareAccountData()).rejects.toBe(limited);
     expect(mockWrite).not.toHaveBeenCalled();
     expect(mockShare).not.toHaveBeenCalled();
+  });
+});
+
+describe('sweepAccountDataFiles', () => {
+  const cache = Paths.cache as unknown as { uri: string };
+  const fileIn = (name: string, exists = true) => {
+    const f = new File(cache as never, name) as File & { exists: boolean };
+    f.exists = exists;
+    return f;
+  };
+
+  it('removes every leftover data export and nothing else', () => {
+    mockList.mockReturnValue([
+      fileIn('driver-data-2026-12-01.json'),
+      fileIn('driver-data-2026-12-04.json'),
+      fileIn('INV-2026-0001.pdf'),
+      fileIn('driver-data-2026-12-03.json', false),
+      { name: 'driver-data-folder.json', uri: 'file:///cache/dir' },
+    ]);
+    sweepAccountDataFiles();
+    expect(mockDelete.mock.calls).toEqual([
+      ['file:///cache/driver-data-2026-12-01.json'],
+      ['file:///cache/driver-data-2026-12-04.json'],
+    ]);
+  });
+
+  it('never throws: a failed listing or delete is logged', () => {
+    mockList.mockImplementationOnce(() => {
+      throw new Error('no cache');
+    });
+    expect(() => sweepAccountDataFiles()).not.toThrow();
+    mockList.mockReturnValue([fileIn('driver-data-2026-12-01.json')]);
+    mockDelete.mockImplementationOnce(() => {
+      throw new Error('locked');
+    });
+    expect(() => sweepAccountDataFiles()).not.toThrow();
+    expect(warn).toHaveBeenCalledTimes(2);
   });
 });

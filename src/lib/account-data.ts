@@ -118,21 +118,55 @@ export function accountDataFileName(now: Date = new Date()): string {
   return `driver-data-${now.toISOString().slice(0, 10)}.json`;
 }
 
+const EXPORT_FILE = /^driver-data-.*\.json$/;
+
+/** Deletes a file, best effort: a failure is logged and never thrown. */
+function deleteQuietly(file: File): void {
+  try {
+    if (file.exists) file.delete();
+  } catch (err) {
+    console.warn('Could not delete the data export file', err);
+  }
+}
+
+/**
+ * Removes every data export file left in the cache (an app killed while the
+ * share sheet was open). Runs on sign-out, after an account deletion and on
+ * app start. Fail-open: a failure is logged and never thrown, so it never
+ * blocks a sign-out or the launch.
+ */
+export function sweepAccountDataFiles(): void {
+  try {
+    for (const entry of Paths.cache.list()) {
+      if (entry instanceof File && EXPORT_FILE.test(entry.name)) deleteQuietly(entry);
+    }
+  } catch (err) {
+    console.warn('Could not sweep the data export files', err);
+  }
+}
+
 /**
  * Downloads the driver's data (GET /v1/portal/driver/account/export, through
  * the JSON client so a refusal such as 429 RATE_LIMITED comes back as an
  * ApiError), saves it as a JSON file in the cache and opens the share sheet,
- * so the driver can save or send it. Throws when the download or the share fails.
+ * so the driver can save or send it, then deletes the file. Throws when the
+ * download or the share fails.
  */
 export async function shareAccountData(): Promise<void> {
   const data = await api.get<unknown>('/v1/portal/driver/account/export');
   const name = accountDataFileName();
   const file = new File(Paths.cache, name);
   file.create({ overwrite: true });
-  file.write(JSON.stringify(data, null, 2));
-  await Sharing.shareAsync(file.uri, {
-    mimeType: 'application/json',
-    UTI: 'public.json',
-    dialogTitle: name,
-  });
+  try {
+    file.write(JSON.stringify(data, null, 2));
+    await Sharing.shareAsync(file.uri, {
+      mimeType: 'application/json',
+      UTI: 'public.json',
+      dialogTitle: name,
+    });
+  } finally {
+    // The export holds personal data: it never stays on the device after the
+    // share sheet closes (shared, cancelled or failed).
+    deleteQuietly(file);
+  }
 }

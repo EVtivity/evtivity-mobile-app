@@ -16,6 +16,7 @@ import {
 } from './session';
 import { forgetPushRegistration, registerPushToken, unregisterPushToken } from './push';
 import { queryClient } from './query';
+import { sweepAccountDataFiles } from './account-data';
 import type { AuthSuccess, Driver, LoginResult } from './types';
 import {
   isLegalUnavailable,
@@ -121,6 +122,8 @@ export const useAuth = create<AuthState>((set, get) => ({
   legal: 'clear',
 
   hydrate: async () => {
+    // A data export left by an app killed while sharing goes at launch.
+    sweepAccountDataFiles();
     setOnLogout(() => {
       set({ status: 'unauthenticated', driver: null, locked: false, legal: 'clear' });
       // The server ended the session: drop the cached driver queries too.
@@ -223,6 +226,7 @@ export const useAuth = create<AuthState>((set, get) => ({
       }
     }
     await clearSession();
+    sweepAccountDataFiles();
     set({
       status: 'unauthenticated',
       driver: null,
@@ -242,6 +246,7 @@ export const useAuth = create<AuthState>((set, get) => ({
 
   endLocalSession: async () => {
     await clearSession();
+    sweepAccountDataFiles();
     try {
       await forgetPushRegistration();
     } catch {

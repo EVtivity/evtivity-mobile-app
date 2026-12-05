@@ -29,6 +29,9 @@ LEGAL_ACCEPTANCE_REQUIRED` on any request brings the step back.
   recovery code, or the password for an account without a second factor. A
   passkey-only account deletes in the driver portal. On success the app wipes
   its tokens without a logout call, since the server ended every session.
+- Download My Data writes the export JSON to the cache only for the share
+  sheet and deletes it when the sheet closes. Sign-out, account deletion and
+  app start remove any `driver-data-*.json` file left in the cache.
 
 ## App lock
 
