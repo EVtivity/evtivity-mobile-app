@@ -3,7 +3,7 @@
 
 import { create } from 'zustand';
 import * as SecureStore from 'expo-secure-store';
-import { api } from './api';
+import { api, setOnLegalRequired } from './api';
 import { SECURE_STORE_OPTS } from './device';
 import {
   loadSession,
@@ -17,6 +17,12 @@ import {
 import { forgetPushRegistration, registerPushToken, unregisterPushToken } from './push';
 import { queryClient } from './query';
 import type { AuthSuccess, Driver, LoginResult } from './types';
+import {
+  isLegalUnavailable,
+  legalGateFromMe,
+  type LegalDocumentType,
+  type LegalGateState,
+} from './legal';
 import { isMfaRequired } from './types';
 
 const BIOMETRIC_PREF_KEY = 'ev_biometric_lock';
@@ -40,6 +46,9 @@ interface AuthState {
   locked: boolean;
   biometricEnabled: boolean;
   mfaPending: MfaPending | null;
+  // What the signed-in driver owes on the legal documents. Anything but clear
+  // keeps the app behind the acceptance step (or its retry, when unavailable).
+  legal: LegalGateState;
 
   hydrate: () => Promise<void>;
   login: (email: string, password: string) => Promise<LoginResult>;
@@ -50,9 +59,16 @@ interface AuthState {
     password: string;
     /** The app language the visitor registers in (the new account's language). */
     language?: string;
+    /** The current version of every document a new account owes (GET /v1/portal/legal/current). */
+    legalAcceptances?: { documentType: LegalDocumentType; versionId: string }[];
   }) => Promise<void>;
   verifyMfa: (mfaToken: string, code: string, challengeId?: number) => Promise<void>;
   logout: () => Promise<void>;
+  // Reads GET /v1/portal/auth/me again: the profile and what is owed.
+  checkLegal: () => Promise<void>;
+  // Ends the session on this device only, for a session the server already
+  // ended (the account was deleted): no logout call, tokens and caches cleared.
+  endLocalSession: () => Promise<void>;
   setDriver: (driver: Driver) => void;
   lock: () => void;
   unlock: () => void;
@@ -84,20 +100,37 @@ function reRegisterPushAfterRenewal(): void {
   void registerPushToken({ force: true, askPermission: false }).catch(() => undefined);
 }
 
-export const useAuth = create<AuthState>((set) => ({
+// The profile and the legal state after a sign-in or on demand. A failed read
+// (503 LEGAL_ACCEPTANCE_UNAVAILABLE, no network) fails closed: the app stays
+// behind the step's retry until the documents can be checked.
+async function readMe(): Promise<{ driver: Driver | null; legal: LegalGateState }> {
+  try {
+    const me = await api.get<Driver>('/v1/portal/auth/me');
+    return { driver: me, legal: legalGateFromMe(me) };
+  } catch {
+    return { driver: null, legal: 'unavailable' };
+  }
+}
+
+export const useAuth = create<AuthState>((set, get) => ({
   status: 'loading',
   driver: null,
   locked: false,
   biometricEnabled: false,
   mfaPending: null,
+  legal: 'clear',
 
   hydrate: async () => {
     setOnLogout(() => {
-      set({ status: 'unauthenticated', driver: null, locked: false });
+      set({ status: 'unauthenticated', driver: null, locked: false, legal: 'clear' });
       // The server ended the session: drop the cached driver queries too.
       queryClient.clear();
     });
     setOnRenew(reRegisterPushAfterRenewal);
+    // A renewal published mid-session: any refused request brings the step back.
+    setOnLegalRequired(() => {
+      if (get().status === 'authenticated') set({ legal: 'owed' });
+    });
     const restored = await loadSession();
     const biometricEnabled = (await SecureStore.getItemAsync(BIOMETRIC_PREF_KEY)) === '1';
     if (!restored) {
@@ -111,8 +144,21 @@ export const useAuth = create<AuthState>((set) => ({
         driver,
         biometricEnabled,
         locked: biometricEnabled,
+        legal: legalGateFromMe(driver),
       });
-    } catch {
+    } catch (err) {
+      // The session is fine but the legal documents cannot be checked: keep it
+      // and show the retry instead of signing the driver out.
+      if (isLegalUnavailable(err)) {
+        set({
+          status: 'authenticated',
+          driver: null,
+          biometricEnabled,
+          locked: biometricEnabled,
+          legal: 'unavailable',
+        });
+        return;
+      }
       await clearSession();
       set({ status: 'unauthenticated', driver: null, biometricEnabled });
     }
@@ -126,7 +172,13 @@ export const useAuth = create<AuthState>((set) => ({
     );
     if (isMfaRequired(result)) return result;
     await applySession(result);
-    set({ status: 'authenticated', driver: result.driver, locked: false });
+    const me = await readMe();
+    set({
+      status: 'authenticated',
+      driver: me.driver ?? result.driver,
+      locked: false,
+      legal: me.legal,
+    });
     return result;
   },
 
@@ -146,7 +198,14 @@ export const useAuth = create<AuthState>((set) => ({
       { auth: false },
     );
     await applySession(result);
-    set({ status: 'authenticated', driver: result.driver, locked: false, mfaPending: null });
+    const me = await readMe();
+    set({
+      status: 'authenticated',
+      driver: me.driver ?? result.driver,
+      locked: false,
+      mfaPending: null,
+      legal: me.legal,
+    });
   },
 
   logout: async () => {
@@ -164,9 +223,37 @@ export const useAuth = create<AuthState>((set) => ({
       }
     }
     await clearSession();
-    set({ status: 'unauthenticated', driver: null, locked: false, mfaPending: null });
+    set({
+      status: 'unauthenticated',
+      driver: null,
+      locked: false,
+      mfaPending: null,
+      legal: 'clear',
+    });
     // Drop every cached driver query (billing, sessions, payment methods), so
     // the next driver to sign in on this device never sees this driver's data.
+    queryClient.clear();
+  },
+
+  checkLegal: async () => {
+    const me = await readMe();
+    set((s) => ({ legal: me.legal, driver: me.driver ?? s.driver }));
+  },
+
+  endLocalSession: async () => {
+    await clearSession();
+    try {
+      await forgetPushRegistration();
+    } catch {
+      // The API removed the push tokens with the account; the local record is best effort.
+    }
+    set({
+      status: 'unauthenticated',
+      driver: null,
+      locked: false,
+      mfaPending: null,
+      legal: 'clear',
+    });
     queryClient.clear();
   },
 

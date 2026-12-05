@@ -765,7 +765,19 @@
     "NOTIFICATION_EVENT_MANDATORY": "營運商要求在此管道接收此通知，因此無法關閉",
     "TOKEN_MANAGED_BY_FLEET": "此 RFID 卡屬於您的車隊。如需變更，請聯絡您的車隊。",
     "FLEET_INVITATION_NOT_FOUND": "找不到該車隊邀請。",
-    "FLEET_INVITATION_NOT_PENDING": "此邀請已不再有效。它已被接受、拒絕、撤銷或已過期。"
+    "FLEET_INVITATION_NOT_PENDING": "此邀請已不再有效。它已被接受、拒絕、撤銷或已過期。",
+    "LEGAL_ACCEPTANCE_REQUIRED": "請接受或確認法律文件後繼續。",
+    "LEGAL_ACCEPTANCE_UNAVAILABLE": "暫時無法檢查法律文件，請稍後再試。",
+    "LEGAL_DOCUMENT_VERSION_STALE": "此文件已發布新版本，請閱讀後重新確認。",
+    "DRIVER_HAS_ACTIVE_SESSION": "駕駛員有進行中的充電工作階段",
+    "DRIVER_HAS_OPEN_PAYMENT_HOLD": "仍有未完成的付款。請在付款結算後重試。",
+    "DRIVER_HAS_UNPAID_BALANCE": "您有未付款的發票。請在刪除帳戶前付款。",
+    "DRIVER_ERASED": "駕駛員資料已被清除",
+    "MFA_CODE_INVALID": "驗證碼無效",
+    "MFA_CHALLENGE_EXHAUSTED": "驗證失敗次數過多，請重新申請新驗證碼。",
+    "MFA_RESEND_LIMITED": "傳送的驗證碼過多。請稍後再請求。",
+    "MFA_LOCKED": "錯誤驗證碼過多。請稍後再試。",
+    "MFA_NOT_CONFIGURED": "尚未設定 MFA"
   },
   "fleetBilling": {
     "billedTo": "記帳到 {{fleet}}",
@@ -931,5 +943,71 @@
   "connectorTypeNames": {
     "other": "其他",
     "pantograph": "受電弓"
+  },
+  "legal": {
+    "title": "法律資訊",
+    "stepTitle": "檢視法律文件",
+    "stepDescription": "繼續之前，請接受或確認以下每份文件的目前版本。使用 RFID 卡充電不受影響。",
+    "version": "第 {{number}} 版",
+    "versionPublished": "第 {{number}} 版，發布於 {{date}}",
+    "acceptDocument": "我接受{{document}}。",
+    "acknowledgeDocument": "我已閱讀{{document}}。",
+    "acceptPrefix": "我接受",
+    "acknowledgePrefix": "我已閱讀",
+    "acceptRequired": "請接受此文件後繼續。",
+    "acknowledgeRequired": "請確認已閱讀此文件後繼續。",
+    "continue": "繼續",
+    "acceptFailed": "無法儲存您的回覆，請再試一次。",
+    "notAnswered": "未回覆",
+    "answered": {
+      "accepted": "您於 {{date}} 接受了第 {{number}} 版",
+      "acknowledged": "您於 {{date}} 確認了第 {{number}} 版"
+    },
+    "readFullText": "閱讀全文",
+    "nonePublished": "尚未發布任何法律文件。",
+    "hideFullText": "收合全文"
+  },
+  "accountData": {
+    "title": "您的資料與帳戶",
+    "download": "下載我的資料",
+    "downloadDescription": "以 JSON 檔案下載您的資料副本：帳戶、車輛、RFID 卡、充電工作階段、發票、已儲存的付款方式、通知偏好、法律文件答覆和支援案件。",
+    "downloadFailed": "無法下載您的資料。請重試。",
+    "delete": "刪除帳戶",
+    "deleteDescription": "刪除您的帳戶和個人資料。此操作無法復原。",
+    "deleteTitle": "刪除您的帳戶？",
+    "deleteConsequences": "您的姓名、電子郵件地址、電話號碼、帳單地址、車輛、已儲存的付款方式和通行金鑰將被移除，您的 RFID 卡將停止運作，您將在所有裝置上登出。依法律要求，充電工作階段、發票和付款紀錄將保留，但不含您的個人資料。",
+    "deleteIrreversible": "此操作無法復原。如需副本，請先下載您的資料。",
+    "deleteConfirm": "刪除我的帳戶",
+    "deleteProof": "請確認是您本人。",
+    "deleteBlocked": "您的帳戶目前無法刪除：",
+    "blockers": {
+      "DRIVER_HAS_ACTIVE_SESSION": "有充電工作階段正在進行。請先停止。",
+      "DRIVER_HAS_OPEN_PAYMENT_HOLD": "仍有未完成的付款。請在付款結算後重試。",
+      "DRIVER_HAS_UNPAID_BALANCE": "您有未付款的發票。請先付款。"
+    },
+    "deleted": "您的帳戶已刪除。",
+    "deleteFailed": "無法刪除您的帳戶。請重試。",
+    "loadFailed": "無法載入此資訊。請關閉對話方塊後重試。",
+    "leaveTitle": "不想接受？",
+    "leaveDescription": "您可以改為下載您的資料或刪除您的帳戶。",
+    "proofInPortal": "您的帳戶需使用密碼金鑰確認，而本應用程式無法使用密碼金鑰。請在駕駛員入口網站中刪除您的帳戶。"
+  },
+  "factorProof": {
+    "chooseLabel": "確認方式",
+    "codeLabel": "驗證碼",
+    "recoveryCodeLabel": "復原碼",
+    "codeSentEmail": "我們已將驗證碼寄到您的電子郵件。",
+    "codeSentSms": "我們已將驗證碼傳送到您的手機。",
+    "confirmFirst": "請先確認身分。",
+    "kindCodeEmail": "電子郵件驗證碼",
+    "kindCodeSms": "簡訊驗證碼",
+    "kindPassword": "密碼",
+    "kindRecoveryCode": "復原碼",
+    "kindTotp": "驗證器應用程式",
+    "resend": "傳送新驗證碼",
+    "sendFailed": "無法傳送驗證碼。請再試一次。",
+    "sending": "傳送中...",
+    "totpLabel": "驗證器應用程式驗證碼",
+    "passwordLabel": "目前密碼"
   }
 }

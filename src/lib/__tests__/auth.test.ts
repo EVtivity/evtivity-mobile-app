@@ -6,7 +6,11 @@ jest.mock('expo-secure-store', () => ({
   setItemAsync: jest.fn(async () => undefined),
   WHEN_UNLOCKED_THIS_DEVICE_ONLY: 'when_unlocked_this_device_only',
 }));
-jest.mock('@/lib/api', () => ({ api: { get: jest.fn(), post: jest.fn() } }));
+jest.mock('@/lib/api', () => ({
+  ApiError: jest.requireActual<typeof import('@/lib/api')>('@/lib/api').ApiError,
+  api: { get: jest.fn(), post: jest.fn() },
+  setOnLegalRequired: jest.fn(),
+}));
 jest.mock('@/lib/device', () => ({
   SECURE_STORE_OPTS: { keychainAccessible: 'when_unlocked_this_device_only' },
 }));
@@ -27,7 +31,11 @@ jest.mock('@/lib/push', () => ({
 jest.mock('@/lib/query', () => ({ queryClient: { clear: jest.fn() } }));
 
 type AuthModule = typeof import('@/lib/auth');
-type ApiMock = { api: { get: jest.Mock; post: jest.Mock } };
+type ApiMock = {
+  api: { get: jest.Mock; post: jest.Mock };
+  setOnLegalRequired: jest.Mock;
+  ApiError: typeof import('@/lib/api').ApiError;
+};
 type SessionMock = {
   loadSession: jest.Mock;
   setSession: jest.Mock;
@@ -48,6 +56,7 @@ type QueryMock = { queryClient: { clear: jest.Mock } };
 interface Loaded {
   auth: AuthModule;
   api: ApiMock['api'];
+  apiModule: ApiMock;
   session: SessionMock;
   store: StoreMock;
   push: PushMock;
@@ -60,6 +69,7 @@ function load(): Loaded {
     out = {
       auth: require('@/lib/auth'),
       api: (require('@/lib/api') as ApiMock).api,
+      apiModule: require('@/lib/api') as ApiMock,
       session: require('@/lib/session') as SessionMock,
       store: require('expo-secure-store') as StoreMock,
       push: require('@/lib/push') as PushMock,
@@ -330,5 +340,158 @@ describe('local state actions', () => {
     expect(m.auth.useAuth.getState().mfaPending).toEqual({ mfaToken: 'mt', method: 'sms' });
     m.auth.useAuth.getState().setMfaPending(null);
     expect(m.auth.useAuth.getState().mfaPending).toBeNull();
+  });
+});
+
+const owedTerms = [
+  { type: 'terms_of_service', versionId: 'ldv_t2', versionNumber: 2, requirement: 'accept' },
+];
+
+describe('legal documents', () => {
+  it('starts behind the step when /me lists an owed document', async () => {
+    const m = load();
+    m.session.loadSession.mockResolvedValue(true);
+    m.store.getItemAsync.mockResolvedValue('0');
+    m.api.get.mockResolvedValue({ ...driver, legalOwed: owedTerms });
+    await m.auth.useAuth.getState().hydrate();
+    expect(m.auth.useAuth.getState()).toMatchObject({ status: 'authenticated', legal: 'owed' });
+  });
+
+  it('opens the app when /me owes nothing or predates legal documents', async () => {
+    const m = load();
+    m.session.loadSession.mockResolvedValue(true);
+    m.store.getItemAsync.mockResolvedValue('0');
+    m.api.get.mockResolvedValue({ ...driver, legalOwed: [] });
+    await m.auth.useAuth.getState().hydrate();
+    expect(m.auth.useAuth.getState().legal).toBe('clear');
+    m.api.get.mockResolvedValue(driver);
+    await m.auth.useAuth.getState().hydrate();
+    expect(m.auth.useAuth.getState().legal).toBe('clear');
+  });
+
+  it('keeps the session and shows the retry on 503 LEGAL_ACCEPTANCE_UNAVAILABLE at start', async () => {
+    const m = load();
+    m.session.loadSession.mockResolvedValue(true);
+    m.store.getItemAsync.mockResolvedValue('1');
+    m.api.get.mockRejectedValue(
+      new m.apiModule.ApiError(503, { code: 'LEGAL_ACCEPTANCE_UNAVAILABLE' }),
+    );
+    await m.auth.useAuth.getState().hydrate();
+    expect(m.session.clearSession).not.toHaveBeenCalled();
+    expect(m.auth.useAuth.getState()).toMatchObject({
+      status: 'authenticated',
+      legal: 'unavailable',
+      locked: true,
+      driver: null,
+    });
+  });
+
+  it('reads /me after a password sign-in and holds the app while a document is owed', async () => {
+    const m = load();
+    m.api.post.mockResolvedValue(authSuccess);
+    m.api.get.mockResolvedValue({ ...driver, firstName: 'Fresh', legalOwed: owedTerms });
+    await m.auth.useAuth.getState().login('a@b.com', 'pw');
+    expect(m.api.get).toHaveBeenCalledWith('/v1/portal/auth/me');
+    const s = m.auth.useAuth.getState();
+    expect(s).toMatchObject({ status: 'authenticated', legal: 'owed' });
+    expect(s.driver?.firstName).toBe('Fresh');
+  });
+
+  it('reads /me after an MFA sign-in', async () => {
+    const m = load();
+    m.api.post.mockResolvedValue(authSuccess);
+    m.api.get.mockResolvedValue({ ...driver, legalOwed: owedTerms });
+    await m.auth.useAuth.getState().verifyMfa('mt', '123456');
+    expect(m.auth.useAuth.getState().legal).toBe('owed');
+  });
+
+  it('fails closed when /me cannot be read after sign-in', async () => {
+    const m = load();
+    m.api.post.mockResolvedValue(authSuccess);
+    m.api.get.mockRejectedValue(new Error('network'));
+    await m.auth.useAuth.getState().login('a@b.com', 'pw');
+    const s = m.auth.useAuth.getState();
+    expect(s).toMatchObject({ status: 'authenticated', legal: 'unavailable' });
+    // The sign-in reply's driver stands in for the profile.
+    expect(s.driver).toBe(driver);
+  });
+
+  it('checkLegal clears the gate once nothing is owed and keeps the driver on a failure', async () => {
+    const m = load();
+    m.auth.useAuth.setState({ status: 'authenticated', driver, legal: 'owed' });
+    m.api.get.mockResolvedValueOnce({ ...driver, legalOwed: [] });
+    await m.auth.useAuth.getState().checkLegal();
+    expect(m.auth.useAuth.getState().legal).toBe('clear');
+    m.api.get.mockRejectedValueOnce(new Error('down'));
+    await m.auth.useAuth.getState().checkLegal();
+    expect(m.auth.useAuth.getState()).toMatchObject({ legal: 'unavailable', driver });
+  });
+
+  it('shows the step again when any request answers 403 LEGAL_ACCEPTANCE_REQUIRED', async () => {
+    const m = load();
+    m.session.loadSession.mockResolvedValue(false);
+    m.store.getItemAsync.mockResolvedValue('0');
+    await m.auth.useAuth.getState().hydrate();
+    const onLegal = m.apiModule.setOnLegalRequired.mock.calls[0][0] as () => void;
+    // Signed out: nothing to show.
+    onLegal();
+    expect(m.auth.useAuth.getState().legal).toBe('clear');
+    m.auth.useAuth.setState({ status: 'authenticated', legal: 'clear' });
+    onLegal();
+    expect(m.auth.useAuth.getState().legal).toBe('owed');
+  });
+
+  it('the logout callback and logout reset the gate', async () => {
+    const m = load();
+    m.session.loadSession.mockResolvedValue(false);
+    m.store.getItemAsync.mockResolvedValue('0');
+    await m.auth.useAuth.getState().hydrate();
+    m.auth.useAuth.setState({ status: 'authenticated', legal: 'owed' });
+    (m.session.setOnLogout.mock.calls[0][0] as () => void)();
+    expect(m.auth.useAuth.getState().legal).toBe('clear');
+    m.auth.useAuth.setState({ status: 'authenticated', legal: 'owed' });
+    await m.auth.useAuth.getState().logout();
+    expect(m.auth.useAuth.getState().legal).toBe('clear');
+  });
+
+  it('register sends the legal answers', async () => {
+    const m = load();
+    m.api.post.mockResolvedValue({ success: true });
+    const input = {
+      firstName: 'A',
+      lastName: 'B',
+      email: 'a@b.com',
+      password: 'pw',
+      legalAcceptances: [{ documentType: 'terms_of_service' as const, versionId: 'ldv_t2' }],
+    };
+    await m.auth.useAuth.getState().register(input);
+    expect(m.api.post).toHaveBeenCalledWith('/v1/portal/auth/register', input, {
+      auth: false,
+      attest: true,
+    });
+  });
+});
+
+describe('endLocalSession', () => {
+  it('clears the tokens, the push record and the caches without a logout call', async () => {
+    const m = load();
+    m.auth.useAuth.setState({ status: 'authenticated', driver, legal: 'owed' });
+    await m.auth.useAuth.getState().endLocalSession();
+    expect(m.api.post).not.toHaveBeenCalled();
+    expect(m.session.clearSession).toHaveBeenCalled();
+    expect(m.push.forgetPushRegistration).toHaveBeenCalled();
+    expect(m.queryClient.clear).toHaveBeenCalled();
+    expect(m.auth.useAuth.getState()).toMatchObject({
+      status: 'unauthenticated',
+      driver: null,
+      legal: 'clear',
+    });
+  });
+
+  it('still signs out when the push record cannot be removed', async () => {
+    const m = load();
+    m.push.forgetPushRegistration.mockRejectedValueOnce(new Error('keychain'));
+    await m.auth.useAuth.getState().endLocalSession();
+    expect(m.auth.useAuth.getState().status).toBe('unauthenticated');
   });
 });

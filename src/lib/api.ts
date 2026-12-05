@@ -161,6 +161,14 @@ export function getApiErrorFieldDetails(
   return localizeFieldErrors(fieldDetails(err), serverMessage, t, language);
 }
 
+// Called when a signed-in request answers 403 LEGAL_ACCEPTANCE_REQUIRED (an
+// operator published a version the driver must answer, mid-session): the auth
+// store shows the acceptance step. Set by the auth store, which imports this module.
+let onLegalRequired: (() => void) | null = null;
+export function setOnLegalRequired(cb: (() => void) | null): void {
+  onLegalRequired = cb;
+}
+
 interface RequestOptions {
   method?: 'GET' | 'POST' | 'PATCH' | 'PUT' | 'DELETE';
   body?: unknown;
@@ -242,7 +250,11 @@ async function request<T>(path: string, opts: RequestOptions = {}): Promise<T> {
   const data = text.length > 0 ? safeJson(text) : undefined;
 
   if (!res.ok) {
-    throw new ApiError(res.status, data);
+    const err = new ApiError(res.status, data);
+    if (needsAuth && res.status === 403 && err.code === 'LEGAL_ACCEPTANCE_REQUIRED') {
+      onLegalRequired?.();
+    }
+    throw err;
   }
   return data as T;
 }

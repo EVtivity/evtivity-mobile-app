@@ -25,6 +25,7 @@ import {
   getApiErrorFieldDetails,
   portalPageUrl,
   portalReasonMessage,
+  setOnLegalRequired,
   webUrl,
 } from '@/lib/api';
 import * as session from '@/lib/session';
@@ -413,5 +414,42 @@ describe('api verb wrappers', () => {
     await api.del('/x', { a: 1 });
     const methods = (global.fetch as jest.Mock).mock.calls.map((c) => c[1].method);
     expect(methods).toEqual(['PATCH', 'PUT', 'DELETE']);
+  });
+});
+
+describe('403 LEGAL_ACCEPTANCE_REQUIRED', () => {
+  const legalRefusal = JSON.stringify({ error: 'x', code: 'LEGAL_ACCEPTANCE_REQUIRED' });
+  const fetchMock = (): jest.Mock => (global as unknown as { fetch: jest.Mock }).fetch;
+
+  afterEach(() => {
+    setOnLegalRequired(null);
+  });
+
+  it('tells the auth store on a signed-in request, then throws', async () => {
+    const cb = jest.fn();
+    setOnLegalRequired(cb);
+    fetchMock().mockResolvedValue(resp(403, legalRefusal));
+    await expect(api.get('/v1/portal/sessions')).rejects.toMatchObject({
+      status: 403,
+      code: 'LEGAL_ACCEPTANCE_REQUIRED',
+    });
+    expect(cb).toHaveBeenCalledTimes(1);
+  });
+
+  it('ignores another 403 and a request without a session', async () => {
+    const cb = jest.fn();
+    setOnLegalRequired(cb);
+    fetchMock().mockResolvedValue(resp(403, JSON.stringify({ code: 'FORBIDDEN' })));
+    await expect(api.get('/v1/portal/sessions')).rejects.toBeInstanceOf(ApiError);
+    fetchMock().mockResolvedValue(resp(403, legalRefusal));
+    await expect(api.post('/v1/portal/auth/login', {}, { auth: false })).rejects.toBeInstanceOf(
+      ApiError,
+    );
+    expect(cb).not.toHaveBeenCalled();
+  });
+
+  it('throws without a listener', async () => {
+    fetchMock().mockResolvedValue(resp(403, legalRefusal));
+    await expect(api.get('/v1/portal/sessions')).rejects.toBeInstanceOf(ApiError);
   });
 });

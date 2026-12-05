@@ -20,6 +20,8 @@ import {
   Info,
   Users,
   ChevronRight,
+  Scale,
+  Database,
 } from '@/components/icons';
 import { Screen, Text, Card, ListRow, Button, Badge } from '@/components/ui';
 import { AppHeader } from '@/components/AppHeader';
@@ -181,6 +183,20 @@ export default function AccountScreen(): React.JSX.Element {
             onPress={() => router.push('/support')}
           />
         ) : null}
+        <ListRow
+          testID="account-row-legal"
+          className="border-t border-muted-foreground/30"
+          title={t('legal.title')}
+          left={<Scale size={20} color={hsl('mutedForeground')} />}
+          onPress={() => router.push('/account/legal')}
+        />
+        <ListRow
+          testID="account-row-data"
+          className="border-t border-muted-foreground/30"
+          title={t('accountData.title')}
+          left={<Database size={20} color={hsl('mutedForeground')} />}
+          onPress={() => router.push('/account/data')}
+        />
         <ListRow
           testID="account-row-about"
           className="border-t border-muted-foreground/30"

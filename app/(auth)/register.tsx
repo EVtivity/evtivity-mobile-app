@@ -2,10 +2,12 @@
 // SPDX-License-Identifier: BUSL-1.1
 
 import React from 'react';
-import { View } from 'react-native';
+import { Pressable, View } from 'react-native';
 import { Link, Redirect, useRouter } from 'expo-router';
 import { useTranslation } from 'react-i18next';
-import { Screen, Field, Button, Text, Spinner, EmptyState } from '@/components/ui';
+import * as WebBrowser from 'expo-web-browser';
+import { Screen, Field, Button, Text, Spinner, EmptyState, Checkbox } from '@/components/ui';
+import { ExternalLink } from '@/components/icons';
 import { AuthHeader } from '@/components/AuthHeader';
 import { AuthFooter } from '@/components/AuthFooter';
 import { PasswordRules } from '@/components/PasswordRules';
@@ -14,7 +16,16 @@ import { currentAppLanguage } from '@/lib/i18n';
 import { ApiError, getApiErrorFieldDetails, apiErrorMessage } from '@/lib/api';
 import { validateEmail, validatePassword } from '@/lib/validation';
 import { usePasswordPolicy, useWeakPasswordReply } from '@/features/password-policy';
-import { useRegistrationStatus } from '@/features/app-info';
+import { useBranding, useRegistrationStatus } from '@/features/app-info';
+import { useCurrentLegalVersions } from '@/features/legal';
+import { resolveLegalUrls } from '@/lib/config';
+import { hsl } from '@/lib/theme';
+import {
+  legalAcceptancesFor,
+  legalDocumentNameKey,
+  legalDocumentUrl,
+  type LegalDocumentType,
+} from '@/lib/legal';
 import type { PasswordRule } from '@/lib/password-policy';
 
 export default function RegisterScreen(): React.JSX.Element {
@@ -22,6 +33,11 @@ export default function RegisterScreen(): React.JSX.Element {
   const router = useRouter();
   const register = useAuth((s) => s.register);
   const registration = useRegistrationStatus();
+  // What a new account owes: one unchecked box per document, sent with the request.
+  const legal = useCurrentLegalVersions();
+  const { data: branding } = useBranding();
+  const legalUrls = resolveLegalUrls(branding?.portalUrl);
+  const [legalChecked, setLegalChecked] = React.useState<ReadonlySet<LegalDocumentType>>(new Set());
 
   const [firstName, setFirstName] = React.useState('');
   const [lastName, setLastName] = React.useState('');
@@ -45,6 +61,14 @@ export default function RegisterScreen(): React.JSX.Element {
     if (emailError != null) errs.email = emailError;
     const passwordError = validatePassword(password, t, policy, serverMissing);
     if (passwordError != null) errs.password = passwordError;
+    const owed = legal.data?.owed ?? [];
+    for (const doc of owed) {
+      if (!legalChecked.has(doc.type)) {
+        errs[`legal.${doc.type}`] = t(
+          doc.requirement === 'accept' ? 'legal.acceptRequired' : 'legal.acknowledgeRequired',
+        );
+      }
+    }
     if (Object.keys(errs).length > 0) {
       setFieldErrors(errs);
       return;
@@ -60,12 +84,18 @@ export default function RegisterScreen(): React.JSX.Element {
         email: trimmedEmail,
         password,
         language: currentAppLanguage(),
+        ...(owed.length > 0 ? { legalAcceptances: legalAcceptancesFor(owed) } : {}),
       });
       setSubmittedEmail(trimmedEmail);
     } catch (err) {
       const details = err instanceof ApiError ? getApiErrorFieldDetails(err, t) : {};
       const weakMissing = weakPasswordReply(err);
-      if (weakMissing != null) {
+      if (err instanceof ApiError && err.code === 'LEGAL_ACCEPTANCE_REQUIRED') {
+        // A version was published since the form loaded: read the documents again.
+        setLegalChecked(new Set());
+        void legal.refetch();
+        setFieldErrors({ legal: apiErrorMessage(err, t) });
+      } else if (weakMissing != null) {
         setServerMissing(weakMissing);
         setFieldErrors({
           password: validatePassword(password, t, policy, weakMissing) ?? apiErrorMessage(err, t),
@@ -106,21 +136,30 @@ export default function RegisterScreen(): React.JSX.Element {
   // registered keeps it.
   if (registration.state === 'closed') return <Redirect href="/(auth)/login" />;
 
-  // The form shows only once the features confirm registration is open.
-  if (registration.state !== 'open') {
+  // The form shows only once the features confirm registration is open and
+  // the legal documents a new account owes are known.
+  if (registration.state !== 'open' || legal.data == null) {
+    const loading = registration.state === 'loading' || legal.isLoading;
     return (
       <Screen scroll>
         <AuthHeader title={t('auth.createAccount')} />
-        {registration.state === 'loading' ? (
+        {loading ? (
           <Spinner />
         ) : (
           <EmptyState
-            title={t('common.somethingWrong')}
+            title={
+              legal.error instanceof ApiError
+                ? apiErrorMessage(legal.error, t)
+                : t('common.somethingWrong')
+            }
             action={
               <Button
                 testID="register-retry"
                 title={t('common.retry')}
-                onPress={registration.retry}
+                onPress={() => {
+                  registration.retry();
+                  if (legal.isError) void legal.refetch();
+                }}
               />
             }
           />
@@ -184,6 +223,49 @@ export default function RegisterScreen(): React.JSX.Element {
           error={fieldErrors.password}
         />
         <PasswordRules password={password} policy={policy} serverMissing={serverMissing} />
+        {legal.data.owed.map((doc) => {
+          const name = t(legalDocumentNameKey(doc.type));
+          const url = legalDocumentUrl(doc.type, legalUrls);
+          const error = fieldErrors[`legal.${doc.type}`];
+          return (
+            <View key={doc.type} className="gap-1">
+              <Checkbox
+                testID={`register-legal-${doc.type}`}
+                checked={legalChecked.has(doc.type)}
+                error={error != null}
+                onChange={(value) => {
+                  const next = new Set(legalChecked);
+                  if (value) next.add(doc.type);
+                  else next.delete(doc.type);
+                  setLegalChecked(next);
+                }}
+                label={
+                  doc.requirement === 'accept'
+                    ? t('legal.acceptDocument', { document: name })
+                    : t('legal.acknowledgeDocument', { document: name })
+                }
+              >
+                {url !== '' ? (
+                  <Pressable
+                    testID={`register-legal-link-${doc.type}`}
+                    accessibilityRole="link"
+                    accessibilityLabel={name}
+                    hitSlop={8}
+                    onPress={() => void WebBrowser.openBrowserAsync(url)}
+                  >
+                    <ExternalLink size={18} color={hsl('primary')} />
+                  </Pressable>
+                ) : null}
+              </Checkbox>
+              {error != null ? <Text className="text-[13px] text-destructive">{error}</Text> : null}
+            </View>
+          );
+        })}
+        {fieldErrors.legal != null ? (
+          <Text testID="register-legal-error" className="text-[13px] text-destructive">
+            {fieldErrors.legal}
+          </Text>
+        ) : null}
         <Button
           testID="register-submit"
           title={t('auth.createAccount')}

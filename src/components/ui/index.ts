@@ -27,3 +27,4 @@ export { PressableScale } from './PressableScale';
 export { Metric } from './Metric';
 export { Chip, ChipGroup } from './Chip';
 export { Skeleton } from './Skeleton';
+export { Checkbox } from './Checkbox';

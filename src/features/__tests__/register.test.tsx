@@ -2,12 +2,16 @@
 // SPDX-License-Identifier: BUSL-1.1
 
 // The register screen: the API answers the same for a new and a known email
-// and signs nobody in, so the screen asks the driver to check the inbox.
+// and signs nobody in, so the screen asks the driver to check the inbox. A new
+// account answers every owed legal document (GET /v1/portal/legal/current) with
+// one unchecked box each, sent as legalAcceptances.
 
 const mockRegister = jest.fn();
 const mockReplace = jest.fn();
 const mockGet = jest.fn();
 const mockFeatures = jest.fn();
+const mockLegalCurrent = jest.fn();
+const mockOpenBrowser = jest.fn();
 
 // The screen loads the password policy from GET /v1/security/public and the
 // registration switch from GET /v1/portal/features.
@@ -16,8 +20,12 @@ jest.mock('@/lib/api', () => {
   return {
     ...actual,
     api: {
-      get: (url: string, ...args: unknown[]) =>
-        url === '/v1/portal/features' ? mockFeatures() : mockGet(url, ...args),
+      get: (url: string, ...args: unknown[]) => {
+        if (url === '/v1/portal/features') return mockFeatures();
+        if (url === '/v1/portal/legal/current') return mockLegalCurrent();
+        if (url === '/v1/portal/branding') return Promise.resolve({ portalUrl: 'https://p.test' });
+        return mockGet(url, ...args);
+      },
     },
   };
 });
@@ -50,6 +58,10 @@ jest.mock('@/components/AuthHeader', () => {
   return { AuthHeader: ({ title }: { title: string }) => React.createElement(Text, null, title) };
 });
 jest.mock('@/components/AuthFooter', () => ({ AuthFooter: () => null }));
+jest.mock('@/components/icons', () => new Proxy({}, { get: () => () => null }));
+jest.mock('expo-web-browser', () => ({
+  openBrowserAsync: (...args: unknown[]) => mockOpenBrowser(...args),
+}));
 jest.mock('@/components/PasswordRules', () => ({ PasswordRules: () => null }));
 
 // The ui barrel pulls in reanimated (no native worklets under jest).
@@ -64,6 +76,34 @@ jest.mock('@/components/ui', () => {
     Text,
     Screen: Box,
     Spinner: () => React.createElement(RN.View, { testID: 'spinner' }),
+    Checkbox: ({
+      testID,
+      label,
+      checked,
+      onChange,
+      children,
+    }: {
+      testID?: string;
+      label: string;
+      checked: boolean;
+      onChange: (v: boolean) => void;
+      children?: React.ReactNode;
+    }) =>
+      React.createElement(
+        RN.View,
+        null,
+        React.createElement(
+          RN.Pressable,
+          {
+            testID,
+            accessibilityRole: 'checkbox',
+            accessibilityState: { checked },
+            onPress: () => onChange(!checked),
+          },
+          React.createElement(Text, null, label),
+        ),
+        children,
+      ),
     EmptyState: ({ title, action }: { title: string; action?: React.ReactNode }) =>
       React.createElement(RN.View, null, React.createElement(Text, null, title), action),
     Button: ({
@@ -135,10 +175,20 @@ beforeAll(async () => {
   await initTestI18n();
 });
 
+const NOTHING_OWED = { documents: [], owed: [] };
+const BOTH_OWED = {
+  documents: [],
+  owed: [
+    { type: 'terms_of_service', versionId: 'ldv_t2', versionNumber: 2, requirement: 'accept' },
+    { type: 'privacy_policy', versionId: 'ldv_p1', versionNumber: 1, requirement: 'acknowledge' },
+  ],
+};
+
 beforeEach(() => {
   jest.clearAllMocks();
   mockGet.mockResolvedValue({ recaptchaEnabled: false });
   mockFeatures.mockResolvedValue({ registrationEnabled: true });
+  mockLegalCurrent.mockResolvedValue(NOTHING_OWED);
 });
 
 it('asks the driver to check the inbox, then goes back to sign in', async () => {
@@ -257,4 +307,105 @@ it('keeps the check-your-email card when registration closes after the request',
   await client.refetchQueries({ queryKey: ['features'] });
   expect(screen.getByText('Check Your Email')).toBeTruthy();
   expect(screen.queryByText('redirect /(auth)/login')).toBeNull();
+});
+
+describe('legal documents', () => {
+  it('shows one unchecked box per owed document and refuses until both are ticked', async () => {
+    mockLegalCurrent.mockResolvedValue(BOTH_OWED);
+    await fillAndSubmit();
+    expect(screen.getByText('I accept the Terms of Service.')).toBeTruthy();
+    expect(screen.getByText('I have read the Privacy Policy.')).toBeTruthy();
+    expect(screen.getByTestId('register-legal-terms_of_service').props.accessibilityState).toEqual({
+      checked: false,
+    });
+    expect(await screen.findByText('Accept this document to continue.')).toBeTruthy();
+    expect(screen.getByText('Confirm that you have read this document to continue.')).toBeTruthy();
+    expect(mockRegister).not.toHaveBeenCalled();
+  });
+
+  it('sends the current version of each owed document once both are ticked', async () => {
+    mockLegalCurrent.mockResolvedValue(BOTH_OWED);
+    mockRegister.mockResolvedValue(undefined);
+    await fillAndSubmit();
+    await fireEvent.press(screen.getByTestId('register-legal-terms_of_service'));
+    await fireEvent.press(screen.getByTestId('register-legal-privacy_policy'));
+    await fireEvent.press(screen.getByTestId('register-submit'));
+    await waitFor(() =>
+      expect(mockRegister).toHaveBeenCalledWith(
+        expect.objectContaining({
+          legalAcceptances: [
+            { documentType: 'terms_of_service', versionId: 'ldv_t2' },
+            { documentType: 'privacy_policy', versionId: 'ldv_p1' },
+          ],
+        }),
+      ),
+    );
+  });
+
+  it('untick removes the answer again', async () => {
+    mockLegalCurrent.mockResolvedValue(BOTH_OWED);
+    await fillAndSubmit();
+    await fireEvent.press(screen.getByTestId('register-legal-terms_of_service'));
+    await fireEvent.press(screen.getByTestId('register-legal-terms_of_service'));
+    await fireEvent.press(screen.getByTestId('register-legal-privacy_policy'));
+    await fireEvent.press(screen.getByTestId('register-submit'));
+    expect(await screen.findByText('Accept this document to continue.')).toBeTruthy();
+    expect(mockRegister).not.toHaveBeenCalled();
+  });
+
+  it('opens each document from its link', async () => {
+    mockLegalCurrent.mockResolvedValue(BOTH_OWED);
+    await renderScreen();
+    await fireEvent.press(await screen.findByTestId('register-legal-link-privacy_policy'));
+    expect(mockOpenBrowser).toHaveBeenCalledWith('https://p.test/privacy-policy');
+  });
+
+  it('sends no answers while nothing is owed', async () => {
+    mockRegister.mockResolvedValue(undefined);
+    await fillAndSubmit();
+    await waitFor(() => expect(mockRegister).toHaveBeenCalled());
+    expect(mockRegister.mock.calls[0][0]).not.toHaveProperty('legalAcceptances');
+    expect(screen.queryByTestId('register-legal-terms_of_service')).toBeNull();
+  });
+
+  it('treats a server without legal documents (404) as nothing owed', async () => {
+    mockLegalCurrent.mockRejectedValue(new ApiError(404, { code: 'NOT_FOUND' }));
+    await renderScreen();
+    expect(await screen.findByTestId('register-firstName')).toBeTruthy();
+    expect(screen.queryByTestId('register-legal-terms_of_service')).toBeNull();
+  });
+
+  it('waits with a retry while the documents cannot be checked (503)', async () => {
+    mockLegalCurrent.mockRejectedValue(
+      new ApiError(503, { error: 'x', code: 'LEGAL_ACCEPTANCE_UNAVAILABLE' }),
+    );
+    await renderScreen();
+    expect(
+      await screen.findByText(
+        'The legal documents cannot be checked right now. Try again shortly.',
+      ),
+    ).toBeTruthy();
+    expect(screen.queryByTestId('register-firstName')).toBeNull();
+    mockLegalCurrent.mockResolvedValue(BOTH_OWED);
+    await fireEvent.press(screen.getByTestId('register-retry'));
+    expect(await screen.findByTestId('register-legal-terms_of_service')).toBeTruthy();
+  });
+
+  it('reloads the documents when a newer version was published (400 LEGAL_ACCEPTANCE_REQUIRED)', async () => {
+    mockLegalCurrent.mockResolvedValue(BOTH_OWED);
+    mockRegister.mockRejectedValue(
+      new ApiError(400, { error: 'x', code: 'LEGAL_ACCEPTANCE_REQUIRED' }),
+    );
+    await fillAndSubmit();
+    await fireEvent.press(screen.getByTestId('register-legal-terms_of_service'));
+    await fireEvent.press(screen.getByTestId('register-legal-privacy_policy'));
+    await fireEvent.press(screen.getByTestId('register-submit'));
+    expect(
+      await screen.findByText('Accept or acknowledge the legal documents to continue.'),
+    ).toBeTruthy();
+    expect(mockLegalCurrent).toHaveBeenCalledTimes(2);
+    expect(screen.getByTestId('register-legal-terms_of_service').props.accessibilityState).toEqual({
+      checked: false,
+    });
+  });
 });

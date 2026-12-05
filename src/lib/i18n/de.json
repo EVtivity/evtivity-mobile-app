@@ -765,7 +765,19 @@
     "NOTIFICATION_EVENT_MANDATORY": "Dein Betreiber schreibt diese Benachrichtigung auf diesem Kanal vor, daher kann sie nicht deaktiviert werden",
     "TOKEN_MANAGED_BY_FLEET": "Diese RFID-Karte gehört Ihrer Flotte. Wenden Sie sich an Ihre Flotte, um sie zu ändern.",
     "FLEET_INVITATION_NOT_FOUND": "Die Flotteneinladung wurde nicht gefunden.",
-    "FLEET_INVITATION_NOT_PENDING": "Diese Einladung ist nicht mehr offen. Sie wurde angenommen, abgelehnt, widerrufen oder ist abgelaufen."
+    "FLEET_INVITATION_NOT_PENDING": "Diese Einladung ist nicht mehr offen. Sie wurde angenommen, abgelehnt, widerrufen oder ist abgelaufen.",
+    "LEGAL_ACCEPTANCE_REQUIRED": "Akzeptieren oder bestätigen Sie die rechtlichen Dokumente, um fortzufahren.",
+    "LEGAL_ACCEPTANCE_UNAVAILABLE": "Die rechtlichen Dokumente können gerade nicht geprüft werden. Versuchen Sie es gleich noch einmal.",
+    "LEGAL_DOCUMENT_VERSION_STALE": "Eine neuere Version des Dokuments wurde veröffentlicht. Lesen Sie sie und antworten Sie erneut.",
+    "DRIVER_HAS_ACTIVE_SESSION": "Der Fahrer hat einen aktiven Ladevorgang",
+    "DRIVER_HAS_OPEN_PAYMENT_HOLD": "Eine Zahlung ist noch offen. Versuchen Sie es erneut, sobald sie abgeschlossen ist.",
+    "DRIVER_HAS_UNPAID_BALANCE": "Sie haben eine unbezahlte Rechnung. Bezahlen Sie sie, bevor Sie Ihr Konto löschen.",
+    "DRIVER_ERASED": "Die Daten des Fahrers wurden gelöscht",
+    "MFA_CODE_INVALID": "Ungültiger Verifizierungscode",
+    "MFA_CHALLENGE_EXHAUSTED": "Zu viele fehlgeschlagene Versuche. Fordere einen neuen Code an.",
+    "MFA_RESEND_LIMITED": "Zu viele Codes gesendet. Warte, bevor du einen weiteren anforderst.",
+    "MFA_LOCKED": "Zu viele falsche Codes. Warte, bevor du es erneut versuchst.",
+    "MFA_NOT_CONFIGURED": "MFA nicht konfiguriert"
   },
   "fleetBilling": {
     "billedTo": "Abgerechnet über {{fleet}}",
@@ -931,5 +943,71 @@
   "connectorTypeNames": {
     "other": "Sonstige",
     "pantograph": "Stromabnehmer"
+  },
+  "legal": {
+    "title": "Rechtliche Informationen",
+    "stepTitle": "Rechtliche Dokumente prüfen",
+    "stepDescription": "Bevor Sie fortfahren, akzeptieren oder bestätigen Sie die aktuelle Version jedes der folgenden Dokumente. Das Laden mit Ihrer RFID-Karte ist davon nicht betroffen.",
+    "version": "Version {{number}}",
+    "versionPublished": "Version {{number}}, veröffentlicht am {{date}}",
+    "acceptDocument": "Ich akzeptiere die {{document}}.",
+    "acknowledgeDocument": "Ich habe die {{document}} gelesen.",
+    "acceptPrefix": "Ich akzeptiere die",
+    "acknowledgePrefix": "Ich habe gelesen:",
+    "acceptRequired": "Akzeptieren Sie dieses Dokument, um fortzufahren.",
+    "acknowledgeRequired": "Bestätigen Sie, dass Sie dieses Dokument gelesen haben, um fortzufahren.",
+    "continue": "Weiter",
+    "acceptFailed": "Ihre Antwort konnte nicht gespeichert werden. Versuchen Sie es erneut.",
+    "notAnswered": "Nicht beantwortet",
+    "answered": {
+      "accepted": "Sie haben Version {{number}} am {{date}} akzeptiert",
+      "acknowledged": "Sie haben Version {{number}} am {{date}} bestätigt"
+    },
+    "readFullText": "Vollständigen Text lesen",
+    "nonePublished": "Es sind noch keine rechtlichen Dokumente veröffentlicht.",
+    "hideFullText": "Text ausblenden"
+  },
+  "accountData": {
+    "title": "Ihre Daten und Ihr Konto",
+    "download": "Meine Daten Herunterladen",
+    "downloadDescription": "Laden Sie eine Kopie Ihrer Daten als JSON-Datei herunter: Ihr Konto, Fahrzeuge, RFID-Karten, Ladevorgänge, Rechnungen, gespeicherte Zahlungsmethoden, Benachrichtigungseinstellungen, Antworten zu rechtlichen Dokumenten und Supportfälle.",
+    "downloadFailed": "Ihre Daten konnten nicht heruntergeladen werden. Versuchen Sie es erneut.",
+    "delete": "Konto Löschen",
+    "deleteDescription": "Löschen Sie Ihr Konto und Ihre personenbezogenen Daten. Dies kann nicht rückgängig gemacht werden.",
+    "deleteTitle": "Ihr Konto Löschen?",
+    "deleteConsequences": "Ihr Name, Ihre E-Mail-Adresse, Telefonnummer, Rechnungsadresse, Fahrzeuge, gespeicherten Zahlungsmethoden und Passkeys werden entfernt, Ihre RFID-Karten funktionieren nicht mehr und Sie werden auf allen Geräten abgemeldet. Ladevorgänge, Rechnungen und Zahlungsdatensätze bleiben ohne Ihre personenbezogenen Daten erhalten, wie es das Gesetz verlangt.",
+    "deleteIrreversible": "Dies kann nicht rückgängig gemacht werden. Laden Sie zuerst Ihre Daten herunter, wenn Sie eine Kopie möchten.",
+    "deleteConfirm": "Mein Konto Löschen",
+    "deleteProof": "Bestätigen Sie, dass Sie es sind.",
+    "deleteBlocked": "Ihr Konto kann gerade nicht gelöscht werden:",
+    "blockers": {
+      "DRIVER_HAS_ACTIVE_SESSION": "Ein Ladevorgang läuft. Beenden Sie ihn zuerst.",
+      "DRIVER_HAS_OPEN_PAYMENT_HOLD": "Eine Zahlung ist noch offen. Versuchen Sie es erneut, sobald sie abgeschlossen ist.",
+      "DRIVER_HAS_UNPAID_BALANCE": "Sie haben eine unbezahlte Rechnung. Bezahlen Sie sie zuerst."
+    },
+    "deleted": "Ihr Konto wurde gelöscht.",
+    "deleteFailed": "Ihr Konto konnte nicht gelöscht werden. Versuchen Sie es erneut.",
+    "loadFailed": "Diese Angaben konnten nicht geladen werden. Schließen Sie den Dialog und versuchen Sie es erneut.",
+    "leaveTitle": "Sie Möchten Nicht Zustimmen?",
+    "leaveDescription": "Sie können stattdessen Ihre Daten herunterladen oder Ihr Konto löschen.",
+    "proofInPortal": "Ihr Konto wird mit einem Passkey bestätigt, den diese App nicht verwenden kann. Löschen Sie Ihr Konto im Fahrerportal."
+  },
+  "factorProof": {
+    "chooseLabel": "Bestätigen mit",
+    "codeLabel": "Bestätigungscode",
+    "recoveryCodeLabel": "Wiederherstellungscode",
+    "codeSentEmail": "Wir haben einen Code an deine E-Mail-Adresse gesendet.",
+    "codeSentSms": "Wir haben einen Code an dein Telefon gesendet.",
+    "confirmFirst": "Bestätige zuerst deine Identität.",
+    "kindCodeEmail": "E-Mail-Code",
+    "kindCodeSms": "SMS-Code",
+    "kindPassword": "Passwort",
+    "kindRecoveryCode": "Wiederherstellungscode",
+    "kindTotp": "Authenticator-App",
+    "resend": "Neuen Code senden",
+    "sendFailed": "Der Code konnte nicht gesendet werden. Versuche es erneut.",
+    "sending": "Wird gesendet...",
+    "totpLabel": "Code der Authenticator-App",
+    "passwordLabel": "Aktuelles Passwort"
   }
 }

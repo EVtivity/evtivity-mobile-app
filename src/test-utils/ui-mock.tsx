@@ -1,0 +1,158 @@
+// Copyright (c) 2024-2026 EVtivity. All rights reserved.
+// SPDX-License-Identifier: BUSL-1.1
+
+// Plain stand-ins for the ui barrel (which pulls in reanimated, without native
+// worklets under jest), for screen tests: jest.mock('@/components/ui', () =>
+// require('@/test-utils/ui-mock').uiMock). Each keeps the props a test reads
+// (testID, title, value, checked, disabled) and its press handler.
+
+import React from 'react';
+import { Pressable, Text as RNText, TextInput, View } from 'react-native';
+
+/** The toast of every screen under test: `toastShow(text, tone)`. */
+export const toastShow = jest.fn();
+
+function Box({ children, testID }: { children?: React.ReactNode; testID?: string }) {
+  return <View testID={testID}>{children}</View>;
+}
+
+function Text({ children, testID }: { children?: React.ReactNode; testID?: string }) {
+  return <RNText testID={testID}>{children}</RNText>;
+}
+
+function Button({
+  title,
+  testID,
+  onPress,
+  disabled,
+  loading,
+}: {
+  title: string;
+  testID?: string;
+  onPress?: () => void;
+  disabled?: boolean;
+  loading?: boolean;
+}) {
+  const off = disabled === true || loading === true;
+  return (
+    <Pressable
+      testID={testID}
+      accessibilityRole="button"
+      accessibilityState={{ disabled: off }}
+      onPress={off ? undefined : onPress}
+    >
+      <RNText>{title}</RNText>
+    </Pressable>
+  );
+}
+
+function Field({
+  testID,
+  label,
+  value,
+  onChangeText,
+  error,
+}: {
+  testID?: string;
+  label: string;
+  value: string;
+  onChangeText: (v: string) => void;
+  error?: string;
+}) {
+  return (
+    <View>
+      <RNText>{label}</RNText>
+      <TextInput testID={testID} value={value} onChangeText={onChangeText} />
+      {error != null ? <RNText>{error}</RNText> : null}
+    </View>
+  );
+}
+
+function Checkbox({
+  testID,
+  label,
+  checked,
+  onChange,
+  children,
+}: {
+  testID?: string;
+  label: string;
+  checked: boolean;
+  onChange: (v: boolean) => void;
+  children?: React.ReactNode;
+}) {
+  return (
+    <View>
+      <Pressable
+        testID={testID}
+        accessibilityRole="checkbox"
+        accessibilityState={{ checked }}
+        onPress={() => onChange(!checked)}
+      >
+        <RNText>{label}</RNText>
+      </Pressable>
+      {children}
+    </View>
+  );
+}
+
+function Sheet({
+  visible,
+  title,
+  children,
+}: {
+  visible: boolean;
+  title?: string;
+  children?: React.ReactNode;
+}) {
+  if (!visible) return null;
+  return (
+    <View testID="sheet">
+      <RNText>{title}</RNText>
+      {children}
+    </View>
+  );
+}
+
+function Segmented({
+  segments,
+  onChange,
+}: {
+  segments: { value: string; label: string }[];
+  onChange: (v: string) => void;
+}) {
+  return (
+    <View>
+      {segments.map((s) => (
+        <Pressable key={s.value} testID={`segment-${s.value}`} onPress={() => onChange(s.value)}>
+          <RNText>{s.label}</RNText>
+        </Pressable>
+      ))}
+    </View>
+  );
+}
+
+function EmptyState({ title, action }: { title: string; action?: React.ReactNode }) {
+  return (
+    <View>
+      <RNText>{title}</RNText>
+      {action}
+    </View>
+  );
+}
+
+export const uiMock = {
+  Text,
+  Screen: Box,
+  Card: Box,
+  Button,
+  Field,
+  Checkbox,
+  Sheet,
+  Segmented,
+  EmptyState,
+  BackButton: () => null,
+  Spinner: () => <View testID="spinner" />,
+  Badge: ({ label }: { label: string }) => <RNText>{label}</RNText>,
+  useToast: () => ({ show: toastShow }),
+};

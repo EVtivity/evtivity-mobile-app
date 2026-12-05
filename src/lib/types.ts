@@ -7,6 +7,7 @@
 import type { PriceDisplay } from '@/lib/price-display';
 import type { SessionAccountBilling } from '@/lib/fleet-billing';
 import type { DriverAvatar } from './avatar';
+import type { OwedLegalDocument } from './legal';
 
 export interface Driver {
   id: string;
@@ -30,6 +31,8 @@ export interface Driver {
   createdAt?: string;
   // GET /v1/portal/auth/me only; the app reads it through useDriverAvatar.
   avatar?: DriverAvatar | null;
+  // GET /v1/portal/auth/me only: the legal documents the driver still owes.
+  legalOwed?: OwedLegalDocument[];
 }
 
 export interface AuthSuccess {

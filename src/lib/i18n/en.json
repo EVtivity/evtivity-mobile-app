@@ -765,7 +765,19 @@
     "NOTIFICATION_EVENT_MANDATORY": "Your operator requires this notification on this channel, so it cannot be turned off",
     "TOKEN_MANAGED_BY_FLEET": "This RFID card belongs to your fleet. Contact your fleet to change it.",
     "FLEET_INVITATION_NOT_FOUND": "The fleet invitation was not found.",
-    "FLEET_INVITATION_NOT_PENDING": "This invitation is no longer open. It was accepted, declined, revoked or has expired."
+    "FLEET_INVITATION_NOT_PENDING": "This invitation is no longer open. It was accepted, declined, revoked or has expired.",
+    "LEGAL_ACCEPTANCE_REQUIRED": "Accept or acknowledge the legal documents to continue.",
+    "LEGAL_ACCEPTANCE_UNAVAILABLE": "The legal documents cannot be checked right now. Try again shortly.",
+    "LEGAL_DOCUMENT_VERSION_STALE": "A newer version of the document was published. Read it and answer again.",
+    "DRIVER_HAS_ACTIVE_SESSION": "The driver has an active charging session",
+    "DRIVER_HAS_OPEN_PAYMENT_HOLD": "A payment is still open. Try again once it is settled.",
+    "DRIVER_HAS_UNPAID_BALANCE": "You have an unpaid invoice. Pay it before you delete your account.",
+    "DRIVER_ERASED": "The driver was erased",
+    "MFA_CODE_INVALID": "Invalid verification code",
+    "MFA_CHALLENGE_EXHAUSTED": "Too many failed attempts. Request a new code.",
+    "MFA_RESEND_LIMITED": "Too many codes sent. Wait before you request another one.",
+    "MFA_LOCKED": "Too many wrong codes. Wait before you try again.",
+    "MFA_NOT_CONFIGURED": "MFA not configured"
   },
   "fleetBilling": {
     "billedTo": "Billed to {{fleet}}",
@@ -931,5 +943,71 @@
   "connectorTypeNames": {
     "other": "Other",
     "pantograph": "Pantograph"
+  },
+  "legal": {
+    "title": "Legal Information",
+    "stepTitle": "Review the Legal Documents",
+    "stepDescription": "Before you continue, accept or acknowledge the current version of each document below. Charging with your RFID card is not affected.",
+    "version": "Version {{number}}",
+    "versionPublished": "Version {{number}}, published {{date}}",
+    "acceptDocument": "I accept the {{document}}.",
+    "acknowledgeDocument": "I have read the {{document}}.",
+    "acceptPrefix": "I accept the",
+    "acknowledgePrefix": "I have read the",
+    "acceptRequired": "Accept this document to continue.",
+    "acknowledgeRequired": "Confirm that you have read this document to continue.",
+    "continue": "Continue",
+    "acceptFailed": "Your answer could not be saved. Try again.",
+    "notAnswered": "Not answered",
+    "answered": {
+      "accepted": "You accepted version {{number}} on {{date}}",
+      "acknowledged": "You acknowledged version {{number}} on {{date}}"
+    },
+    "readFullText": "Read the full text",
+    "nonePublished": "No legal documents are published yet.",
+    "hideFullText": "Hide the full text"
+  },
+  "accountData": {
+    "title": "Your Data and Account",
+    "download": "Download My Data",
+    "downloadDescription": "Download a copy of your data as a JSON file: your account, vehicles, RFID cards, charging sessions, invoices, saved payment methods, notification preferences, legal document answers and support cases.",
+    "downloadFailed": "Your data could not be downloaded. Try again.",
+    "delete": "Delete Account",
+    "deleteDescription": "Delete your account and your personal data. This cannot be undone.",
+    "deleteTitle": "Delete Your Account?",
+    "deleteConsequences": "Your name, email address, phone number, billing address, vehicles, saved payment methods and passkeys are removed, your RFID cards stop working and you are signed out on every device. Charging sessions, invoices and payment records are kept without your personal data, as the law requires.",
+    "deleteIrreversible": "This cannot be undone. Download your data first if you want a copy.",
+    "deleteConfirm": "Delete My Account",
+    "deleteProof": "Confirm that it is you.",
+    "deleteBlocked": "Your account cannot be deleted right now:",
+    "blockers": {
+      "DRIVER_HAS_ACTIVE_SESSION": "A charging session is in progress. Stop it first.",
+      "DRIVER_HAS_OPEN_PAYMENT_HOLD": "A payment is still open. Try again once it is settled.",
+      "DRIVER_HAS_UNPAID_BALANCE": "You have an unpaid invoice. Pay it first."
+    },
+    "deleted": "Your account was deleted.",
+    "deleteFailed": "Your account could not be deleted. Try again.",
+    "loadFailed": "This information could not be loaded. Close the dialog and try again.",
+    "leaveTitle": "Do Not Want to Accept?",
+    "leaveDescription": "You can download your data or delete your account instead.",
+    "proofInPortal": "Your account is confirmed with a passkey, which this app cannot use. Delete your account in the driver portal."
+  },
+  "factorProof": {
+    "chooseLabel": "Confirm With",
+    "codeLabel": "Verification Code",
+    "recoveryCodeLabel": "Recovery Code",
+    "codeSentEmail": "We sent a code to your email.",
+    "codeSentSms": "We sent a code to your phone.",
+    "confirmFirst": "Confirm it's you first.",
+    "kindCodeEmail": "Email Code",
+    "kindCodeSms": "Text Message Code",
+    "kindPassword": "Password",
+    "kindRecoveryCode": "Recovery Code",
+    "kindTotp": "Authenticator App",
+    "resend": "Send a New Code",
+    "sendFailed": "Failed to send the code. Try again.",
+    "sending": "Sending...",
+    "totpLabel": "Authenticator App Code",
+    "passwordLabel": "Current Password"
   }
 }

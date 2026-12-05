@@ -24,6 +24,7 @@ import { registerPushToken } from '@/lib/push';
 import { useAppFonts } from '@/lib/fonts';
 import { BiometricLock } from '@/components/BiometricLock';
 import { AnimatedSplash } from '@/components/AnimatedSplash';
+import { LegalGate } from '@/components/legal/LegalGate';
 
 // Keep the native splash up until the animated splash overlay has drawn its
 // first frame, so the brand mark never flashes to a blank screen on launch.
@@ -52,6 +53,7 @@ function RootNavigator(): React.JSX.Element {
   const locked = useAuth((s) => s.locked);
   const biometricEnabled = useAuth((s) => s.biometricEnabled);
   const lock = useAuth((s) => s.lock);
+  const legal = useAuth((s) => s.legal);
   const driverLanguage = useAuth((s) => s.driver?.language);
   const driverUiTheme = useAuth((s) => s.driver?.uiTheme);
   const router = useRouter();
@@ -111,6 +113,9 @@ function RootNavigator(): React.JSX.Element {
 
   if (status === 'loading') return <Spinner />;
   if (status === 'authenticated' && locked) return <BiometricLock />;
+  // A legal document owed (or the documents not checkable) keeps the app closed
+  // behind the acceptance step, after every sign-in and on app start.
+  if (status === 'authenticated' && legal !== 'clear') return <LegalGate />;
 
   return (
     <Stack screenOptions={{ headerShown: false, contentStyle: { backgroundColor: '#0f172a' } }}>

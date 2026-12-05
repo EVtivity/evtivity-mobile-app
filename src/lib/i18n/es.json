@@ -765,7 +765,19 @@
     "NOTIFICATION_EVENT_MANDATORY": "Tu operador exige esta notificación en este canal, por lo que no se puede desactivar",
     "TOKEN_MANAGED_BY_FLEET": "Esta tarjeta RFID pertenece a su flota. Contacte a su flota para cambiarla.",
     "FLEET_INVITATION_NOT_FOUND": "No se encontró la invitación a la flota.",
-    "FLEET_INVITATION_NOT_PENDING": "Esta invitación ya no está abierta. Se aceptó, se rechazó, se revocó o caducó."
+    "FLEET_INVITATION_NOT_PENDING": "Esta invitación ya no está abierta. Se aceptó, se rechazó, se revocó o caducó.",
+    "LEGAL_ACCEPTANCE_REQUIRED": "Acepte o confirme los documentos legales para continuar.",
+    "LEGAL_ACCEPTANCE_UNAVAILABLE": "No se pueden comprobar los documentos legales en este momento. Inténtelo de nuevo en breve.",
+    "LEGAL_DOCUMENT_VERSION_STALE": "Se publicó una versión más reciente del documento. Léala y responda de nuevo.",
+    "DRIVER_HAS_ACTIVE_SESSION": "El conductor tiene una sesión de carga activa",
+    "DRIVER_HAS_OPEN_PAYMENT_HOLD": "Hay un pago pendiente. Inténtelo de nuevo cuando se haya liquidado.",
+    "DRIVER_HAS_UNPAID_BALANCE": "Tiene una factura sin pagar. Páguela antes de eliminar su cuenta.",
+    "DRIVER_ERASED": "Los datos del conductor se han borrado",
+    "MFA_CODE_INVALID": "Código de verificación inválido",
+    "MFA_CHALLENGE_EXHAUSTED": "Demasiados intentos fallidos. Solicite un nuevo código.",
+    "MFA_RESEND_LIMITED": "Se enviaron demasiados códigos. Espere antes de solicitar otro.",
+    "MFA_LOCKED": "Demasiados códigos incorrectos. Espere antes de volver a intentarlo.",
+    "MFA_NOT_CONFIGURED": "MFA no configurado"
   },
   "fleetBilling": {
     "billedTo": "Facturado a {{fleet}}",
@@ -931,5 +943,71 @@
   "connectorTypeNames": {
     "other": "Otro",
     "pantograph": "Pantógrafo"
+  },
+  "legal": {
+    "title": "Información legal",
+    "stepTitle": "Revise los documentos legales",
+    "stepDescription": "Antes de continuar, acepte o confirme la versión actual de cada documento. La carga con su tarjeta RFID no se ve afectada.",
+    "version": "Versión {{number}}",
+    "versionPublished": "Versión {{number}}, publicada el {{date}}",
+    "acceptDocument": "Acepto los {{document}}.",
+    "acknowledgeDocument": "He leído la {{document}}.",
+    "acceptPrefix": "Acepto los",
+    "acknowledgePrefix": "He leído la",
+    "acceptRequired": "Acepte este documento para continuar.",
+    "acknowledgeRequired": "Confirme que ha leído este documento para continuar.",
+    "continue": "Continuar",
+    "acceptFailed": "No se pudo guardar su respuesta. Inténtelo de nuevo.",
+    "notAnswered": "Sin responder",
+    "answered": {
+      "accepted": "Aceptó la versión {{number}} el {{date}}",
+      "acknowledged": "Confirmó la versión {{number}} el {{date}}"
+    },
+    "readFullText": "Leer el texto completo",
+    "nonePublished": "Todavía no hay documentos legales publicados.",
+    "hideFullText": "Ocultar el texto completo"
+  },
+  "accountData": {
+    "title": "Sus Datos y Su Cuenta",
+    "download": "Descargar Mis Datos",
+    "downloadDescription": "Descargue una copia de sus datos como archivo JSON: su cuenta, vehículos, tarjetas RFID, sesiones de carga, facturas, métodos de pago guardados, preferencias de notificación, respuestas a documentos legales y casos de soporte.",
+    "downloadFailed": "No se pudieron descargar sus datos. Inténtelo de nuevo.",
+    "delete": "Eliminar Cuenta",
+    "deleteDescription": "Elimine su cuenta y sus datos personales. No se puede deshacer.",
+    "deleteTitle": "¿Eliminar Su Cuenta?",
+    "deleteConsequences": "Se eliminan su nombre, correo electrónico, teléfono, dirección de facturación, vehículos, métodos de pago guardados y claves de acceso, sus tarjetas RFID dejan de funcionar y se cierra su sesión en todos los dispositivos. Las sesiones de carga, facturas y registros de pago se conservan sin sus datos personales, como exige la ley.",
+    "deleteIrreversible": "No se puede deshacer. Descargue primero sus datos si desea una copia.",
+    "deleteConfirm": "Eliminar Mi Cuenta",
+    "deleteProof": "Confirme que es usted.",
+    "deleteBlocked": "Su cuenta no se puede eliminar en este momento:",
+    "blockers": {
+      "DRIVER_HAS_ACTIVE_SESSION": "Hay una sesión de carga en curso. Deténgala primero.",
+      "DRIVER_HAS_OPEN_PAYMENT_HOLD": "Hay un pago pendiente. Inténtelo de nuevo cuando se haya liquidado.",
+      "DRIVER_HAS_UNPAID_BALANCE": "Tiene una factura sin pagar. Páguela primero."
+    },
+    "deleted": "Su cuenta se ha eliminado.",
+    "deleteFailed": "No se pudo eliminar su cuenta. Inténtelo de nuevo.",
+    "loadFailed": "No se pudo cargar esta información. Cierre el diálogo e inténtelo de nuevo.",
+    "leaveTitle": "¿No Desea Aceptar?",
+    "leaveDescription": "En su lugar, puede descargar sus datos o eliminar su cuenta.",
+    "proofInPortal": "Su cuenta se confirma con una llave de acceso, que esta aplicación no puede usar. Elimine su cuenta en el portal del conductor."
+  },
+  "factorProof": {
+    "chooseLabel": "Confirmar Con",
+    "codeLabel": "Código de Verificación",
+    "recoveryCodeLabel": "Código de recuperación",
+    "codeSentEmail": "Enviamos un código a su correo electrónico.",
+    "codeSentSms": "Enviamos un código a su teléfono.",
+    "confirmFirst": "Primero confirme su identidad.",
+    "kindCodeEmail": "Código por Correo",
+    "kindCodeSms": "Código por SMS",
+    "kindPassword": "Contraseña",
+    "kindRecoveryCode": "Código de Recuperación",
+    "kindTotp": "Aplicación de Autenticación",
+    "resend": "Enviar un Código Nuevo",
+    "sendFailed": "No se pudo enviar el código. Inténtelo de nuevo.",
+    "sending": "Enviando...",
+    "totpLabel": "Código de la Aplicación de Autenticación",
+    "passwordLabel": "Contraseña actual"
   }
 }
