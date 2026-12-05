@@ -21,6 +21,14 @@ AsyncStorage, plain files, or the JS bundle.
   requests share one refresh round-trip.
 - Logout sends the refresh token to the server for revocation and wipes all
   secure storage on the device.
+- After every sign-in and on launch the app reads `GET /v1/portal/auth/me`.
+  While `legalOwed` lists a legal document, or the documents cannot be checked,
+  the app shows only the acceptance step (fail closed). A `403
+LEGAL_ACCEPTANCE_REQUIRED` on any request brings the step back.
+- Delete Account needs a fresh proof: an authenticator, email or SMS code, a
+  recovery code, or the password for an account without a second factor. A
+  passkey-only account deletes in the driver portal. On success the app wipes
+  its tokens without a logout call, since the server ended every session.
 
 ## App lock
 
