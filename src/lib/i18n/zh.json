@@ -977,6 +977,7 @@
     "deleteTitle": "删除您的账户？",
     "deleteConsequences": "您的姓名、电子邮件地址、电话号码、账单地址、车辆、已保存的付款方式和通行密钥将被删除，您的 RFID 卡将停止工作，您将在所有设备上退出登录。按照法律要求，充电会话、发票和付款记录将保留，但不含您的个人数据。",
     "deleteIrreversible": "此操作无法撤销。如需副本，请先下载您的数据。",
+    "prepaidBalanceLost": "您的 RFID 卡上有 {{amount}} 预付余额。删除账户不会退还该余额，余额将作废。",
     "deleteConfirm": "删除我的账户",
     "deleteProof": "请确认是您本人。",
     "deleteBlocked": "您的账户目前无法删除：",

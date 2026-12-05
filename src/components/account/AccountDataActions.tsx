@@ -10,6 +10,7 @@ import { Download, Trash2 } from '@/components/icons';
 import { Button, Sheet, Spinner, Text, useToast } from '@/components/ui';
 import { ApiError, apiErrorMessage, portalPageUrl } from '@/lib/api';
 import { useAuth } from '@/lib/auth';
+import { formatCurrency } from '@/lib/format';
 import { hsl } from '@/lib/theme';
 import { useBranding } from '@/features/app-info';
 import {
@@ -52,6 +53,7 @@ export function AccountDataActions(): React.JSX.Element {
     staleTime: 0,
   });
   const blockers = status.data?.blockers ?? [];
+  const prepaid = status.data?.prepaidBalance ?? null;
   const portalOnly = status.data != null && needsPortalProof(status.data.proofKinds);
   const portalUrl = portalPageUrl(branding.data?.portalUrl, PORTAL_ACCOUNT_DATA_PATH);
   // The proof kinds only while the dialog can take a proof: an emailed or
@@ -162,6 +164,17 @@ export function AccountDataActions(): React.JSX.Element {
                 </Text>
               ))}
             </View>
+          ) : null}
+          {prepaid != null ? (
+            <Text
+              testID="account-delete-prepaid"
+              weight="semibold"
+              className="text-sm text-destructive"
+            >
+              {t('accountData.prepaidBalanceLost', {
+                amount: formatCurrency(prepaid.cents, prepaid.currency),
+              })}
+            </Text>
           ) : null}
           {status.data != null && blockers.length === 0 && portalOnly ? (
             <View testID="account-delete-portal" className="gap-2">

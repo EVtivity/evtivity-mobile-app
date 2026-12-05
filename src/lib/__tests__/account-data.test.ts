@@ -145,7 +145,10 @@ describe('calls', () => {
   it('sends a proof code and returns its challenge id as a number', async () => {
     mockPost.mockResolvedValueOnce({ challengeId: '12' });
     await expect(sendProofCode()).resolves.toBe(12);
-    expect(mockPost).toHaveBeenCalledWith('/v1/portal/driver/mfa/factor-proof', { kind: 'code' });
+    expect(mockPost).toHaveBeenCalledWith('/v1/portal/driver/mfa/factor-proof', {
+      kind: 'code',
+      purpose: 'delete_account',
+    });
     mockPost.mockResolvedValueOnce({});
     await expect(sendProofCode()).resolves.toBeUndefined();
   });

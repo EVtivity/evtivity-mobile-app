@@ -149,6 +149,32 @@ describe('Delete Account', () => {
     });
   });
 
+  it('warns that prepaid credit is lost before the proof, and still allows the deletion', async () => {
+    status = {
+      proofKinds: ['password'],
+      codeMethod: null,
+      blockers: [],
+      prepaidBalance: { cents: 1250, currency: 'USD' },
+    };
+    mockPost.mockResolvedValue({ erasedAt: '2026-12-04T00:00:00Z' });
+    await openDelete();
+    expect(
+      await screen.findByText(
+        'You have $12.50 of prepaid credit on your RFID cards. Deleting your account does not refund it, and the credit is lost.',
+      ),
+    ).toBeTruthy();
+    await fireEvent.changeText(screen.getByTestId('account-delete-password'), 'pw');
+    await fireEvent.press(screen.getByTestId('account-delete-confirm'));
+    await waitFor(() => expect(mockEndLocalSession).toHaveBeenCalled());
+  });
+
+  it('shows no prepaid warning when the cards hold no credit', async () => {
+    status = { proofKinds: ['password'], codeMethod: null, blockers: [], prepaidBalance: null };
+    await openDelete();
+    expect(await screen.findByTestId('account-delete-password')).toBeTruthy();
+    expect(screen.queryByTestId('account-delete-prepaid')).toBeNull();
+  });
+
   it('asks for the password, deletes and clears the stored tokens', async () => {
     mockPost.mockResolvedValue({ erasedAt: '2026-12-04T00:00:00Z' });
     await openDelete();
@@ -237,7 +263,10 @@ describe('Delete Account', () => {
     await openDelete();
     expect(await screen.findByText('We sent a code to your phone.')).toBeTruthy();
     expect(screen.getByText('Text Message Code')).toBeTruthy();
-    expect(postsTo(FACTOR_PROOF)).toEqual([[FACTOR_PROOF, { kind: 'code' }]]);
+    // Prepared for the deletion: the API refuses a deletion proof prepared for a factor change.
+    expect(postsTo(FACTOR_PROOF)).toEqual([
+      [FACTOR_PROOF, { kind: 'code', purpose: 'delete_account' }],
+    ]);
     await fireEvent.changeText(screen.getByTestId('account-delete-code'), '123456');
     await fireEvent.press(screen.getByTestId('account-delete-confirm'));
     await waitFor(() =>

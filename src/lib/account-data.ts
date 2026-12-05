@@ -25,6 +25,12 @@ export interface AccountDeletionStatus {
   /** email or sms: where a code proof is sent. */
   codeMethod: string | null;
   blockers: AccountDeletionBlocker[];
+  /**
+   * The prepaid credit on the driver's own RFID cards, null when none (absent
+   * on an older server). It does not stop the deletion: the dialog warns that
+   * the credit is lost and not refunded.
+   */
+  prepaidBalance?: { cents: number; currency: string } | null;
 }
 
 /**
@@ -94,13 +100,15 @@ export function getAccountDeletionStatus(): Promise<AccountDeletionStatus> {
 }
 
 /**
- * Sends an email or SMS code for the proof (POST /v1/portal/driver/mfa/factor-proof
- * kind code) and returns its challenge id. 429 MFA_RESEND_LIMITED is thrown.
+ * Sends an email or SMS code for the deletion proof (POST
+ * /v1/portal/driver/mfa/factor-proof, kind code, purpose delete_account: the
+ * API refuses a deletion proof prepared for another purpose) and returns its
+ * challenge id. 429 MFA_RESEND_LIMITED is thrown.
  */
 export async function sendProofCode(): Promise<number | undefined> {
   const reply = await api.post<{ challengeId?: number | string }>(
     '/v1/portal/driver/mfa/factor-proof',
-    { kind: 'code' },
+    { kind: 'code', purpose: 'delete_account' },
   );
   return reply.challengeId != null ? Number(reply.challengeId) : undefined;
 }

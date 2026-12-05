@@ -977,6 +977,7 @@
     "deleteTitle": "Delete Your Account?",
     "deleteConsequences": "Your name, email address, phone number, billing address, vehicles, saved payment methods and passkeys are removed, your RFID cards stop working and you are signed out on every device. Charging sessions, invoices and payment records are kept without your personal data, as the law requires.",
     "deleteIrreversible": "This cannot be undone. Download your data first if you want a copy.",
+    "prepaidBalanceLost": "You have {{amount}} of prepaid credit on your RFID cards. Deleting your account does not refund it, and the credit is lost.",
     "deleteConfirm": "Delete My Account",
     "deleteProof": "Confirm that it is you.",
     "deleteBlocked": "Your account cannot be deleted right now:",
