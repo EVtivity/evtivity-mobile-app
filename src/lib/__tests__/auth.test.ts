@@ -301,6 +301,8 @@ describe('logout', () => {
     await m.auth.useAuth.getState().logout();
     expect(m.api.post).toHaveBeenCalledWith('/v1/portal/auth/logout', {});
     expect(m.auth.useAuth.getState().status).toBe('unauthenticated');
+    // The next sign-in on this device registers the push token again.
+    expect(m.push.forgetPushRegistration).toHaveBeenCalled();
   });
 
   it('skips the server call when there is no session', async () => {

@@ -159,4 +159,11 @@ describe('unregisterPushToken', () => {
     await unregisterPushToken();
     expect(apiMock.del).not.toHaveBeenCalled();
   });
+
+  it('forgets the local registration when the server call fails, and still throws', async () => {
+    store.getItemAsync.mockResolvedValue('ExpoToken[x]');
+    apiMock.del.mockRejectedValueOnce(new Error('403'));
+    await expect(unregisterPushToken()).rejects.toThrow('403');
+    expect(store.deleteItemAsync).toHaveBeenCalledWith('ev_push_token');
+  });
 });

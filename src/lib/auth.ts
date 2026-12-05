@@ -216,7 +216,13 @@ export const useAuth = create<AuthState>((set, get) => ({
     try {
       await unregisterPushToken();
     } catch {
-      // Best effort: a failed push unregister must not block logout.
+      // Best effort: a failed push unregister must not block logout. Forget the
+      // local registration anyway, so the next sign-in registers again.
+      try {
+        await forgetPushRegistration();
+      } catch {
+        // The keychain is unavailable: the next sign-in forgets it too.
+      }
     }
     if (hasSession()) {
       try {

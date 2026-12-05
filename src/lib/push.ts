@@ -90,10 +90,14 @@ export async function forgetPushRegistration(): Promise<void> {
 
 // Removes the registered token server-side (called on logout). Reads the last
 // token from secure storage so the right row is deleted even if the live token
-// is momentarily unavailable.
+// is momentarily unavailable. The local record goes even when the call fails,
+// so the next sign-in on this device registers the token again.
 export async function unregisterPushToken(): Promise<void> {
   const token = await SecureStore.getItemAsync(LAST_TOKEN_KEY);
   if (token == null) return;
-  await api.del(`/v1/portal/notifications/push-token?token=${encodeURIComponent(token)}`);
-  await SecureStore.deleteItemAsync(LAST_TOKEN_KEY);
+  try {
+    await api.del(`/v1/portal/notifications/push-token?token=${encodeURIComponent(token)}`);
+  } finally {
+    await SecureStore.deleteItemAsync(LAST_TOKEN_KEY);
+  }
 }
