@@ -16,7 +16,7 @@ import {
   legalDocumentNameKey,
   owedDocuments,
   type DriverLegal,
-  type LegalDocumentType,
+  type DriverLegalDocument,
 } from '@/lib/legal';
 import { useDriverLegal } from '@/features/legal';
 import { LegalText } from './LegalText';
@@ -31,6 +31,24 @@ function SignOutButton(): React.JSX.Element {
       title={t('auth.signOut')}
       onPress={() => void logout()}
     />
+  );
+}
+
+/**
+ * How long the step waits for the documents (or for /me after they listed
+ * nothing owed) before it offers Retry. Sign Out shows while it waits.
+ */
+export const LEGAL_LOAD_TIMEOUT_MS = 15_000;
+
+/** Waiting for the documents or /me: the spinner, with Sign Out. */
+function LegalWaiting(): React.JSX.Element {
+  return (
+    <Screen scroll>
+      <View testID="legal-step-waiting" className="gap-4 pt-8">
+        <Spinner />
+        <SignOutButton />
+      </View>
+    </Screen>
   );
 }
 
@@ -65,18 +83,21 @@ export function LegalAcceptanceStep({ legal }: { legal: DriverLegal }): React.JS
   const { t } = useTranslation();
   const queryClient = useQueryClient();
   const checkLegal = useAuth((s) => s.checkLegal);
-  const [checked, setChecked] = React.useState<ReadonlySet<LegalDocumentType>>(new Set());
+  // Keyed by version id: a newer version loaded while the step is open shows unchecked.
+  const [checked, setChecked] = React.useState<ReadonlySet<string>>(new Set());
   const [submitted, setSubmitted] = React.useState(false);
   const [pending, setPending] = React.useState(false);
   const [error, setError] = React.useState('');
 
   const docs = owedDocuments(legal);
-  const allChecked = docs.every((d) => checked.has(d.type));
+  const isChecked = (doc: DriverLegalDocument): boolean =>
+    doc.current != null && checked.has(doc.current.id);
+  const allChecked = docs.every(isChecked);
 
-  const toggle = (type: LegalDocumentType, value: boolean): void => {
+  const toggle = (versionId: string, value: boolean): void => {
     const next = new Set(checked);
-    if (value) next.add(type);
-    else next.delete(type);
+    if (value) next.add(versionId);
+    else next.delete(versionId);
     setChecked(next);
   };
 
@@ -109,20 +130,21 @@ export function LegalAcceptanceStep({ legal }: { legal: DriverLegal }): React.JS
           <Text variant="muted">{t('legal.stepDescription')}</Text>
         </View>
         {docs.map((doc) => {
-          if (doc.current == null) return null;
+          const current = doc.current;
+          if (current == null) return null;
           const name = t(legalDocumentNameKey(doc.type));
-          const missing = submitted && !checked.has(doc.type);
+          const missing = submitted && !isChecked(doc);
           return (
             <Card key={doc.type} testID={`legal-step-${doc.type}`} className="gap-3">
               <View className="gap-1">
                 <Text variant="h3">{name}</Text>
-                <Text variant="caption">{t('legal.version', { number: doc.current.number })}</Text>
+                <Text variant="caption">{t('legal.version', { number: current.number })}</Text>
               </View>
-              <LegalText html={doc.current.html} />
+              <LegalText html={current.html} />
               <Checkbox
                 testID={`legal-step-check-${doc.type}`}
-                checked={checked.has(doc.type)}
-                onChange={(value) => toggle(doc.type, value)}
+                checked={isChecked(doc)}
+                onChange={(value) => toggle(current.id, value)}
                 error={missing}
                 label={
                   doc.requirement === 'accept'
@@ -164,18 +186,51 @@ export function LegalAcceptanceStep({ legal }: { legal: DriverLegal }): React.JS
   );
 }
 
-/** Loads the owed documents and shows the step; nothing owed any more opens the app. */
+/**
+ * Loads the owed documents and shows the step; nothing owed any more opens the
+ * app. Every state keeps Sign Out: while it loads (Retry after
+ * LEGAL_LOAD_TIMEOUT_MS), on a failed read, and when the documents list nothing
+ * owed while /me still reports a document owed.
+ */
 function LegalOwed(): React.JSX.Element {
   const { t } = useTranslation();
   const checkLegal = useAuth((s) => s.checkLegal);
+  const queryClient = useQueryClient();
   // useTranslation renders again on a language change: the text follows it.
   const lang = currentAppLanguage();
   const query = useDriverLegal(lang);
   const nothingOwed = query.data != null && owedDocuments(query.data).length === 0;
+  // /me still owes after the documents listed nothing owed (the gate is still shown).
+  const [mismatch, setMismatch] = React.useState(false);
+  const [timedOut, setTimedOut] = React.useState(false);
+  // Each Retry starts the wait again.
+  const [attempt, setAttempt] = React.useState(0);
+  const waiting = !query.isError && !mismatch && (query.data == null || nothingOwed);
 
   React.useEffect(() => {
-    if (nothingOwed) void checkLegal();
+    if (!nothingOwed) return;
+    // Opens the app when /me agrees; this component is gone then.
+    void checkLegal().then(() => setMismatch(true));
   }, [nothingOwed, checkLegal]);
+
+  React.useEffect(() => {
+    if (!waiting) return;
+    const timer = setTimeout(() => setTimedOut(true), LEGAL_LOAD_TIMEOUT_MS);
+    return () => {
+      clearTimeout(timer);
+      setTimedOut(false);
+    };
+  }, [waiting, attempt]);
+
+  const retry = async (): Promise<void> => {
+    setMismatch(false);
+    setTimedOut(false);
+    setAttempt((n) => n + 1);
+    // A read that never answered would be joined, not repeated: drop it first.
+    await queryClient.cancelQueries({ queryKey: [...DRIVER_LEGAL_KEY, lang] });
+    const [result] = await Promise.all([query.refetch(), checkLegal()]);
+    if (result.data != null && owedDocuments(result.data).length === 0) setMismatch(true);
+  };
 
   if (query.isError) {
     return (
@@ -185,11 +240,16 @@ function LegalOwed(): React.JSX.Element {
             ? apiErrorMessage(query.error, t)
             : t('errors.LEGAL_ACCEPTANCE_UNAVAILABLE')
         }
-        onRetry={() => void query.refetch()}
+        onRetry={() => void retry()}
       />
     );
   }
-  if (query.data == null || nothingOwed) return <Spinner />;
+  if (mismatch || (waiting && timedOut)) {
+    return (
+      <LegalRetry message={t('errors.LEGAL_ACCEPTANCE_UNAVAILABLE')} onRetry={() => void retry()} />
+    );
+  }
+  if (query.data == null || nothingOwed) return <LegalWaiting />;
   return <LegalAcceptanceStep legal={query.data} />;
 }
 
@@ -206,7 +266,7 @@ export function LegalGate(): React.JSX.Element {
   const [retrying, setRetrying] = React.useState(false);
 
   if (legal === 'unavailable') {
-    if (retrying) return <Spinner />;
+    if (retrying) return <LegalWaiting />;
     return (
       <LegalRetry
         message={t('errors.LEGAL_ACCEPTANCE_UNAVAILABLE')}

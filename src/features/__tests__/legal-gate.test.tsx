@@ -42,7 +42,7 @@ import { QueryClient, QueryClientProvider } from '@tanstack/react-query';
 import { initTestI18n } from '@/test-utils/i18n';
 import { ApiError } from '@/lib/api';
 import type { DriverLegal } from '@/lib/legal';
-import { LegalGate } from '@/components/legal/LegalGate';
+import { LEGAL_LOAD_TIMEOUT_MS, LegalGate } from '@/components/legal/LegalGate';
 
 const LEGAL = '/v1/portal/legal?lang=de';
 
@@ -112,6 +112,7 @@ beforeEach(() => {
 });
 
 afterEach(() => {
+  jest.useRealTimers();
   for (const client of clients.splice(0)) client.clear();
 });
 
@@ -271,4 +272,80 @@ it('retries /me while the state is unavailable', async () => {
   });
   expect(screen.getByTestId('legal-step-unavailable')).toBeTruthy();
   expect(mockGet).not.toHaveBeenCalledWith(LEGAL);
+});
+
+it('shows a newer version unchecked after a box was ticked for the older one', async () => {
+  const client = await renderGate();
+  await fireEvent.press(await screen.findByTestId('legal-step-check-terms_of_service'));
+  await fireEvent.press(screen.getByTestId('legal-step-check-privacy_policy'));
+  const termsV3 = {
+    ...owedBoth.documents[0]!,
+    current: { ...owedBoth.documents[0]!.current!, id: 'ldv_t3', number: 3 },
+  };
+  mockGet.mockImplementation((path: string) =>
+    Promise.resolve(
+      path === LEGAL ? { ...owedBoth, documents: [termsV3, owedBoth.documents[1]!] } : {},
+    ),
+  );
+  await act(async () => {
+    await client.invalidateQueries();
+  });
+  expect(await screen.findByText('Version 3')).toBeTruthy();
+  expect(screen.getByTestId('legal-step-check-terms_of_service').props.accessibilityState).toEqual({
+    checked: false,
+  });
+  // The unchanged version keeps its answer.
+  expect(screen.getByTestId('legal-step-check-privacy_policy').props.accessibilityState).toEqual({
+    checked: true,
+  });
+});
+
+it('offers Retry and Sign Out when the documents list nothing owed but /me still owes', async () => {
+  mockGet.mockImplementation((path: string) =>
+    Promise.resolve(path === LEGAL ? { documents: [], owed: [] } : {}),
+  );
+  await renderGate();
+  expect(await screen.findByTestId('legal-step-unavailable')).toBeTruthy();
+  expect(mockCheckLegal).toHaveBeenCalledTimes(1);
+  await fireEvent.press(screen.getByTestId('legal-step-signout'));
+  expect(mockLogout).toHaveBeenCalled();
+  // Retry reads both again; the documents now list what is owed.
+  mockGet.mockImplementation((path: string) => Promise.resolve(path === LEGAL ? owedBoth : {}));
+  const before = legalReads();
+  await fireEvent.press(screen.getByTestId('legal-step-retry'));
+  expect(await screen.findByText('Version 2')).toBeTruthy();
+  expect(legalReads()).toBe(before + 1);
+  expect(mockCheckLegal).toHaveBeenCalledTimes(2);
+});
+
+it('shows Sign Out while loading and offers Retry when the documents do not load in time', async () => {
+  jest.useFakeTimers();
+  mockGet.mockImplementation((path: string) =>
+    path === LEGAL ? new Promise(() => undefined) : Promise.resolve({}),
+  );
+  await renderGate();
+  expect(screen.getByTestId('legal-step-waiting')).toBeTruthy();
+  expect(screen.getByTestId('legal-step-signout')).toBeTruthy();
+  await act(async () => {
+    jest.advanceTimersByTime(LEGAL_LOAD_TIMEOUT_MS - 1);
+  });
+  expect(screen.queryByTestId('legal-step-unavailable')).toBeNull();
+  await act(async () => {
+    jest.advanceTimersByTime(1);
+  });
+  expect(screen.getByTestId('legal-step-unavailable')).toBeTruthy();
+  expect(screen.getByTestId('legal-step-signout')).toBeTruthy();
+  mockGet.mockImplementation((path: string) => Promise.resolve(path === LEGAL ? owedBoth : {}));
+  await fireEvent.press(screen.getByTestId('legal-step-retry'));
+  expect(await screen.findByText('Version 2')).toBeTruthy();
+  expect(mockCheckLegal).toHaveBeenCalled();
+});
+
+it('keeps Sign Out on the spinner while /me is read again', async () => {
+  mockLegalState = 'unavailable';
+  mockCheckLegal.mockReturnValue(new Promise<void>(() => undefined));
+  await renderGate();
+  await fireEvent.press(screen.getByTestId('legal-step-retry'));
+  expect(screen.getByTestId('spinner')).toBeTruthy();
+  expect(screen.getByTestId('legal-step-signout')).toBeTruthy();
 });
