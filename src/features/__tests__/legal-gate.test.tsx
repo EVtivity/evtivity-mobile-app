@@ -15,10 +15,17 @@ const mockCheckLegal = jest.fn();
 const mockLogout = jest.fn();
 let mockLegalState: 'owed' | 'unavailable' = 'owed';
 
+// The account deletion status the gate's account data actions read: the reply shape of
+// GET /v1/portal/driver/account/deletion (AccountDeletionStatus), nothing blocking it.
+const mockDeletionStatus = { proofKinds: [], codeMethod: null, blockers: [], prepaidBalance: null };
+
 jest.mock('@/lib/api', () => ({
   ...jest.requireActual<typeof import('@/lib/api')>('@/lib/api'),
   api: {
-    get: (...args: unknown[]) => mockGet(...args),
+    get: (...args: unknown[]) =>
+      args[0] === '/v1/portal/driver/account/deletion'
+        ? Promise.resolve(mockDeletionStatus)
+        : mockGet(...args),
     post: (...args: unknown[]) => mockPost(...args),
   },
 }));
