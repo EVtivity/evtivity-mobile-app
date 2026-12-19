@@ -1,7 +1,13 @@
 // Copyright (c) 2024-2026 EVtivity. All rights reserved.
 // SPDX-License-Identifier: BUSL-1.1
 
-import { formatPhoneAsTyped, formatPhoneForField, phoneForCountry } from '@/lib/phone.generated';
+import {
+  canonicalPhone,
+  formatPhoneAsTyped,
+  formatPhoneForField,
+  normalizeE164,
+  phoneForCountry,
+} from '@/lib/phone.generated';
 
 // The generated copy of the CSMS @evtivity/lib/phone rules.
 describe('phone number rules', () => {
@@ -21,5 +27,23 @@ describe('phone number rules', () => {
     expect(formatPhoneForField('030 1234567', 'DE')).toBe('+49 30 1234567');
     expect(formatPhoneForField('+49 30 1234567', 'GB')).toBe('+49 30 1234567');
     expect(formatPhoneForField('123-123-1231', 'US')).toBe('123-123-1231');
+  });
+});
+
+describe('normalizeE164', () => {
+  it('reads 10 digits, or 11 starting with 1, as North American and keeps the rest', () => {
+    expect(normalizeE164('(555) 123-4567')).toBe('+15551234567');
+    expect(normalizeE164('1 555 123 4567')).toBe('+15551234567');
+    expect(normalizeE164('+49 30 1234567')).toBe('+49301234567');
+    expect(normalizeE164('12345')).toBe('12345');
+  });
+});
+
+describe('empty input', () => {
+  it('gives no number and keeps an empty field as typed', () => {
+    expect(canonicalPhone('  ')).toBeNull();
+    expect(phoneForCountry('  ', 'DE')).toBeNull();
+    expect(formatPhoneAsTyped('  ', 'DE')).toBe('  ');
+    expect(formatPhoneForField('', 'DE')).toBe('');
   });
 });
