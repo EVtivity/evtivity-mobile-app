@@ -17,6 +17,8 @@ interface RuntimeBrand {
   termsUrl?: string;
   privacyUrl?: string;
   languages?: string[];
+  /** Portal hosts whose charger links open the app (brands/app-links.js). */
+  linkDomains?: string[];
 }
 
 const extra = (Constants.expoConfig?.extra ?? {}) as { brand?: RuntimeBrand };
@@ -37,6 +39,7 @@ export const BRAND: RuntimeBrand = {
   },
   termsUrl: baked?.termsUrl ?? defaultBrand.termsUrl,
   privacyUrl: baked?.privacyUrl ?? defaultBrand.privacyUrl,
+  linkDomains: baked?.linkDomains ?? [],
 };
 
 // Resolve the legal-link URLs. A white-label brand can hardcode full URLs

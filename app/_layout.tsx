@@ -25,6 +25,7 @@ import { useAppFonts } from '@/lib/fonts';
 import { BiometricLock } from '@/components/BiometricLock';
 import { AnimatedSplash } from '@/components/AnimatedSplash';
 import { LegalGate } from '@/components/legal/LegalGate';
+import { useQrLinkStore } from '@/lib/qr-link-store';
 
 // Keep the native splash up until the animated splash overlay has drawn its
 // first frame, so the brand mark never flashes to a blank screen on launch.
@@ -39,12 +40,40 @@ function useAuthRedirect(): void {
   React.useEffect(() => {
     if (status === 'loading') return;
     const inAuthGroup = segments[0] === '(auth)';
-    if (status === 'unauthenticated' && !inAuthGroup) {
+    // The charger link screen serves signed-out drivers too (sign in or pay
+    // as a guest in the browser).
+    const inQrLink = (segments[0] as string | undefined) === 'qr-link';
+    if (status === 'unauthenticated' && !inAuthGroup && !inQrLink) {
       router.replace('/(auth)/login');
     } else if (status === 'authenticated' && inAuthGroup) {
-      router.replace('/(tabs)');
+      // A charger link that sent the driver to sign in continues there.
+      const pending = useQrLinkStore.getState().current(Date.now());
+      if (pending != null) {
+        router.replace({ pathname: '/qr-link', params: { url: pending.url } });
+      } else {
+        router.replace('/(tabs)');
+      }
     }
   }, [status, segments, router]);
+}
+
+// A charger link that arrived during a cold start (the system link, kept by
+// +native-intent) opens its screen once the app is past loading, the biometric
+// lock and the legal gate, if the router did not already land there. Each
+// link opens once.
+function usePendingQrLink(ready: boolean): void {
+  const router = useRouter();
+  const pathname = usePathname();
+  const pending = useQrLinkStore((s) => s.pending);
+  const opened = React.useRef<string | null>(null);
+
+  React.useEffect(() => {
+    if (!ready || pending == null || opened.current === pending.url) return;
+    opened.current = pending.url;
+    if (pathname === '/qr-link') return;
+    if (useQrLinkStore.getState().current(Date.now()) == null) return;
+    router.push({ pathname: '/qr-link', params: { url: pending.url } });
+  }, [ready, pending, pathname, router]);
 }
 
 function RootNavigator(): React.JSX.Element {
@@ -110,6 +139,9 @@ function RootNavigator(): React.JSX.Element {
   }, [status, locked]);
 
   useAuthRedirect();
+  usePendingQrLink(
+    status === 'unauthenticated' || (status === 'authenticated' && !locked && legal === 'clear'),
+  );
 
   if (status === 'loading') return <Spinner />;
   if (status === 'authenticated' && locked) return <BiometricLock />;
@@ -121,6 +153,7 @@ function RootNavigator(): React.JSX.Element {
     <Stack screenOptions={{ headerShown: false, contentStyle: { backgroundColor: '#0f172a' } }}>
       <Stack.Screen name="(auth)" />
       <Stack.Screen name="(tabs)" />
+      <Stack.Screen name="qr-link" />
     </Stack>
   );
 }

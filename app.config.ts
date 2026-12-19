@@ -3,6 +3,11 @@
 
 import type { ConfigContext, ExpoConfig } from 'expo/config';
 import { resolveBrand } from './brands/index';
+import {
+  androidAppLinkIntentFilters,
+  appLinkHosts,
+  iosAssociatedDomains,
+} from './brands/app-links';
 
 // Release version and native build number. scripts/release.sh sets both from the
 // release tag, which matches the EVtivity CSMS version. The stores get the X.Y.Z
@@ -30,6 +35,13 @@ export default ({ config }: ConfigContext): ExpoConfig => {
       ? { [apiHost]: { NSExceptionAllowsInsecureHTTPLoads: true, NSIncludesSubdomains: false } }
       : undefined;
 
+  // Portal links (the station QR code, the static charger link) open the app
+  // when the brand lists its portal hosts (brands/app-links.js). The portal
+  // must serve the two association files; otherwise the phone opens the
+  // browser.
+  const associatedDomains = iosAssociatedDomains(brand);
+  const intentFilters = androidAppLinkIntentFilters(brand);
+
   return {
     ...config,
     name: brand.name,
@@ -44,6 +56,7 @@ export default ({ config }: ConfigContext): ExpoConfig => {
       bundleIdentifier: brand.iosBundleId,
       buildNumber: String(BUILD_NUMBER),
       supportsTablet: true,
+      ...(associatedDomains.length > 0 ? { associatedDomains } : {}),
       infoPlist: {
         NSCameraUsageDescription: `${brand.name} uses the camera to scan charger QR codes.`,
         NSFaceIDUsageDescription: `${brand.name} uses Face ID to unlock the app and confirm payments.`,
@@ -58,6 +71,7 @@ export default ({ config }: ConfigContext): ExpoConfig => {
     android: {
       package: brand.androidPackage,
       versionCode: BUILD_NUMBER,
+      ...(intentFilters.length > 0 ? { intentFilters } : {}),
       adaptiveIcon: {
         foregroundImage: brand.adaptiveIcon,
         backgroundColor: '#0f172a',
@@ -131,6 +145,7 @@ export default ({ config }: ConfigContext): ExpoConfig => {
         termsUrl: brand.termsUrl,
         privacyUrl: brand.privacyUrl,
         languages: brand.languages,
+        linkDomains: appLinkHosts(brand),
       },
       ...(brand.easProjectId ? { eas: { projectId: brand.easProjectId } } : {}),
     },

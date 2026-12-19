@@ -11,17 +11,27 @@ import type { Href } from 'expo-router';
 import { X } from '@/components/icons';
 import { Text, Button, Spinner } from '@/components/ui';
 import { hsl } from '@/lib/theme';
+import { parseChargerLink } from '@/lib/qr-link';
+import { useQrLinkStore } from '@/lib/qr-link-store';
 
 // Station and connector ids are opaque tokens: letters, digits, and a few
 // separators, bounded in length. Anything else in a scanned code is rejected
 // rather than navigated to.
 const ID_RE = /^[A-Za-z0-9._:-]{1,128}$/;
 
-// Parses ".../charge/:stationId" or ".../charge/:stationId/:evseId" out of a
+// A dynamic QR code opens the QR link screen. Otherwise parses
+// ".../charge/:stationId" or ".../charge/:stationId/:evseId" out of a
 // scanned URL and returns the station detail route, preselecting the scanned
 // connector via the `evseId` param when present. Returns null when the URL does
 // not look like an EVtivity charging link.
 function routeForScan(data: string): Href | null {
+  // A station's dynamic QR code (OCPP 2.1 C25): the QR link screen checks the
+  // host and the one-time code before anything else (charge.qrLink).
+  const link = parseChargerLink(data);
+  if (link?.kind === 'dynamic') {
+    useQrLinkStore.getState().receive(link.url, Date.now());
+    return { pathname: '/qr-link', params: { url: link.url } };
+  }
   const match = /\/charge\/([^/?#]+)(?:\/([^/?#]+))?/.exec(data);
   if (match == null) return null;
   try {

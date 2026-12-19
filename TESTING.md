@@ -11,6 +11,17 @@ npm test
 
 `npm test` runs the Jest unit tests. Coverage is enforced on `src/lib` only.
 
+## Portal link routing (Android)
+
+`scripts/app-link-device-check.sh [--approve] <package> <link host>` checks an
+installed build on a device or emulator: `/qr/` and `/charge/` URLs on the link
+host open the app, and the browser-only `/web/` path opens the browser.
+`--approve` marks a test host approved when it serves no `assetlinks.json`.
+Device check 2026-12-18 (Android 15 emulator, Chrome Custom Tab): a tab opened
+with `openBrowserAsync` on a verified `/qr/` or `/charge/` URL hands it back to
+the app, while the `/web/` path stays in the tab. The guest button therefore
+opens the `/web/` path.
+
 ## UI flows (Maestro)
 
 The flows in `.maestro/flows/` run against an app on a simulator or device

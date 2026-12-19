@@ -29,6 +29,9 @@ your brand object.
    | `languages`                        | Languages offered in the app, from `en`, `es`, `zh`, `de`, `zh-TW`. The first entry is the default for a fresh install. Omit to offer all. See [Languages](#languages). |
    | `colors`                           | Light and dark palettes. See below.                                                                                                                                     |
    | `icon` / `adaptiveIcon` / `splash` | Asset paths, default to `./assets/*`.                                                                                                                                   |
+   | `linkDomains`                      | Optional. Host names of your portal URL (`portal.acme.com`) whose charger links open the app. See [Portal links open the app](#portal-links-open-the-app).              |
+   | `appleTeamId`                      | Your 10 character Apple team id. Required with `linkDomains`.                                                                                                           |
+   | `androidSha256CertFingerprints`    | SHA-256 fingerprints of your Android signing certificates. Required with `linkDomains`.                                                                                 |
 
 3. Register the brand in the `brands` map in the same file:
 
@@ -66,6 +69,53 @@ your brand object.
 
 You own your certificates, signing, store listings, payment provider account
 (server-side), and API deployment.
+
+## Portal links open the app
+
+A station's QR code (static, or the dynamic code on its display) holds your
+portal's https URL, such as `https://portal.acme.com/qr/CS-1000/1/aHicux89/v1`.
+With the setup below, a phone camera scan opens the app when it is installed.
+Without the app, or before the setup is done, the same scan opens the web
+portal. The app's own scanner handles the same URLs either way.
+
+1. In the CSMS, set Settings > Company > Driver Portal URL to the https base
+   address of your portal. That host is the link domain.
+2. On the brand, set `linkDomains` to that host (and `PORTAL_URL`'s host while
+   the two differ), `appleTeamId`, and `androidSha256CertFingerprints`: the
+   Play App Signing key fingerprint from the Play Console, plus your upload or
+   local signing key for test builds.
+3. Turn on the Associated Domains capability for your iOS App ID in the Apple
+   Developer account.
+4. Run `npm run app-links` (or `npm run app-links -- --all` for every brand).
+   It prints the values of the CSMS deployment settings
+   `mobile.app.iosAppIds` and `mobile.app.androidAppLinks`. Put them in the
+   CSMS seed config, the Helm `appSettings.mobile.app` values or the CDK
+   `appSettings`. The CSMS then serves
+   `/.well-known/apple-app-site-association` and `/.well-known/assetlinks.json`
+   on the portal host.
+5. Prebuild and build. `app.config.ts` adds `applinks:<host>` to the iOS
+   associated domains and a verified (`autoVerify`) Android intent filter for
+   `/qr/` and `/charge/` on each host.
+
+Requirements: https, a public domain Apple's CDN and Google can reach, and both
+files served with status 200 and no redirect. An http address on a local
+network never verifies: the camera opens the browser there, while the in-app
+scanner still works.
+
+Test it:
+
+- Android: `adb shell pm get-app-links <package>` shows `verified` for each
+  host. A scan of a station QR code opens the app; on a phone without the app
+  it opens the portal.
+- iOS: install a development build, scan a station QR code. Associated domains
+  with `?mode=developer` skip Apple's CDN on a development device.
+
+The app shows a dynamic QR code's connector after the CSMS checks the code
+(the same check as the portal). A signed-in driver then starts charging from
+the station screen as usual. A signed-out driver signs in or pays as a guest
+in the browser: the app opens the portal page under `/web/`, a path that never
+opens the app, because a browser tab opened on a verified link hands it back
+to the app.
 
 ## Colors
 

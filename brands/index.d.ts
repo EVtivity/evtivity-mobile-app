@@ -56,6 +56,16 @@ export interface Brand {
   adaptiveIcon: string;
   splash: string;
   easProjectId?: string;
+  // Portal links that open the app (iOS Universal Links, Android App Links).
+  // Bare host names of the operator's portal URL (the CSMS Company Portal
+  // URL, plus PORTAL_URL while the two differ), such as portal.example.com.
+  // Omit to keep every portal link in the browser.
+  linkDomains?: string[];
+  // The 10 character Apple team id of the iOS build. Required with linkDomains.
+  appleTeamId?: string;
+  // SHA-256 fingerprints of the Android signing certificates (the Play App
+  // Signing key, plus the upload or local key). Required with linkDomains.
+  androidSha256CertFingerprints?: string[];
 }
 
 export declare const defaultBrand: Brand;
