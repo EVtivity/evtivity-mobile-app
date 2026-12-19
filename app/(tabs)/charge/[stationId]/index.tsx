@@ -35,7 +35,7 @@ import { cn } from '@/lib/cn';
 import { isStartable, isCableDetected, isEvseSelectable } from '@/lib/status';
 import { PricingCard } from '@/components/PricingCard';
 import { QrCheckedCard } from '@/components/QrCheckedCard';
-import { qrLimits } from '@/lib/qr-link';
+import { useCheckedQrCode } from '@/lib/qr-link-store';
 import { EvPlugAnimation } from '@/components/EvPlugAnimation';
 import {
   useStation,
@@ -75,29 +75,15 @@ export default function StationDetailScreen(): React.JSX.Element {
   const confirm = useConfirm();
   // `unit` opens one unit (charger box) of a station with units, or its EVSEs
   // without a unit (NO_UNIT_PARAM). A station without units ignores it.
-  const { stationId, evseId, unit, qr, maxenergy, maxtime, maxcost } = useLocalSearchParams<{
+  const { stationId, evseId, unit } = useLocalSearchParams<{
     stationId: string;
     evseId?: string;
     unit?: string;
-    // Set by the QR link screen after a checked dynamic QR code.
-    qr?: string;
-    maxenergy?: string;
-    maxtime?: string;
-    maxcost?: string;
   }>();
-  const qrLimitsShown = React.useMemo(
-    () =>
-      qr === '1'
-        ? qrLimits(
-            new Map(
-              Object.entries({ maxenergy, maxtime, maxcost }).filter(
-                (e): e is [string, string] => e[1] != null,
-              ),
-            ),
-          )
-        : null,
-    [qr, maxenergy, maxtime, maxcost],
-  );
+  // A dynamic QR code the CSMS checked for this station and connector, from
+  // the QR link screen's memory store (never from route params), consumed on
+  // the first render.
+  const qrChecked = useCheckedQrCode(stationId, evseId);
   const sid = stationId ?? '';
   const station = useStation(sid);
   const pricing = usePricing(sid);
@@ -416,7 +402,7 @@ export default function StationDetailScreen(): React.JSX.Element {
         )
       ) : null}
 
-      {qrLimitsShown != null ? <QrCheckedCard limits={qrLimitsShown} /> : null}
+      {qrChecked != null ? <QrCheckedCard limits={qrChecked.limits} /> : null}
 
       {maintenanceActive ? (
         <Card className="flex-row items-center gap-3 border-warning">

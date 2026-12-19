@@ -272,18 +272,10 @@ export function shouldCheck(input: QrLinkInput): boolean {
   );
 }
 
-/** Route params of the station screen for a link (the connector preselected, the limits shown). */
+/** Route params of the station screen for a link: the station and the scanned connector only. */
 export function stationParams(link: ChargerLink): Record<string, string> {
   const params: Record<string, string> = { stationId: link.stationId };
-  if (link.kind === 'static') {
-    if (link.evseId != null) params['evseId'] = link.evseId;
-    return params;
-  }
-  params['evseId'] = String(link.evseId);
-  params['qr'] = '1';
-  if (link.limits.maxEnergyWh != null) params['maxenergy'] = String(link.limits.maxEnergyWh);
-  if (link.limits.maxTimeSeconds != null) params['maxtime'] = String(link.limits.maxTimeSeconds);
-  if (link.limits.maxCost != null) params['maxcost'] = String(link.limits.maxCost);
+  if (link.evseId != null) params['evseId'] = String(link.evseId);
   return params;
 }
 

@@ -53,3 +53,41 @@ describe('useQrLinkStore', () => {
     expect(s.current(0)).toBeNull();
   });
 });
+
+describe('checked QR code for the station screen', () => {
+  const entry = {
+    stationId: 'CS-1',
+    evseId: '2',
+    limits: { maxEnergyWh: 20000 },
+    checkedAt: 1_000,
+  };
+
+  beforeEach(() => useQrLinkStore.setState({ checked: null }));
+
+  it('gives a fresh matching entry once', () => {
+    useQrLinkStore.getState().setChecked(entry);
+    expect(useQrLinkStore.getState().takeChecked('CS-1', '2', 2_000)).toEqual(entry);
+    expect(useQrLinkStore.getState().takeChecked('CS-1', '2', 2_000)).toBeNull();
+  });
+
+  it('gives nothing for another station or connector, and drops the entry', () => {
+    useQrLinkStore.getState().setChecked(entry);
+    expect(useQrLinkStore.getState().takeChecked('CS-9', '2', 2_000)).toBeNull();
+    expect(useQrLinkStore.getState().checked).toBeNull();
+    useQrLinkStore.getState().setChecked(entry);
+    expect(useQrLinkStore.getState().takeChecked('CS-1', undefined, 2_000)).toBeNull();
+  });
+
+  it('gives nothing for an old entry or a clock before the check', () => {
+    useQrLinkStore.getState().setChecked(entry);
+    expect(
+      useQrLinkStore.getState().takeChecked('CS-1', '2', 1_000 + QR_LINK_TTL_MS + 1),
+    ).toBeNull();
+    useQrLinkStore.getState().setChecked(entry);
+    expect(useQrLinkStore.getState().takeChecked('CS-1', '2', 999)).toBeNull();
+  });
+
+  it('gives nothing without an entry', () => {
+    expect(useQrLinkStore.getState().takeChecked('CS-1', '2', 2_000)).toBeNull();
+  });
+});

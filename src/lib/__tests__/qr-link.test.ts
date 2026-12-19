@@ -195,24 +195,9 @@ describe('qrLinkStep', () => {
 });
 
 describe('stationParams', () => {
-  it('preselects the connector and carries the limits of a dynamic code', () => {
+  it('carries the station and connector only, never a checked state or limits', () => {
     const link = parseChargerLink(`${QR}?maxenergy=20000&maxtime=60&maxcost=9.5`) as ChargerLink;
-    expect(stationParams(link)).toEqual({
-      stationId: 'CS-1000',
-      evseId: '2',
-      qr: '1',
-      maxenergy: '20000',
-      maxtime: '60',
-      maxcost: '9.5',
-    });
-    expect(stationParams(parseChargerLink(QR) as ChargerLink)).toEqual({
-      stationId: 'CS-1000',
-      evseId: '2',
-      qr: '1',
-    });
-  });
-
-  it('keeps a static link plain', () => {
+    expect(stationParams(link)).toEqual({ stationId: 'CS-1000', evseId: '2' });
     expect(stationParams(parseChargerLink('https://a.com/charge/CS-1/4') as ChargerLink)).toEqual({
       stationId: 'CS-1',
       evseId: '4',

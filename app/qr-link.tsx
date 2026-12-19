@@ -39,6 +39,7 @@ export default function QrLinkScreen(): React.JSX.Element {
   const receive = useQrLinkStore((s) => s.receive);
   const setCheck = useQrLinkStore((s) => s.setCheck);
   const clear = useQrLinkStore((s) => s.clear);
+  const setChecked = useQrLinkStore((s) => s.setChecked);
   const pending = useQrLinkStore((s) => s.pending);
   const auth = useAuth((s) => s.status);
   const branding = useBranding();
@@ -87,9 +88,20 @@ export default function QrLinkScreen(): React.JSX.Element {
 
   React.useEffect(() => {
     if (step !== 'go_to_station' || link == null) return;
+    // Only a code the CSMS called valid reaches the station screen as checked,
+    // through the memory store, never through route params.
+    const result = pending?.check;
+    if (link.kind === 'dynamic' && result?.status === 'valid') {
+      setChecked({
+        stationId: result.stationId,
+        evseId: String(result.evseId),
+        limits: link.limits,
+        checkedAt: Date.now(),
+      });
+    }
     clear();
     router.replace({ pathname: '/charge/[stationId]', params: stationParams(link) });
-  }, [step, link, clear, router]);
+  }, [step, link, pending?.check, setChecked, clear, router]);
 
   const scanAgain = (): void => {
     clear();

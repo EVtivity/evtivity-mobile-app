@@ -57,7 +57,7 @@ beforeAll(async () => {
 
 beforeEach(() => {
   jest.clearAllMocks();
-  useQrLinkStore.getState().clear();
+  useQrLinkStore.setState({ pending: null, checked: null });
   mockAuth = 'authenticated';
   mockPortalUrl = 'https://portal.acme.com';
   mockParams = { url: QR };
@@ -70,9 +70,15 @@ describe('QR link screen', () => {
     await waitFor(() =>
       expect(mockReplace).toHaveBeenCalledWith({
         pathname: '/charge/[stationId]',
-        params: { stationId: 'CS-1000', evseId: '2', qr: '1', maxenergy: '20000' },
+        params: { stationId: 'CS-1000', evseId: '2' },
       }),
     );
+    // The checked code goes to the station screen through the memory store only.
+    expect(useQrLinkStore.getState().checked).toMatchObject({
+      stationId: 'CS-1000',
+      evseId: '2',
+      limits: { maxEnergyWh: 20000 },
+    });
     expect(mockPost).toHaveBeenCalledTimes(1);
     expect(mockPost).toHaveBeenCalledWith(
       '/v1/portal/guest/qr/validate',
@@ -168,5 +174,7 @@ describe('QR link screen', () => {
       }),
     );
     expect(mockPost).not.toHaveBeenCalled();
+    // A static link is never a checked code.
+    expect(useQrLinkStore.getState().checked).toBeNull();
   });
 });
