@@ -7,11 +7,11 @@ set -euo pipefail
 #   scripts/release.sh v0.1.38                  # Bump, check, commit and tag locally
 #   scripts/release.sh v0.1.38 --push           # Same, then push the commit and the tag
 #   scripts/release.sh v0.1.38-beta.1 --push    # Prerelease: alpha or beta only
-#   scripts/release.sh v0.1.38-beta.1 --push --branch v0138   # From a detached HEAD
+#   scripts/release.sh v0.1.38-beta.1 --push    # Prerelease from next, or a detached HEAD of it
 #
-# A stable release pushes its commit to main and a prerelease to its release
-# branch (the checked-out branch, or --branch), so a release can be cut from a
-# detached worktree. The push is `HEAD:refs/heads/<branch>` plus the tag in one
+# A stable release pushes its commit to main and a prerelease to next (the
+# permanent prerelease branch), so a release can be cut from a detached
+# worktree. --branch names the branch for a detached HEAD and must match. The push is `HEAD:refs/heads/<branch>` plus the tag in one
 # atomic push: git refuses both when the branch moved on origin (no force).
 #
 # The version is required and equals the EVtivity CSMS version the app ships
@@ -33,7 +33,7 @@ source "$SCRIPT_DIR/release-version.sh"
 PUSH=false
 TAG=""
 BRANCH_ARG=""
-USAGE="Usage: scripts/release.sh vX.Y.Z[-alpha[.N]|-beta[.N]] [--push] [--branch <release branch>]"
+USAGE="Usage: scripts/release.sh vX.Y.Z[-alpha[.N]|-beta[.N]] [--push] [--branch main|next]"
 
 while [ $# -gt 0 ]; do
   case "$1" in
@@ -79,8 +79,8 @@ CHANNEL=$(release_tag_channel "$TAG")
 
 cd "$(git rev-parse --show-toplevel)"
 
-# The branch the release commit goes to: main for a stable release, the release
-# branch for a prerelease. Checked before anything changes.
+# The branch the release commit goes to: main for a stable release, next for a
+# prerelease. Checked before anything changes.
 CURRENT_BRANCH=$(git symbolic-ref -q --short HEAD || true)
 if ! PUSH_BRANCH=$(release_push_branch "$TAG" "${BRANCH_ARG:-$CURRENT_BRANCH}"); then
   exit 1

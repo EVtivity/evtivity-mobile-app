@@ -181,8 +181,9 @@ release_previous_tag() {
 # pushes its commit to. <branch> is the branch passed with --branch, else the
 # checked-out branch, empty for a detached HEAD.
 # A stable release goes to main, so it can be cut from a detached worktree; a
-# branch other than main fails. A prerelease goes to its release branch, which
-# must be given (a detached HEAD needs --branch) and is never main.
+# branch other than main fails. A prerelease goes to the permanent next branch
+# (RELEASE_NEXT_BRANCH), also from a detached HEAD; any other branch fails.
+RELEASE_NEXT_BRANCH=next
 release_push_branch() {
   local tag="${1:?release_push_branch needs a tag}" branch="${2:-}"
   if ! release_tag_is_valid "$tag"; then
@@ -194,15 +195,15 @@ release_push_branch() {
     return 1
   fi
   if release_tag_is_prerelease "$tag"; then
-    if [ -z "$branch" ]; then
-      echo "Error: a prerelease is pushed to its release branch. Check out the branch or pass --branch <release branch>." >&2
-      return 1
-    fi
     if [ "$branch" = main ]; then
-      echo "Error: main carries stable releases only. Cut $tag from its release branch." >&2
+      echo "Error: main carries stable releases only. Cut $tag from $RELEASE_NEXT_BRANCH." >&2
       return 1
     fi
-    printf '%s\n' "$branch"
+    if [ -n "$branch" ] && [ "$branch" != "$RELEASE_NEXT_BRANCH" ]; then
+      echo "Error: a prerelease is cut from $RELEASE_NEXT_BRANCH, not $branch. Merge $branch into $RELEASE_NEXT_BRANCH first." >&2
+      return 1
+    fi
+    printf '%s\n' "$RELEASE_NEXT_BRANCH"
   else
     if [ -n "$branch" ] && [ "$branch" != main ]; then
       echo "Error: a stable release is cut from main, not $branch. Merge $branch into main first." >&2

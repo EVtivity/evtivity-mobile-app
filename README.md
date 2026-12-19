@@ -84,8 +84,8 @@ ships with CSMS v0.1.38. Tags use the CSMS channels: stable `v0.1.38`, alpha
 `v0.1.39-alpha.N` and beta `v0.1.38-beta.N`. Alpha and beta are GitHub
 prereleases.
 
-`main` carries stable releases only. Prerelease work lives on a release branch
-that is merged into `main` at the CSMS stable cut. Cut a release from a clean
+`main` carries stable releases only. Prerelease work lives on the `next`
+branch, which `main` takes at the CSMS stable cut; `next` then follows `main`. Cut a release from a clean
 checkout with the matching CSMS version:
 
 ```bash

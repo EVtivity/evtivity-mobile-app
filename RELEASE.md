@@ -19,11 +19,14 @@ The `.N` number is optional. `nightly`, `rc`, `preview`, other labels, and
 ## Branches
 
 - `main` carries stable releases only.
-- Prerelease work for an unreleased version lives on a release branch, the same
-  branch name the CSMS uses for that version. Alpha and beta tags are cut from
-  it.
-- At the CSMS stable cut, merge the release branch into `main` (plain merge or
-  fast-forward, never force), then cut the stable tag from `main`.
+- Prerelease work lives on the permanent `next` branch, like the CSMS. Feature
+  branches start from `next`, and alpha and beta tags are cut from it.
+- At the CSMS stable cut, `main` takes `next` (a fast-forward, or a plain merge
+  when `main` has commits `next` lacks, never force), then the stable tag is
+  cut from `main`. After the release, `next` follows `main` (a fast-forward, or
+  a merge commit `chore(release): merge main into next`), so `next` is never
+  behind `main`. Do the same after merging a pull request on `main`.
+- CI runs on pushes and pull requests to `main` and `next`.
 
 ## Cutting a release
 
@@ -32,22 +35,23 @@ From a clean checkout of the branch to release, or a detached worktree of it:
 ```bash
 npm ci
 scripts/release.sh v0.1.38 --push            # stable, from main
-scripts/release.sh v0.1.38-beta.1 --push     # prerelease, from the release branch
+scripts/release.sh v0.1.38-beta.1 --push     # prerelease, from next
 
 # Detached worktree
 git worktree add --detach ../app-release origin/main
 cd ../app-release && npm ci
 scripts/release.sh v0.1.38 --push                          # stable
-scripts/release.sh v0.1.38-beta.1 --push --branch v0138    # prerelease (worktree at origin/v0138)
+scripts/release.sh v0.1.38-beta.1 --push                  # prerelease (worktree at origin/next)
 ```
 
-A stable release pushes its commit to `main`. A prerelease pushes it to its
-release branch: the checked-out branch, or `--branch` from a detached HEAD.
+A stable release pushes its commit to `main`. A prerelease pushes it to `next`,
+also from a detached HEAD. `--branch` names the branch of a detached HEAD and
+must be `main` for a stable release, `next` for a prerelease.
 
 The version is required. The script:
 
 1. Refuses an invalid tag, a stable release from a branch other than `main`, a
-   prerelease without a release branch or on `main`, a dirty tree, an existing
+   prerelease from a branch other than `next`, a dirty tree, an existing
    tag (it fetches tags from `origin` first), and a version that is not newer
    than the latest stable tag or the latest tag of its channel.
 2. Sets the version in `package.json`, the root entries of `package-lock.json`,
@@ -55,7 +59,7 @@ The version is required. The script:
 3. Runs typecheck, lint, format check, unit tests, and the release script tests.
 4. Commits `release: version X.Y.Z` and tags `vX.Y.Z`. A prerelease commits `release: prepare X.Y.Z` with its base version, so commit messages never name a prerelease channel. The tag and the GitHub release carry the full version.
 5. With `--push`, pushes the commit to its branch (`HEAD:refs/heads/main` or
-   `HEAD:refs/heads/<release branch>`) and the tag in one atomic push. Git
+   `HEAD:refs/heads/next`) and the tag in one atomic push. Git
    refuses both when the branch moved on `origin`. It never forces.
 
 A failure before the commit restores every file it changed. Without `--push`
