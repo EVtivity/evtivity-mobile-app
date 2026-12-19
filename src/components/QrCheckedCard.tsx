@@ -22,7 +22,7 @@ function formatSeconds(seconds: number): string {
  * Shown on the station screen after a checked dynamic QR code: the scanned
  * connector, and the limits the driver set on the charger before the code
  * showed (C25.FR.03 to FR.06). The charger enforces them; the app only shows
- * them (owner decision 2026-12-18).
+ * them and never sends them with the start.
  */
 export function QrCheckedCard({ limits }: { limits: QrLimits }): React.JSX.Element {
   const { t } = useTranslation();

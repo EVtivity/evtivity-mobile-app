@@ -108,9 +108,9 @@ function parseUrl(raw: string): ParsedUrl | null {
 /**
  * Portal path prefix that never opens the app: the portal serves the QR and
  * charger pages under it too, and the association files do not list it. A
- * link handed to the in-app browser must use it: the Android device check
- * (2026-12-18, plan "Device check") showed that a Custom Tab opened on a
- * verified `/qr/` or `/charge/` URL hands it straight back to the app.
+ * link handed to the in-app browser must use it: on Android a Custom Tab
+ * opened on a verified `/qr/` or `/charge/` URL hands it straight back to the
+ * app (checked on an Android 15 emulator with Chrome Custom Tabs).
  */
 export const BROWSER_ONLY_PREFIX = '/web';
 
@@ -288,4 +288,27 @@ export function systemLinkRoute(path: string, linkDomains: readonly string[]): s
   const link = parseChargerLink(path);
   if (link == null || !linkDomains.map((d) => d.toLowerCase()).includes(link.host)) return path;
   return `${QR_LINK_ROUTE_PREFIX}${encodeURIComponent(link.url)}`;
+}
+
+/**
+ * The URL the guest button opens: the browser-only page of the link, only
+ * over https, or over http when the portal URL the CSMS reports is itself an
+ * http address on the same host (a LAN portal).
+ * Null when the guest checkout must not open (a plain http link to any other
+ * host).
+ */
+export function guestBrowserUrl(link: ChargerLink, portalUrl?: string | null): string | null {
+  if (link.browserUrl.startsWith('https://')) return link.browserUrl;
+  const portal = (portalUrl ?? '').trim().toLowerCase();
+  return portal.startsWith('http://') && link.host === hostOf(portal) ? link.browserUrl : null;
+}
+
+/**
+ * Where the in-app scanner goes with a scanned code: every charger link, the
+ * dynamic QR code and the static charger link alike, opens the QR link screen,
+ * which checks the host against the allowed hosts before anything else. Null
+ * for anything that is not an http(s) charger link.
+ */
+export function scannerLinkUrl(data: string): string | null {
+  return parseChargerLink(data)?.url ?? null;
 }

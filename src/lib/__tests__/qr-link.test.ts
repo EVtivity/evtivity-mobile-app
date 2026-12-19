@@ -4,6 +4,8 @@
 import {
   QR_LINK_TTL_MS,
   allowedHosts,
+  guestBrowserUrl,
+  scannerLinkUrl,
   hostOf,
   parseChargerLink,
   qrLimits,
@@ -223,5 +225,39 @@ describe('systemLinkRoute', () => {
     expect(systemLinkRoute('https://portal.acme.com/reset-password?t=1', ['portal.acme.com'])).toBe(
       'https://portal.acme.com/reset-password?t=1',
     );
+  });
+});
+
+describe('guestBrowserUrl', () => {
+  it('opens the browser-only page over https', () => {
+    const link = parseChargerLink(QR) as ChargerLink;
+    expect(guestBrowserUrl(link, undefined)).toBe(
+      'https://portal.acme.com/web/qr/CS-1000/2/aHicux89/v1',
+    );
+  });
+
+  it('opens http only on the portal host the CSMS reports', () => {
+    const lan = parseChargerLink('http://192.168.1.5:7101/charge/CS-1/1') as ChargerLink;
+    expect(guestBrowserUrl(lan, 'http://192.168.1.5:7101')).toBe(
+      'http://192.168.1.5:7101/web/charge/CS-1/1',
+    );
+    expect(guestBrowserUrl(lan, 'https://portal.acme.com')).toBeNull();
+    expect(guestBrowserUrl(lan, 'https://192.168.1.5:7101')).toBeNull();
+    expect(guestBrowserUrl(lan, null)).toBeNull();
+  });
+});
+
+describe('scannerLinkUrl', () => {
+  it('sends every http(s) charger link to the QR link screen, static ones included', () => {
+    expect(scannerLinkUrl(`${QR}#x`)).toBe(QR);
+    expect(scannerLinkUrl('https://other.net/charge/CS-1/1')).toBe(
+      'https://other.net/charge/CS-1/1',
+    );
+  });
+
+  it('refuses anything that is not an http(s) charger link', () => {
+    for (const bad of ['evtivity://charge/CS-1', 'CS-1', 'https://portal.acme.com/account']) {
+      expect(scannerLinkUrl(bad)).toBeNull();
+    }
   });
 });

@@ -148,6 +148,31 @@ describe('QR link screen', () => {
     await waitFor(() => expect(mockReplace).toHaveBeenCalled());
   });
 
+  it('offers the guest checkout over http only on the LAN portal host', async () => {
+    mockAuth = 'unauthenticated';
+    mockPortalUrl = 'http://192.168.1.5:7101';
+    mockParams = { url: 'http://192.168.1.5:7101/charge/CS-1/1' };
+    await render(<QrLinkScreen />);
+    await screen.findByTestId('qr-link-sign_in_or_guest');
+    await fireEvent.press(screen.getByTestId('qr-link-guest'));
+    expect(mockOpenBrowser).toHaveBeenCalledWith('http://192.168.1.5:7101/web/charge/CS-1/1');
+  });
+
+  it('hides the guest checkout for a plain http link on another allowed host', async () => {
+    mockAuth = 'unauthenticated';
+    mockParams = { url: 'http://portal.acme.com/charge/CS-1/1' };
+    await render(<QrLinkScreen />);
+    await screen.findByTestId('qr-link-sign_in_or_guest');
+    expect(screen.queryByTestId('qr-link-guest')).toBeNull();
+  });
+
+  it('blocks a static charger link of another network host (scanner)', async () => {
+    mockParams = { url: 'https://other.net/charge/CS-1/1' };
+    await render(<QrLinkScreen />);
+    await screen.findByTestId('qr-link-blocked_host');
+    expect(mockReplace).not.toHaveBeenCalled();
+  });
+
   it('drops an old link without a check', async () => {
     mockParams = {};
     useQrLinkStore.getState().receive(QR, Date.now() - QR_LINK_TTL_MS - 1);

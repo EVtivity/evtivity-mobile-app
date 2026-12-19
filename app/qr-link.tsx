@@ -13,6 +13,7 @@ import { useBranding, useRegistrationStatus } from '@/features/app-info';
 import { checkQrLink } from '@/features/qr-link';
 import {
   allowedHosts,
+  guestBrowserUrl,
   parseChargerLink,
   qrLinkStep,
   shouldCheck,
@@ -116,9 +117,10 @@ export default function QrLinkScreen(): React.JSX.Element {
   // portal's browser-only path, so the browser does not hand the link back to
   // the app. The browser runs its own code check; nothing the app received
   // from the CSMS goes with it.
+  const guestUrl = link != null ? guestBrowserUrl(link, branding.data?.portalUrl) : null;
   const payAsGuest = (): void => {
-    if (link == null) return;
-    void WebBrowser.openBrowserAsync(link.browserUrl);
+    if (guestUrl == null) return;
+    void WebBrowser.openBrowserAsync(guestUrl);
   };
 
   if (step === 'checking' || step === 'go_to_station') {
@@ -190,12 +192,14 @@ export default function QrLinkScreen(): React.JSX.Element {
                 }
                 onPress={() => router.push('/(auth)/login')}
               />
-              <Button
-                testID="qr-link-guest"
-                variant="outline"
-                title={t('charge.qrLink.payAsGuest')}
-                onPress={payAsGuest}
-              />
+              {guestUrl != null ? (
+                <Button
+                  testID="qr-link-guest"
+                  variant="outline"
+                  title={t('charge.qrLink.payAsGuest')}
+                  onPress={payAsGuest}
+                />
+              ) : null}
             </>
           ),
         };
