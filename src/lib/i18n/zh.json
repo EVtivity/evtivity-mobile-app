@@ -659,7 +659,7 @@
         "check_vehicle_settings": "检查车辆的充电设置",
         "contact_operator": "联系支持团队",
         "wait_and_retry": "等待几分钟后重试",
-        "check_token_active": "检查卡或 Token 是否有效"
+        "check_token_active": "检查 RFID 卡是否有效"
       }
     },
     "caseCreated": "工单创建成功"
@@ -773,8 +773,8 @@
     "ATTESTATION_FAILED": "设备证明失败。请更新应用后重试。",
     "DRIVER_AI_NOTICE_OUTDATED": "AI 说明已更新，请阅读后重新选择",
     "SUPPORT_CASE_AI_NOT_AWAITING_FEEDBACK": "此支持工单未在等待对自动回答的反馈",
-    "TOKEN_NOT_FOUND": "未找到令牌",
-    "TOKEN_DUPLICATE": "令牌已注册",
+    "TOKEN_NOT_FOUND": "未找到 RFID 卡",
+    "TOKEN_DUPLICATE": "此 RFID 卡已注册",
     "TOKEN_BLOCKED_BY_OPERATOR": "此卡已被运营商停用。请联系运营商重新启用。",
     "VEHICLE_NOT_FOUND": "未找到车辆",
     "MFA_ALREADY_ENABLED": "MFA 已启用。请先停用，再设置新的方法。",

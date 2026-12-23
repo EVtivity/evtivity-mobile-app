@@ -659,7 +659,7 @@
         "check_vehicle_settings": "檢查車輛的充電設定",
         "contact_operator": "聯絡客服團隊",
         "wait_and_retry": "等待幾分鐘後重試",
-        "check_token_active": "檢查卡片或 Token 是否有效"
+        "check_token_active": "檢查 RFID 卡是否有效"
       }
     },
     "caseCreated": "客服案件建立成功"
@@ -773,8 +773,8 @@
     "ATTESTATION_FAILED": "裝置證明失敗。請更新應用程式後再試一次。",
     "DRIVER_AI_NOTICE_OUTDATED": "AI 說明已更新，請閱讀後重新選擇",
     "SUPPORT_CASE_AI_NOT_AWAITING_FEEDBACK": "此客服案件未在等待對自動回覆的意見回饋",
-    "TOKEN_NOT_FOUND": "找不到權杖",
-    "TOKEN_DUPLICATE": "權杖已註冊",
+    "TOKEN_NOT_FOUND": "找不到 RFID 卡",
+    "TOKEN_DUPLICATE": "此 RFID 卡已註冊",
     "TOKEN_BLOCKED_BY_OPERATOR": "此卡已被營運商停用。請聯絡營運商重新啟用。",
     "VEHICLE_NOT_FOUND": "找不到車輛",
     "MFA_ALREADY_ENABLED": "MFA 已啟用。請先停用，再設定新的方法。",

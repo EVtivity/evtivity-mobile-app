@@ -659,7 +659,7 @@
         "check_vehicle_settings": "Ladeeinstellungen des Fahrzeugs prüfen",
         "contact_operator": "Support-Team kontaktieren",
         "wait_and_retry": "Einige Minuten warten und erneut versuchen",
-        "check_token_active": "Prüfen, ob Karte oder Token aktiv ist"
+        "check_token_active": "Prüfen, ob die RFID-Karte aktiv ist"
       }
     },
     "caseCreated": "Fall erfolgreich erstellt"
@@ -773,8 +773,8 @@
     "ATTESTATION_FAILED": "Die Geräteattestierung ist fehlgeschlagen. Aktualisiere die App und versuche es erneut.",
     "DRIVER_AI_NOTICE_OUTDATED": "Der KI-Hinweis wurde geändert. Lies ihn und wähle erneut",
     "SUPPORT_CASE_AI_NOT_AWAITING_FEEDBACK": "Dieser Supportfall wartet nicht auf eine Rückmeldung zu einer automatischen Antwort",
-    "TOKEN_NOT_FOUND": "Token nicht gefunden",
-    "TOKEN_DUPLICATE": "Token bereits registriert",
+    "TOKEN_NOT_FOUND": "RFID-Karte nicht gefunden",
+    "TOKEN_DUPLICATE": "Diese RFID-Karte ist bereits registriert",
     "TOKEN_BLOCKED_BY_OPERATOR": "Der Betreiber hat diese Karte deaktiviert. Wende dich an den Betreiber, um sie wieder zu aktivieren.",
     "VEHICLE_NOT_FOUND": "Fahrzeug nicht gefunden",
     "MFA_ALREADY_ENABLED": "MFA ist bereits aktiviert. Deaktiviere sie zuerst, bevor du eine neue Methode einrichtest.",

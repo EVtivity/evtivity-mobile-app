@@ -659,7 +659,7 @@
         "check_vehicle_settings": "Revisar la configuración de carga del vehículo",
         "contact_operator": "Contactar al equipo de soporte",
         "wait_and_retry": "Esperar unos minutos y volver a intentar",
-        "check_token_active": "Comprobar que la tarjeta o el token esté activo"
+        "check_token_active": "Comprobar que la tarjeta RFID esté activa"
       }
     },
     "caseCreated": "Caso creado con éxito"
@@ -773,8 +773,8 @@
     "ATTESTATION_FAILED": "La verificación del dispositivo falló. Actualice la aplicación e inténtelo de nuevo.",
     "DRIVER_AI_NOTICE_OUTDATED": "El aviso sobre la IA ha cambiado. Léalo y vuelva a elegir",
     "SUPPORT_CASE_AI_NOT_AWAITING_FEEDBACK": "Este caso de soporte no está esperando su valoración de una respuesta automática",
-    "TOKEN_NOT_FOUND": "Token no encontrado",
-    "TOKEN_DUPLICATE": "Token ya registrado",
+    "TOKEN_NOT_FOUND": "Tarjeta RFID no encontrada",
+    "TOKEN_DUPLICATE": "Esta tarjeta RFID ya está registrada",
     "TOKEN_BLOCKED_BY_OPERATOR": "El operador desactivó esta tarjeta. Contacte al operador para reactivarla.",
     "VEHICLE_NOT_FOUND": "Vehículo no encontrado",
     "MFA_ALREADY_ENABLED": "MFA ya está habilitada. Deshabilitala primero antes de configurar un nuevo método.",

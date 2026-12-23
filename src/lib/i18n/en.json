@@ -659,7 +659,7 @@
         "check_vehicle_settings": "Check the vehicle's charging settings",
         "contact_operator": "Contact the support team",
         "wait_and_retry": "Wait a few minutes and try again",
-        "check_token_active": "Check that the card or token is active"
+        "check_token_active": "Check that the RFID card is active"
       }
     },
     "caseCreated": "Case created successfully"
@@ -773,8 +773,8 @@
     "ATTESTATION_FAILED": "Device attestation failed. Update the app and try again.",
     "DRIVER_AI_NOTICE_OUTDATED": "The AI notice has changed. Read it and choose again",
     "SUPPORT_CASE_AI_NOT_AWAITING_FEEDBACK": "This support case is not waiting for feedback on an automatic answer",
-    "TOKEN_NOT_FOUND": "Token not found",
-    "TOKEN_DUPLICATE": "Token already registered",
+    "TOKEN_NOT_FOUND": "RFID card not found",
+    "TOKEN_DUPLICATE": "This RFID card is already registered",
     "TOKEN_BLOCKED_BY_OPERATOR": "This card was deactivated by the operator. Contact the operator to reactivate it.",
     "VEHICLE_NOT_FOUND": "Vehicle not found",
     "MFA_ALREADY_ENABLED": "MFA is already enabled. Disable it first before setting up a new method.",
