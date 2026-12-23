@@ -148,5 +148,7 @@ it('keeps the shared text for other refusals', async () => {
   mockPost.mockRejectedValue(new ApiError(409, { code: 'TOKEN_DUPLICATE' }));
   const screen = await renderScreen();
   await addCard(screen);
-  await waitFor(() => expect(mockToast).toHaveBeenCalledWith('Token already registered', 'error'));
+  await waitFor(() =>
+    expect(mockToast).toHaveBeenCalledWith('This RFID card is already registered', 'error'),
+  );
 });

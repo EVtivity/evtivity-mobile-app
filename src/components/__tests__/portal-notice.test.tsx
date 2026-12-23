@@ -72,7 +72,7 @@ describe('useApiErrorToast', () => {
     await act(async () => {
       result.current(new ApiError(409, { code: 'TOKEN_DUPLICATE' }));
     });
-    expect(mockToast).toHaveBeenCalledWith('Token already registered', 'error');
+    expect(mockToast).toHaveBeenCalledWith('This RFID card is already registered', 'error');
     expect(mockConfirm).not.toHaveBeenCalled();
   });
 });
