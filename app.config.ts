@@ -13,8 +13,8 @@ import {
 // release tag, which matches the EVtivity CSMS version. The stores get the X.Y.Z
 // part as the app version and BUILD_NUMBER as the iOS buildNumber and Android
 // versionCode (formula in RELEASE.md). Do not edit by hand.
-const RELEASE_VERSION = '0.1.54';
-const BUILD_NUMBER = 154999;
+const RELEASE_VERSION = '0.1.55';
+const BUILD_NUMBER = 155999;
 const MARKETING_VERSION = RELEASE_VERSION.split('-')[0];
 
 // Dynamic Expo config. The active brand (ACTIVE_BRAND env, default "default")
