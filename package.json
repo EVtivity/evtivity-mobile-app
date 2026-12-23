@@ -107,6 +107,15 @@
   "overrides": {
     "xcode": {
       "uuid": "^11.1.1"
+    },
+    "simple-plist": {
+      "plist": "^5.1.2"
+    },
+    "react-native-svg": {
+      "css-select": "^7.0.0"
+    },
+    "@expo/fingerprint": {
+      "minimatch": "^11.0.12"
     }
   }
 }
