@@ -12,7 +12,8 @@ import { AppHeader } from '@/components/AppHeader';
 import { SessionRow } from '@/components/SessionRow';
 import { hsl, useSurfaceTextVars } from '@/lib/theme';
 import { cn } from '@/lib/cn';
-import { formatCurrency, formatEnergyWh, formatMiles, formatMonth } from '@/lib/format';
+import { useAuth } from '@/lib/auth';
+import { formatCurrency, formatDistance, formatEnergyWh, formatMonth } from '@/lib/format';
 import {
   useSessionsByMonth,
   useMonthlySummary,
@@ -49,6 +50,7 @@ export default function ActivityScreen(): React.JSX.Element {
   const surfaceVars = useSurfaceTextVars();
   const { t } = useTranslation();
   const router = useRouter();
+  const distanceUnit = useAuth((s) => s.driver?.distanceUnit);
 
   const [month, setMonth] = React.useState(() => monthKey(new Date()));
   const [metric, setMetric] = React.useState<Metric>('cost');
@@ -80,7 +82,7 @@ export default function ActivityScreen(): React.JSX.Element {
     if (s == null) return t('common.na');
     if (metric === 'cost') return formatCurrency(s.totalCostCents, s.currency);
     if (metric === 'energy') return formatEnergyWh(s.totalEnergyWh);
-    return formatMiles(s.totalEnergyWh);
+    return formatDistance(s.totalEnergyWh, distanceUnit);
   };
 
   const trendValues = trend.map((q) => metricValue(q.data));

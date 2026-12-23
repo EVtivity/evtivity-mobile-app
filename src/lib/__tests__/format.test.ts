@@ -14,7 +14,7 @@ import {
   formatDay,
   formatRelative,
   formatDuration,
-  formatMiles,
+  formatDistance,
   formatMonth,
   NA,
 } from '@/lib/format';
@@ -178,15 +178,27 @@ describe('formatDuration', () => {
   });
 });
 
-describe('formatMiles', () => {
-  it('estimates miles from energy at the default efficiency', () => {
-    expect(formatMiles(10_000)).toBe('35 mi');
+describe('formatDistance', () => {
+  it.each(['miles', 'mi', undefined, null])('estimates miles for the unit %p', (unit) => {
+    expect(formatDistance(10_000, unit)).toBe('35 mi');
+  });
+  it('converts to kilometers like the driver portal', () => {
+    expect(formatDistance(10_000, 'km')).toBe('56 km');
   });
   it('honors a custom efficiency', () => {
-    expect(formatMiles(10_000, 4)).toBe('40 mi');
+    expect(formatDistance(10_000, 'miles', 4)).toBe('40 mi');
+    expect(formatDistance(10_000, 'km', 4)).toBe('64 km');
+  });
+  it('groups thousands in the UI language', async () => {
+    // eslint-disable-next-line import/no-named-as-default-member -- init is the documented instance method on the default export.
+    await i18next.init({ lng: 'en', resources: {} });
+    expect(formatDistance(400_000, 'miles')).toBe('1,400 mi');
+    // eslint-disable-next-line import/no-named-as-default-member -- as above.
+    await i18next.changeLanguage('de');
+    expect(formatDistance(400_000, 'km')).toBe('2.253 km');
   });
   it.each([null, undefined, NaN])('returns n/a for %p', (value) => {
-    expect(formatMiles(value)).toBe('n/a');
+    expect(formatDistance(value, 'km')).toBe('n/a');
   });
 });
 

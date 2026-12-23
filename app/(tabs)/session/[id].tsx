@@ -49,14 +49,15 @@ import { usePriceDisplay } from '@/features/price-display';
 import { useSupportEnabled } from '@/features/app-info';
 import { accountBillingStateKey } from '@/lib/fleet-billing';
 import { sessionStateTestId, paymentStatusTestId, fleetBillingStateTestId } from '@/lib/test-ids';
+import { useAuth } from '@/lib/auth';
 import { hsl } from '@/lib/theme';
 import { sessionStatusTone, sessionStatusLabelKey, SESSION_TONE_COLOR } from '@/lib/status';
 import { paymentStatusVariant } from '@/lib/status-variants';
 import {
   formatCurrency,
+  formatDistance,
   formatEnergyWh,
   formatDuration,
-  formatMiles,
   formatDateTime,
 } from '@/lib/format';
 import {
@@ -158,6 +159,7 @@ function LiveDuration({
 
 export default function SessionScreen(): React.JSX.Element {
   const { t } = useTranslation();
+  const distanceUnit = useAuth((s) => s.driver?.distanceUnit);
   const chargingPointPath = useChargingPointPath();
   const router = useRouter();
   const supportEnabled = useSupportEnabled();
@@ -272,7 +274,7 @@ export default function SessionScreen(): React.JSX.Element {
   const hasChart = powerData.length > 0 || energyData.length > 0;
 
   const efficiency = data.vehicle?.efficiencyMiPerKwh ?? 3.5;
-  const miles = formatMiles(data.energyDeliveredWh, efficiency);
+  const distance = formatDistance(data.energyDeliveredWh, distanceUnit, efficiency);
   const address = [data.siteAddress, data.siteCity, data.siteState].filter(Boolean).join(', ');
   // Site / Station / Unit / EVSE / Connector type on one line.
   const chargingPoint = chargingPointPath(data);
@@ -282,7 +284,7 @@ export default function SessionScreen(): React.JSX.Element {
     <Screen scroll>
       <BackButton />
 
-      {/* Status + tappable mileage estimate (sets the vehicle for the estimate) */}
+      {/* Status + tappable distance estimate (sets the vehicle for the estimate) */}
       <View className="items-center gap-2">
         <StatusPill
           testID={sessionStateTestId(data.status, chargingIdle === true)}
@@ -299,7 +301,7 @@ export default function SessionScreen(): React.JSX.Element {
         >
           {data.energyDeliveredWh != null ? (
             <Text variant="display" tabular>
-              {miles}
+              {distance}
             </Text>
           ) : null}
           <Text variant="muted" className="mt-0.5">

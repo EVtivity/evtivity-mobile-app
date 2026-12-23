@@ -139,9 +139,23 @@ export function formatDuration(start: string, end?: string | null): string {
   return `${m}m`;
 }
 
-export function formatMiles(energyWh: number | null | undefined, efficiency = 3.5): string {
+const KM_PER_MILE = 1.60934;
+
+// Estimates the range added by a charge, in the driver's distance unit: kilometers
+// for "km", miles for anything else. A whole number in the UI language, e.g. 1234 mi
+// as "1,234 mi" (en) or "1.234 mi" (de). Mirrors formatDistance in the driver portal.
+export function formatDistance(
+  energyWh: number | null | undefined,
+  unit: string | null | undefined,
+  efficiencyMiPerKwh = 3.5,
+): string {
   if (energyWh == null || Number.isNaN(energyWh)) return NA;
-  return `${((energyWh / 1000) * efficiency).toFixed(0)} mi`;
+  const miles = (energyWh / 1000) * efficiencyMiPerKwh;
+  const [value, label] = unit === 'km' ? [miles * KM_PER_MILE, 'km'] : [miles, 'mi'];
+  const number = new Intl.NumberFormat(resolveLocale(uiLocale()), {
+    maximumFractionDigits: 0,
+  }).format(value);
+  return `${number} ${label}`;
 }
 
 // Format a "YYYY-MM" key as a UTC month label, e.g. "January 2026" or "Jan".
