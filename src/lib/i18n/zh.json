@@ -753,6 +753,7 @@
     "STATION_OFFLINE": "充电桩离线",
     "STATION_NOT_FOUND": "未找到充电桩",
     "CONNECTOR_NOT_FOUND": "未找到连接器",
+    "EVSE_IN_USE": "此连接器正在使用中。请选择其他连接器或稍后再试。未扣取任何款项。",
     "RATE_LIMITED": "请求过多。请稍候再试。",
     "STATION_TIMEOUT": "充电桩未响应",
     "STATUS_CHECK_REJECTED": "充电桩拒绝了状态检查",

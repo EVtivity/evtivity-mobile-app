@@ -148,6 +148,7 @@ describe('apiErrorMessage', () => {
     ['PAYMENT_METHOD_REQUIRED', 400],
     ['AUTOCHARGE_CLAIM_REQUIRED', 409],
     ['VEHICLE_ID_IN_USE', 409],
+    ['EVSE_IN_USE', 409],
   ];
   it.each(LANGS.flatMap((lang) => CODES.map(([code, status]) => [code, lang, status] as const)))(
     'translates %s in %s',

@@ -753,6 +753,7 @@
     "STATION_OFFLINE": "La estación está fuera de línea",
     "STATION_NOT_FOUND": "Estación no encontrada",
     "CONNECTOR_NOT_FOUND": "Conector no encontrado",
+    "EVSE_IN_USE": "Este conector ya está en uso. Elija otro o inténtelo de nuevo más tarde. No se ha cobrado nada.",
     "RATE_LIMITED": "Demasiadas solicitudes. Espere un momento y vuelva a intentarlo.",
     "STATION_TIMEOUT": "La estación no respondió",
     "STATUS_CHECK_REJECTED": "La estación rechazó la verificación de estado",

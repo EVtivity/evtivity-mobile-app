@@ -753,6 +753,7 @@
     "STATION_OFFLINE": "Station is offline",
     "STATION_NOT_FOUND": "Station not found",
     "CONNECTOR_NOT_FOUND": "Connector not found",
+    "EVSE_IN_USE": "This connector is already in use. Please choose another one or try again later. No money was taken.",
     "RATE_LIMITED": "Too many requests. Wait a moment and try again.",
     "STATION_TIMEOUT": "Station did not respond",
     "STATUS_CHECK_REJECTED": "Station rejected the status check",

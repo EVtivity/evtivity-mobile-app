@@ -753,6 +753,7 @@
     "STATION_OFFLINE": "充電樁已離線",
     "STATION_NOT_FOUND": "找不到充電樁",
     "CONNECTOR_NOT_FOUND": "找不到連接器",
+    "EVSE_IN_USE": "此連接器正在使用中。請選擇其他連接器或稍後再試。未扣取任何款項。",
     "RATE_LIMITED": "請求過多。請稍候再試。",
     "STATION_TIMEOUT": "充電樁未回應",
     "STATUS_CHECK_REJECTED": "充電樁拒絕了狀態檢查",
