@@ -9,6 +9,11 @@ jest.mock('@/components/ui', () => ({
   Badge: jest.requireActual('@/components/ui/Badge').Badge,
 }));
 
+const mockAuth: { driver: { distanceUnit: string } | null } = { driver: null };
+jest.mock('@/lib/auth', () => ({
+  useAuth: (select: (state: typeof mockAuth) => unknown) => select(mockAuth),
+}));
+
 import React from 'react';
 import { fireEvent, render } from '@testing-library/react-native';
 import { initTestI18n } from '@/test-utils/i18n';
@@ -50,5 +55,24 @@ describe('StationCard', () => {
       />,
     );
     expect(getByTestId('station-card-CS-0002').props.accessibilityRole).toBe('button');
+  });
+
+  it.each([
+    { driver: { distanceUnit: 'km' }, shown: '12.3 km' },
+    { driver: { distanceUnit: 'miles' }, shown: '7.6 mi' },
+    { driver: null, shown: '12.3 km' },
+  ])('shows the distance as $shown for $driver', async ({ driver, shown }) => {
+    mockAuth.driver = driver;
+    const { getByText } = await render(
+      <StationCard
+        name="Main Street"
+        isOnline
+        availableCount={1}
+        evseCount={2}
+        distanceKm={12.3}
+        onPress={jest.fn()}
+      />,
+    );
+    expect(getByText(shown)).toBeTruthy();
   });
 });

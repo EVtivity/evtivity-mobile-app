@@ -6,6 +6,8 @@ import { View } from 'react-native';
 import { useTranslation } from 'react-i18next';
 import { MapPin, Zap } from '@/components/icons';
 import { Card, Text, Badge } from '@/components/ui';
+import { useAuth } from '@/lib/auth';
+import { formatStationDistance } from '@/lib/format';
 import { hsl } from '@/lib/theme';
 
 interface StationCardProps {
@@ -35,6 +37,7 @@ export const StationCard = React.memo(function StationCard({
   testID,
 }: StationCardProps): React.JSX.Element {
   const { t } = useTranslation();
+  const distanceUnit = useAuth((s) => s.driver?.distanceUnit);
   const hasAvail = availableCount > 0 && isOnline;
   const hasUnit = unitName != null && unitName.length > 0;
   return (
@@ -70,7 +73,7 @@ export const StationCard = React.memo(function StationCard({
         </View>
         {distanceKm != null ? (
           <Text variant="caption" tabular className="text-muted-foreground">
-            {distanceKm.toFixed(1)} km
+            {formatStationDistance(distanceKm, distanceUnit)}
           </Text>
         ) : null}
       </View>

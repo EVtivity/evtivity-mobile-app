@@ -15,6 +15,7 @@ import {
   formatRelative,
   formatDuration,
   formatDistance,
+  formatStationDistance,
   formatMonth,
   NA,
 } from '@/lib/format';
@@ -199,6 +200,33 @@ describe('formatDistance', () => {
   });
   it.each([null, undefined, NaN])('returns n/a for %p', (value) => {
     expect(formatDistance(value, 'km')).toBe('n/a');
+  });
+});
+
+describe('formatStationDistance', () => {
+  beforeEach(async () => {
+    // eslint-disable-next-line import/no-named-as-default-member -- init is the documented instance method on the default export.
+    await i18next.init({ lng: 'en', resources: {} });
+  });
+  it('shows kilometers with one decimal', () => {
+    expect(formatStationDistance(5, 'km')).toBe('5.0 km');
+    expect(formatStationDistance(12.34, 'km')).toBe('12.3 km');
+  });
+  it.each(['miles', 'mi'])('converts to miles for the unit %p', (unit) => {
+    expect(formatStationDistance(12.3, unit)).toBe('7.6 mi');
+  });
+  it('keeps one decimal for short distances', () => {
+    expect(formatStationDistance(0, 'miles')).toBe('0.0 mi');
+    expect(formatStationDistance(0.1, 'km')).toBe('0.1 km');
+    expect(formatStationDistance(0.3, 'miles')).toBe('0.2 mi');
+  });
+  it.each([undefined, null])('shows kilometers without a driver (%p)', (unit) => {
+    expect(formatStationDistance(2.5, unit)).toBe('2.5 km');
+  });
+  it('uses the number format of the UI language', async () => {
+    // eslint-disable-next-line import/no-named-as-default-member -- as above.
+    await i18next.changeLanguage('de');
+    expect(formatStationDistance(2.5, 'km')).toBe('2,5 km');
   });
 });
 

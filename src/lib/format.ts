@@ -158,6 +158,17 @@ export function formatDistance(
   return `${number} ${label}`;
 }
 
+// Formats the distance to a station in the driver's unit, one decimal in the UI
+// language, e.g. "1.2 km" or "0.7 mi". Kilometers without a unit (nobody signed in).
+export function formatStationDistance(km: number, unit: string | null | undefined): string {
+  const [value, label] = unit == null || unit === 'km' ? [km, 'km'] : [km / KM_PER_MILE, 'mi'];
+  const number = new Intl.NumberFormat(resolveLocale(uiLocale()), {
+    minimumFractionDigits: 1,
+    maximumFractionDigits: 1,
+  }).format(value);
+  return `${number} ${label}`;
+}
+
 // Format a "YYYY-MM" key as a UTC month label, e.g. "January 2026" or "Jan".
 export function formatMonth(
   month: string,
