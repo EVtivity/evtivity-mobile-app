@@ -17,6 +17,8 @@ const ALLOWED = new Set([
   'app/+native-intent.tsx',
   'app/_layout.tsx',
   'app/(tabs)/charge/scan.tsx',
+  // Names every driver route of the API, calls none.
+  'src/test-utils/api-error-codes.generated.ts',
 ]);
 
 function sources(dir: string): string[] {

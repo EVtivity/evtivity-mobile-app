@@ -11,6 +11,15 @@ npm test
 
 `npm test` runs the Jest unit tests. Coverage is enforced on `src/lib` only.
 
+## Error texts
+
+The app shows its own text for every API error, never the server's message.
+`src/lib/__tests__/error-texts.test.ts` finds the API routes the app calls and
+fails when an error code of one of them has no text in one of the five
+languages. The codes come from `src/test-utils/api-error-codes.generated.ts`,
+which is generated from the API. A route missing there means the file is older
+than the API: the maintainers regenerate it with every release.
+
 ## Portal link routing (Android)
 
 `scripts/app-link-device-check.sh [--approve] <package> <link host>` checks an

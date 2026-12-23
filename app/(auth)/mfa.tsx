@@ -77,8 +77,8 @@ export default function MfaScreen(): React.JSX.Element {
       // The resent code belongs to a new challenge: verify against its id.
       if (pending != null) setMfaPending({ ...pending, challengeId });
       setResent(true);
-    } catch {
-      setError(t('common.somethingWrong'));
+    } catch (err) {
+      setError(apiErrorMessage(err, t));
     } finally {
       setResending(false);
     }

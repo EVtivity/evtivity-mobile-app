@@ -207,10 +207,10 @@ export default function SessionScreen(): React.JSX.Element {
     (vehicleId: string | null) => {
       setVehicleSheet(false);
       setVehicle.mutate(vehicleId, {
-        onError: () => toast.show(t('charge.detail.vehicleUpdateFailed'), 'error'),
+        onError: (err) => showApiError(err),
       });
     },
-    [setVehicle, t, toast],
+    [setVehicle, showApiError],
   );
 
   // Safety net: clear the spinner if the station never acks.

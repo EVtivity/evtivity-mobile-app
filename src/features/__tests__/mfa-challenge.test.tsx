@@ -92,16 +92,25 @@ jest.mock('@/components/ui', () => {
       testID,
       value,
       onChangeText,
+      error,
     }: {
       testID?: string;
       value: string;
       onChangeText: (v: string) => void;
-    }) => React.createElement(RN.TextInput, { testID, value, onChangeText }),
+      error?: string;
+    }) =>
+      React.createElement(
+        Box,
+        null,
+        React.createElement(RN.TextInput, { testID, value, onChangeText }),
+        error != null ? React.createElement(Text, null, error) : null,
+      ),
   };
 });
 
 import React from 'react';
 import { fireEvent, render, screen, waitFor } from '@testing-library/react-native';
+import { ApiError } from '@/lib/api';
 import { initTestI18n } from '@/test-utils/i18n';
 import LoginScreen from '../../../app/(auth)/login';
 import MfaScreen from '../../../app/(auth)/mfa';
@@ -179,4 +188,24 @@ it('sends the challenge id of the resent code', async () => {
   );
   await enterCode();
   await waitFor(() => expect(mockVerifyMfa).toHaveBeenCalledWith('mt', '123456', 8));
+});
+
+it('says why a code was not sent again, with the wait of the reply', async () => {
+  mockAuthState.mfaPending = { mfaToken: 'mt', method: 'sms', challengeId: 7 };
+  mockPost.mockRejectedValue(
+    new ApiError(
+      429,
+      {
+        error: 'Server sentence for API users',
+        code: 'MFA_RESEND_LIMITED',
+        retryAfterSeconds: 540,
+      },
+      540,
+    ),
+  );
+  await render(<MfaScreen />);
+  await fireEvent.press(screen.getByTestId('mfa-resend'));
+  expect(
+    await screen.findByText('Too many codes sent. Request another one in 9 min.'),
+  ).toBeTruthy();
 });

@@ -22,7 +22,6 @@ import {
   useConfirm,
 } from '@/components/ui';
 import { hsl } from '@/lib/theme';
-import { ApiError } from '@/lib/api';
 import { resolvePaymentModule, type ClientConfig } from '@/lib/payment-provider';
 import {
   getPaymentModule,
@@ -69,10 +68,9 @@ function CardList({
         toast.show(t('payments.setupComplete'), 'success');
       }
     } catch (err) {
-      // API errors use their localized errors.{code} copy. Anything else comes
-      // from a provider SDK or module and carries no localized text.
-      if (err instanceof ApiError) showApiError(err);
-      else toast.show(t('common.somethingWrong'), 'error');
+      // The error of a provider SDK carries no text in the app language: it
+      // shows the general one.
+      showApiError(err);
     } finally {
       setAdding(false);
     }

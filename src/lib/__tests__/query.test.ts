@@ -43,6 +43,10 @@ describe('global error handler', () => {
     onError(new ApiError(503, null));
     expect(notifyServerUnreachable).toHaveBeenCalledTimes(1);
   });
+  it('ignores a failure the API answered with a code', () => {
+    onError(new ApiError(500, { code: 'SESSION_CREATE_FAILED' }));
+    expect(notifyServerUnreachable).not.toHaveBeenCalled();
+  });
   it('ignores client errors', () => {
     onError(new ApiError(404, null));
     expect(notifyServerUnreachable).not.toHaveBeenCalled();

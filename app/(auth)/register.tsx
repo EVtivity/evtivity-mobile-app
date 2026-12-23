@@ -13,7 +13,7 @@ import { AuthFooter } from '@/components/AuthFooter';
 import { PasswordRules } from '@/components/PasswordRules';
 import { useAuth } from '@/lib/auth';
 import { currentAppLanguage } from '@/lib/i18n';
-import { ApiError, getApiErrorFieldDetails, apiErrorMessage, webUrl } from '@/lib/api';
+import { ApiError, apiErrorMessage, formFieldErrors, webUrl } from '@/lib/api';
 import { validateEmail, validatePassword } from '@/lib/validation';
 import { usePasswordPolicy, useWeakPasswordReply } from '@/features/password-policy';
 import { useBranding, useRegistrationStatus } from '@/features/app-info';
@@ -84,7 +84,7 @@ export default function RegisterScreen(): React.JSX.Element {
       });
       setSubmittedEmail(trimmedEmail);
     } catch (err) {
-      const details = err instanceof ApiError ? getApiErrorFieldDetails(err, t) : {};
+      const details = formFieldErrors(err, t, ['firstName', 'lastName', 'email', 'password']);
       const weakMissing = weakPasswordReply(err);
       if (
         err instanceof ApiError &&
@@ -101,7 +101,7 @@ export default function RegisterScreen(): React.JSX.Element {
         setFieldErrors({
           password: validatePassword(password, t, policy, weakMissing) ?? apiErrorMessage(err, t),
         });
-      } else if (Object.keys(details).length > 0) {
+      } else if (details != null) {
         setFieldErrors(details);
       } else {
         // Non-field errors map through apiErrorMessage so a network failure shows

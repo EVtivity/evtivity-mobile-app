@@ -43,7 +43,7 @@ const UI_THEME_LABEL_KEYS: Record<UiTheme, { label: string; description: string 
 };
 
 export default function PersonalInfoScreen(): React.JSX.Element {
-  const { t, i18n } = useTranslation();
+  const { t } = useTranslation();
   const toast = useToast();
   const driver = useAuth((s) => s.driver);
   const updateProfile = useUpdateProfile();
@@ -139,17 +139,12 @@ export default function PersonalInfoScreen(): React.JSX.Element {
         const message = t('account.phonePortalChange');
         setFieldErrors({ phone: message });
         await portalNotice(message, portalPageUrl(err.portalUrl, PORTAL_PERSONAL_PATH));
-      } else if (err instanceof ApiError) {
-        const errors = getApiErrorFieldDetails(err, t, i18n.language);
+      } else {
+        const errors = getApiErrorFieldDetails(err, t);
         // An invalid number names the phone field: say why in the app language.
         if (errors.phone != null) errors.phone = t('account.phoneInvalid');
         setFieldErrors(errors);
-        toast.show(
-          errors.phone != null ? errors.phone : apiErrorMessage(err, t, i18n.language),
-          'error',
-        );
-      } else {
-        toast.show(t('common.offline'), 'error');
+        toast.show(errors.phone ?? apiErrorMessage(err, t), 'error');
       }
     }
   };

@@ -22,6 +22,7 @@ import {
   ApiError,
   apiErrorMessage,
   authorizedHeaders,
+  formFieldErrors,
   getApiErrorFieldDetails,
   portalPageUrl,
   portalReasonMessage,
@@ -34,10 +35,11 @@ import * as attestation from '@/lib/attestation';
 const sess = session as jest.Mocked<typeof session>;
 const attest = attestation as jest.Mocked<typeof attestation>;
 
-const resp = (status: number, body: string): Response =>
+const resp = (status: number, body: string, replyHeaders: Record<string, string> = {}): Response =>
   ({
     status,
     ok: status >= 200 && status < 300,
+    headers: { get: (name: string) => replyHeaders[name] ?? null },
     text: async () => body,
   }) as unknown as Response;
 
@@ -133,6 +135,13 @@ describe('ApiError', () => {
 });
 
 describe('apiErrorMessage', () => {
+  let warn: jest.SpyInstance;
+  beforeEach(() => {
+    warn = jest.spyOn(console, 'warn').mockImplementation(() => undefined);
+  });
+  afterEach(() => {
+    warn.mockRestore();
+  });
   const translated: Record<string, string> = {
     'errors.STATUS_CHECK_TIMEOUT': 'Zeitüberschreitung bei der Statusabfrage.',
   };
@@ -165,12 +174,14 @@ describe('apiErrorMessage', () => {
   // A catalogue lookup like i18next's t for one locale file.
   const localeT =
     (lang: string) =>
-    (key: string): string => {
+    (key: string, values?: Record<string, unknown>): string => {
       const catalogue = require(`../i18n/${lang}.json`) as Record<string, unknown>;
       const value = key
         .split('.')
         .reduce<unknown>((o, k) => (o as Record<string, unknown> | undefined)?.[k], catalogue);
-      return typeof value === 'string' ? value : key;
+      return typeof value === 'string'
+        ? value.replace(/\{\{(\w+)\}\}/g, (_match, name: string) => String(values?.[name] ?? ''))
+        : key;
     };
 
   it.each(['en', 'de', 'es', 'zh', 'zh-TW'])(
@@ -182,74 +193,112 @@ describe('apiErrorMessage', () => {
         code: 'VALIDATION_ERROR',
         portalUrl: 'https://portal.test',
       });
-      expect(apiErrorMessage(disable, tl, lang)).toBe(tl('account.portalGeneric'));
+      expect(apiErrorMessage(disable, tl)).toBe(tl('account.portalGeneric'));
       const enroll = new ApiError(403, {
         error: 'Set up two-factor authentication in the driver portal at https://portal.test',
         code: 'MFA_ENROLLMENT_REQUIRED',
         portalUrl: 'https://portal.test',
       });
-      expect(apiErrorMessage(enroll, tl, lang)).toBe(tl('account.portalMfaEnrollment'));
+      expect(apiErrorMessage(enroll, tl)).toBe(tl('account.portalMfaEnrollment'));
       expect(portalReasonMessage(enroll, tl)).toBe(tl('account.portalMfaEnrollment'));
       expect(tl('account.portalGeneric')).not.toBe('account.portalGeneric');
     },
   );
 
-  it('shows a plain VALIDATION_ERROR sentence in an English UI only', () => {
-    const v = (body: Record<string, unknown>): ApiError =>
-      new ApiError(400, { code: 'VALIDATION_ERROR', ...body });
-    const sentence = v({ error: 'Invalid IANA timezone' });
-    const withFields = v({ error: 'Invalid phone number', details: { phone: 'Invalid phone' } });
-    expect(apiErrorMessage(sentence, localeT('en'), 'en-US')).toBe('Invalid IANA timezone');
-    // German: the localized text, never the English sentence.
-    expect(apiErrorMessage(sentence, localeT('de'), 'de')).toBe('Validierungsfehler');
-    expect(apiErrorMessage(withFields, localeT('de'), 'de')).toBe('Prüfe die markierten Felder.');
-    expect(apiErrorMessage(withFields, localeT('en'), 'en')).toBe('Invalid phone number');
-    // No sentence: the field text when fields are named, else "Validation error".
-    expect(apiErrorMessage(v({ details: { phone: 'x' } }), localeT('en'), 'en')).toBe(
-      'Check the highlighted fields.',
-    );
-    expect(apiErrorMessage(v({}), localeT('zh'), 'zh')).toBe(
-      localeT('zh')('errors.VALIDATION_ERROR'),
-    );
-    // A missing top-level field: Ajv's empty path leaves `details` out, the
-    // error names the field.
-    const missing = v({ error: "body must have required property 'email'" });
-    expect(apiErrorMessage(missing, localeT('de'), 'de')).toBe('Prüfe die markierten Felder.');
-    expect(apiErrorMessage(missing, localeT('en'), 'en')).toBe('Check the highlighted fields.');
+  it.each(LANGS)('words a mobile sign-in only the portal can finish by its reason (%s)', (lang) => {
+    const tl = localeT(lang);
+    const err = (reason?: string): ApiError =>
+      new ApiError(403, {
+        error: 'English text',
+        code: 'MFA_ENROLLMENT_REQUIRED',
+        reason,
+        portalUrl: 'https://portal.test',
+      });
+    for (const reason of ['enrollment', 'factor', 'method_disabled']) {
+      const text = apiErrorMessage(err(reason), tl);
+      expect(text).toBe(tl(`account.portalMfaReasons.${reason}`));
+      expect(text).not.toContain('account.');
+    }
+    expect(apiErrorMessage(err('later_reason'), tl)).toBe(tl('account.portalMfaEnrollment'));
   });
 
-  it('shows a plain VALIDATION_ERROR message and the generic text otherwise', () => {
-    const tr = (k: string): string => (k === 'errors.VALIDATION_ERROR' ? 'Validation error' : k);
-    const v = (error?: unknown): ApiError =>
-      new ApiError(400, { code: 'VALIDATION_ERROR', ...(error !== undefined ? { error } : {}) });
-    // The UI language defaults to i18next's (unset here: treated as English).
-    expect(apiErrorMessage(v(' Invalid IANA timezone '), tr)).toBe('Invalid IANA timezone');
-    expect(apiErrorMessage(v('Invalid'), tr, '')).toBe('Invalid');
-    expect(apiErrorMessage(v(), tr)).toBe('Validation error');
-    expect(apiErrorMessage(v('  '), tr)).toBe('Validation error');
-    expect(apiErrorMessage(v('body/phone Invalid'), tr)).toBe('Validation error');
-    expect(apiErrorMessage(v('querystring.limit must be <= 100'), tr)).toBe('Validation error');
-    expect(apiErrorMessage(v('[{"path":["phone"]}]'), tr)).toBe('Validation error');
-    expect(apiErrorMessage(v('line one\nline two'), tr)).toBe('Validation error');
-    expect(apiErrorMessage(v('x'.repeat(301)), tr)).toBe('Validation error');
+  // The server's sentence differs from every text of the app, so a message
+  // that shows it fails here, in English as in the other languages.
+  const SERVER_TEXT = 'Server sentence for API users';
+  it.each(LANGS)('never shows a server message (%s)', (lang) => {
+    const tl = localeT(lang);
+    const cases: [ApiError, string][] = [
+      [new ApiError(400, { error: SERVER_TEXT, code: 'VALIDATION_ERROR' }), 'VALIDATION_ERROR'],
+      [
+        new ApiError(400, {
+          error: SERVER_TEXT,
+          code: 'VALIDATION_ERROR',
+          details: { phone: SERVER_TEXT },
+        }),
+        'VALIDATION_ERROR',
+      ],
+      [new ApiError(500, { error: SERVER_TEXT, code: 'INTERNAL_ERROR' }), 'INTERNAL_ERROR'],
+      [
+        new ApiError(409, { error: SERVER_TEXT, code: 'SESSION_STOP_QUEUED' }),
+        'SESSION_STOP_QUEUED',
+      ],
+      [new ApiError(418, { error: SERVER_TEXT, code: 'CODE_OF_A_LATER_API' }), 'unknown'],
+      [new ApiError(400, { error: SERVER_TEXT }), 'unknown'],
+      [new ApiError(400, SERVER_TEXT), 'unknown'],
+      [new ApiError(400, {}), 'unknown'],
+    ];
+    for (const [err, key] of cases) {
+      const text = apiErrorMessage(err, tl);
+      expect(text).toBe(tl(`errors.${key}`));
+      expect(text).not.toBe(`errors.${key}`);
+      expect(text).not.toContain(SERVER_TEXT);
+    }
+    expect(apiErrorMessage(new Error(SERVER_TEXT), tl)).toBe(tl('errors.unknown'));
   });
 
-  it('falls back to the server message when the code has no translation', () => {
-    expect(apiErrorMessage(new ApiError(400, { error: 'nope', code: 'UNKNOWN_CODE' }), tr)).toBe(
-      'nope',
-    );
+  it('logs the server message of a code without a text', () => {
+    apiErrorMessage(new ApiError(418, { error: SERVER_TEXT, code: 'NEW_CODE' }), localeT('en'));
+    expect(warn).toHaveBeenCalledWith('API error without a text', 418, 'NEW_CODE', SERVER_TEXT);
+    warn.mockClear();
+    apiErrorMessage(new ApiError(500, { code: 'INTERNAL_ERROR' }), localeT('en'));
+    expect(warn).not.toHaveBeenCalled();
   });
-  it('maps a server-down ApiError to the offline copy', () => {
+
+  it('asks to confirm the change when the reply lists the proof kinds', () => {
+    const err = new ApiError(400, { code: 'VALIDATION_ERROR', proofKinds: ['password'] });
+    expect(apiErrorMessage(err, t)).toBe('common.confirmIdentity');
+  });
+
+  it('puts the wait and the limit of the reply into the text', () => {
+    const limited = (code: string, seconds?: number): string =>
+      apiErrorMessage(new ApiError(429, { code }, seconds), localeT('de'));
+    expect(limited('RATE_LIMITED', 42)).toBe('Zu viele Anfragen. Versuche es in 42 Sek. erneut.');
+    expect(limited('MFA_LOCKED', 61)).toBe('Zu viele falsche Codes. Versuche es in 2 Min. erneut.');
+    expect(limited('MFA_RESEND_LIMITED', 600)).toBe(
+      'Zu viele Codes gesendet. Fordere in 10 Min. einen weiteren an.',
+    );
+    // Without a usable wait: the text without one.
+    for (const seconds of [undefined, 0, NaN]) {
+      expect(limited('RATE_LIMITED', seconds)).toBe(localeT('de')('errors.RATE_LIMITED'));
+    }
+    const tooLong = (details?: unknown): string =>
+      apiErrorMessage(new ApiError(400, { code: 'RESERVATION_TOO_LONG', details }), localeT('en'));
+    expect(tooLong({ maxHours: 12 })).toBe(
+      'A reservation can last at most 12 hours. Choose a shorter time.',
+    );
+    // An API without the details.
+    for (const details of [undefined, null, { maxHours: 'x' }]) {
+      expect(tooLong(details)).toBe(localeT('en')('errors.RESERVATION_TOO_LONG'));
+    }
+    // A code whose text with a value is missing keeps the plain one.
+    const plain = (key: string): string => (key === 'errors.RATE_LIMITED' ? 'Wait' : key);
+    expect(apiErrorMessage(new ApiError(429, { code: 'RATE_LIMITED' }, 5), plain)).toBe('Wait');
+  });
+
+  it('maps an unreachable server to the offline copy, not a coded refusal', () => {
     expect(apiErrorMessage(new ApiError(500, null), t)).toBe('common.offline');
-  });
-  it('uses the server message when present', () => {
-    expect(apiErrorMessage(new ApiError(400, { error: 'nope' }), t)).toBe('nope');
-  });
-  it('falls back to a generic message for a messageless ApiError', () => {
-    expect(apiErrorMessage(new ApiError(400, {}), t)).toBe('common.somethingWrong');
-  });
-  it('maps a non-ApiError to the offline copy', () => {
-    expect(apiErrorMessage(new Error('x'), t)).toBe('common.offline');
+    expect(apiErrorMessage(new ApiError(0, { code: 'NETWORK_ERROR' }), t)).toBe('common.offline');
+    expect(new ApiError(503, { code: 'MFA_POLICY_UNAVAILABLE' }).isUnreachable).toBe(false);
   });
 });
 
@@ -257,28 +306,34 @@ describe('getApiErrorFieldDetails', () => {
   it('returns empty for a non-ApiError', () => {
     expect(getApiErrorFieldDetails(new Error('x'), t)).toEqual({});
   });
+  const invalid = (body: Record<string, unknown>): ApiError =>
+    new ApiError(400, { code: 'VALIDATION_ERROR', ...body });
+
   it('returns empty when the body has no usable details', () => {
     expect(getApiErrorFieldDetails(new ApiError(400, null), t)).toEqual({});
     expect(getApiErrorFieldDetails(new ApiError(400, 'str'), t)).toEqual({});
-    expect(getApiErrorFieldDetails(new ApiError(400, { details: null }), t)).toEqual({});
-    expect(getApiErrorFieldDetails(new ApiError(400, { details: 'x' }), t)).toEqual({});
+    expect(getApiErrorFieldDetails(invalid({ details: null }), t)).toEqual({});
+    expect(getApiErrorFieldDetails(invalid({ details: 'x' }), t)).toEqual({});
   });
   it('keeps only string detail values', () => {
-    const err = new ApiError(400, { details: { email: 'taken', count: 5 } });
-    expect(getApiErrorFieldDetails(err, t, 'en')).toEqual({ email: 'taken' });
+    const err = invalid({ details: { email: 'taken', count: 5 } });
+    expect(getApiErrorFieldDetails(err, t)).toEqual({ email: 'fieldErrors.invalid' });
   });
-  it('maps validator messages to the app text in the app language', () => {
+  it('reads no fields from the details of another code', () => {
+    const err = new ApiError(400, { code: 'PAYMENT_FAILED', details: { reason: 'declined' } });
+    expect(getApiErrorFieldDetails(err, t)).toEqual({});
+  });
+  it('maps validator messages to the app text', () => {
     // The API's framework error reply: Ajv's message per instance path.
-    const err = new ApiError(400, {
+    const err = invalid({
       error: 'body/email must match format "email"',
-      code: 'VALIDATION_ERROR',
       details: {
         email: 'must match format "email"',
         address: "must have required property 'line1'",
         note: 'taken',
       },
     });
-    expect(getApiErrorFieldDetails(err, t, 'de')).toEqual({
+    expect(getApiErrorFieldDetails(err, t)).toEqual({
       email: 'fieldErrors.email',
       'address/line1': 'fieldErrors.required',
       note: 'fieldErrors.invalid',
@@ -286,16 +341,18 @@ describe('getApiErrorFieldDetails', () => {
   });
   it('names a missing top-level field from a VALIDATION_ERROR reply only', () => {
     const error = "body must have required property 'password'";
-    expect(
-      getApiErrorFieldDetails(new ApiError(400, { error, code: 'VALIDATION_ERROR' }), t, 'zh'),
-    ).toEqual({ password: 'fieldErrors.required' });
-    expect(getApiErrorFieldDetails(new ApiError(400, { error, code: 'OTHER' }), t, 'zh')).toEqual(
-      {},
-    );
+    expect(getApiErrorFieldDetails(invalid({ error }), t)).toEqual({
+      password: 'fieldErrors.required',
+    });
+    expect(getApiErrorFieldDetails(new ApiError(400, { error, code: 'OTHER' }), t)).toEqual({});
   });
-  it('uses the i18next language by default', () => {
-    const err = new ApiError(400, { details: { note: 'taken' } });
-    expect(getApiErrorFieldDetails(err, t)).toEqual({ note: 'taken' });
+  it('gives a form its own fields, or null when the reply names none of them', () => {
+    const err = invalid({ details: { email: 'taken', language: 'taken' } });
+    expect(formFieldErrors(err, t, ['email', 'password'])).toEqual({
+      email: 'fieldErrors.invalid',
+    });
+    expect(formFieldErrors(err, t, ['password'])).toBeNull();
+    expect(formFieldErrors(new Error('x'), t, ['email'])).toBeNull();
   });
 });
 
@@ -365,6 +422,14 @@ describe('request', () => {
       .mockResolvedValueOnce(resp(401, '{}'))
       .mockRejectedValueOnce(new Error('offline'));
     await expect(api.get('/x')).rejects.toMatchObject({ status: 0, code: 'NETWORK_ERROR' });
+  });
+
+  it('keeps the Retry-After of a refusal', async () => {
+    const body = JSON.stringify({ code: 'RATE_LIMITED' });
+    (global.fetch as jest.Mock).mockResolvedValue(resp(429, body, { 'retry-after': '30' }));
+    await expect(api.get('/x')).rejects.toMatchObject({ retryAfterSeconds: 30 });
+    (global.fetch as jest.Mock).mockResolvedValue(resp(429, body, { 'retry-after': 'soon' }));
+    await expect(api.get('/x')).rejects.toMatchObject({ retryAfterSeconds: undefined });
   });
 
   it('returns undefined for a 204', async () => {

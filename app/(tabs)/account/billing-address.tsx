@@ -6,7 +6,7 @@ import { View } from 'react-native';
 import { useTranslation } from 'react-i18next';
 import { Screen, Text, Field, Button, Card, Spinner, BackButton, useToast } from '@/components/ui';
 import { useAuth } from '@/lib/auth';
-import { ApiError, getApiErrorFieldDetails } from '@/lib/api';
+import { apiErrorMessage, formFieldErrors } from '@/lib/api';
 import { isMemberBilled } from '@/lib/fleet-billing';
 import {
   BILLING_ADDRESS_FIELDS,
@@ -40,11 +40,14 @@ function AddressForm({
       await update.mutateAsync(toBillingAddressBody(form));
       toast.show(t('billingAddress.updated'), 'success');
     } catch (err) {
-      if (err instanceof ApiError) setFieldErrors(getApiErrorFieldDetails(err, t));
+      const errors = formFieldErrors(
+        err,
+        t,
+        BILLING_ADDRESS_FIELDS.map((f) => f.key),
+      );
+      if (errors != null) setFieldErrors(errors);
       toast.show(
-        err instanceof ApiError && !err.isServerDown
-          ? t('billingAddress.updateFailed')
-          : t('common.offline'),
+        errors != null ? t('billingAddress.updateFailed') : apiErrorMessage(err, t),
         'error',
       );
     }

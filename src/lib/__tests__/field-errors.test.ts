@@ -6,7 +6,7 @@ import de from '@/lib/i18n/de.json';
 import es from '@/lib/i18n/es.json';
 import zh from '@/lib/i18n/zh.json';
 import zhTW from '@/lib/i18n/zh-TW.json';
-import { isEnglishLanguage, localizeFieldError, localizeFieldErrors } from '@/lib/field-errors';
+import { localizeFieldError, localizeFieldErrors } from '@/lib/field-errors';
 
 const t = (key: string, options?: Record<string, unknown>): string =>
   options != null ? `${key}:${JSON.stringify(options)}` : key;
@@ -18,17 +18,6 @@ const localeT =
     const text = locale.fieldErrors[key.replace(/^fieldErrors\./, '')] ?? key;
     return text.replace('{{n}}', String(options?.n));
   };
-
-describe('isEnglishLanguage', () => {
-  it('treats unset, empty and en-* as English', () => {
-    expect(isEnglishLanguage(undefined)).toBe(true);
-    expect(isEnglishLanguage('')).toBe(true);
-    expect(isEnglishLanguage('en')).toBe(true);
-    expect(isEnglishLanguage('en-GB')).toBe(true);
-    expect(isEnglishLanguage('de')).toBe(false);
-    expect(isEnglishLanguage('zh-TW')).toBe(false);
-  });
-});
 
 describe('localizeFieldError', () => {
   // Ajv 8 messages as the API sends them in `details` (Fastify's Ajv on the
@@ -49,7 +38,7 @@ describe('localizeFieldError', () => {
     ['must match pattern "^\\+[1-9]\\d{1,14}$"', 'fieldErrors.invalid'],
     ['must NOT have additional properties', 'fieldErrors.invalid'],
   ])('maps "%s" without a number', (message, key) => {
-    expect(localizeFieldError(message, t, 'de')).toBe(key);
+    expect(localizeFieldError(message, t)).toBe(key);
   });
 
   it.each([
@@ -62,29 +51,27 @@ describe('localizeFieldError', () => {
     ['must NOT have fewer than 1 items', 'tooFew', '1'],
     ['must NOT have more than 5 items', 'tooMany', '5'],
   ])('maps "%s" with its limit', (message, key, n) => {
-    expect(localizeFieldError(` ${message} `, t, 'zh')).toBe(
+    expect(localizeFieldError(` ${message} `, t)).toBe(
       `fieldErrors.${key}:${JSON.stringify({ n })}`,
     );
   });
 
   it('maps an Ajv message in an English UI too', () => {
-    expect(localizeFieldError('must NOT have fewer than 8 characters', localeT(en), 'en')).toBe(
+    expect(localizeFieldError('must NOT have fewer than 8 characters', localeT(en))).toBe(
       'Enter at least 8 characters.',
     );
-    expect(localizeFieldError('must be <= 50', localeT(de), 'de')).toBe(
+    expect(localizeFieldError('must be <= 50', localeT(de))).toBe(
       'Gib einen Wert von höchstens 50 ein.',
     );
   });
 
-  it('treats a Zod message, which never reaches `details`, as unknown text', () => {
-    expect(localizeFieldError('Required', t, 'de')).toBe('fieldErrors.invalid');
-    expect(localizeFieldError('Required', t, 'en')).toBe('Required');
-  });
-
-  it('shows an unknown message as sent in an English UI only', () => {
-    expect(localizeFieldError('Phone number is taken', t, 'en')).toBe('Phone number is taken');
-    expect(localizeFieldError('Phone number is taken', t, 'es')).toBe('fieldErrors.invalid');
-    expect(localizeFieldError('   ', t, 'en')).toBe('fieldErrors.invalid');
+  it('never shows a server sentence, in English neither', () => {
+    for (const locale of [en, de, es, zh, zhTW]) {
+      const text = locale.fieldErrors.invalid;
+      expect(localizeFieldError('Phone number is taken', localeT(locale))).toBe(text);
+      expect(localizeFieldError('Required', localeT(locale))).toBe(text);
+      expect(localizeFieldError('   ', localeT(locale))).toBe(text);
+    }
   });
 
   it('has every field message in all six languages', () => {
@@ -112,14 +99,13 @@ describe('localizeFieldErrors', () => {
         { address: "must have required property 'city'" },
         "body/address must have required property 'city'",
         t,
-        'de',
       ),
     ).toEqual({ 'address/city': 'fieldErrors.required' });
   });
 
   it('names a missing top-level property from the reply error', () => {
     // An empty instance path: the API puts nothing in `details`.
-    expect(localizeFieldErrors({}, " body must have required property 'email' ", t, 'es')).toEqual({
+    expect(localizeFieldErrors({}, " body must have required property 'email' ", t)).toEqual({
       email: 'fieldErrors.required',
     });
   });
@@ -130,13 +116,12 @@ describe('localizeFieldErrors', () => {
         { password: 'must NOT have fewer than 8 characters' },
         'body/password must NOT have fewer than 8 characters',
         t,
-        'zh',
       ),
     ).toEqual({ password: `fieldErrors.tooShort:${JSON.stringify({ n: '8' })}` });
-    expect(
-      localizeFieldErrors({}, "querystring must have required property 'limit'", t, 'zh'),
-    ).toEqual({});
-    expect(localizeFieldErrors({}, undefined, t, 'zh')).toEqual({});
+    expect(localizeFieldErrors({}, "querystring must have required property 'limit'", t)).toEqual(
+      {},
+    );
+    expect(localizeFieldErrors({}, undefined, t)).toEqual({});
   });
 
   it('keeps a field the details already name', () => {
@@ -145,7 +130,6 @@ describe('localizeFieldErrors', () => {
         { email: 'must match format "email"' },
         "body must have required property 'email'",
         t,
-        'zh',
       ),
     ).toEqual({ email: 'fieldErrors.email' });
   });

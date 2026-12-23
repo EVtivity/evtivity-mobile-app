@@ -14,9 +14,9 @@ AppState.addEventListener('change', (status: AppStateStatus) => {
 });
 
 // One friendly popup whenever a request fails because the server is unreachable
-// (network down or 5xx), instead of a raw error surfacing per call.
+// (network down or an uncoded 5xx), instead of a raw error surfacing per call.
 function onAnyError(error: unknown): void {
-  if (error instanceof ApiError && error.isServerDown) notifyServerUnreachable();
+  if (error instanceof ApiError && error.isUnreachable) notifyServerUnreachable();
 }
 
 // Do not retry auth/permission failures; they will not succeed on retry. Retry

@@ -455,7 +455,9 @@ describe('Personal Info screen', () => {
       const screen = await renderScreen(<PersonalInfoScreen />);
       await fireEvent.changeText(screen.getByTestId('personal-phone'), '+12015550177');
       await fireEvent.press(screen.getByText('Speichern'));
-      await waitFor(() => expect(mockToast).toHaveBeenCalledWith('Validierungsfehler', 'error'));
+      await waitFor(() =>
+        expect(mockToast).toHaveBeenCalledWith(deCatalogue.errors.VALIDATION_ERROR, 'error'),
+      );
     } finally {
       await changeLanguage('en');
     }
@@ -480,7 +482,7 @@ describe('Personal Info screen', () => {
         'Gib höchstens 100 Zeichen ein.',
       );
       expect(screen.queryByTestId('personal-timezone-error')).toBeNull();
-      expect(mockToast).toHaveBeenCalledWith('Prüfe die markierten Felder.', 'error');
+      expect(mockToast).toHaveBeenCalledWith(deCatalogue.errors.VALIDATION_ERROR, 'error');
     } finally {
       await changeLanguage('en');
     }

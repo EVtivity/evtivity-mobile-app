@@ -18,12 +18,12 @@ export interface ApiErrorToastOptions {
 }
 
 // Returns a callback that shows a thrown error as an error toast, mapping it to
-// the friendly translated/offline copy. Collapses the repeated
+// the translated copy. Collapses the repeated
 // `toast.show(apiErrorMessage(err, t), 'error')` idiom at every mutation site.
 // A refusal that names the driver portal (portalUrl) shows a localized reason
 // with an "Open Portal" action instead.
 export function useApiErrorToast(): (err: unknown, opts?: ApiErrorToastOptions) => void {
-  const { t, i18n } = useTranslation();
+  const { t } = useTranslation();
   const toast = useToast();
   const portalNotice = usePortalNotice();
   return useCallback(
@@ -35,8 +35,8 @@ export function useApiErrorToast(): (err: unknown, opts?: ApiErrorToastOptions) 
         );
         return;
       }
-      toast.show(apiErrorMessage(err, t, i18n.language), 'error');
+      toast.show(apiErrorMessage(err, t), 'error');
     },
-    [t, i18n, toast, portalNotice],
+    [t, toast, portalNotice],
   );
 }

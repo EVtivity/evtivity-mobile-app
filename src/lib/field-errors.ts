@@ -55,21 +55,11 @@ const REQUIRED_RE = /^must have required property '(?<name>.+)'$/;
 // `body` plus the (empty) instance path, then Ajv's message.
 const ROOT_REQUIRED_RE = /^body must have required property '(?<name>.+)'$/;
 
-// The server writes its messages in English: only an English UI shows them.
-export function isEnglishLanguage(language: string | undefined): boolean {
-  return language == null || language === '' || language.split('-')[0] === 'en';
-}
-
 /**
  * One server field message in the app language: a known validator message
- * maps to the app's text; any other message shows as sent in an English UI
- * only, else the generic "not valid" text.
+ * maps to the app's text, any other one to the generic "not valid" text.
  */
-export function localizeFieldError(
-  message: string,
-  t: Translate,
-  language: string | undefined,
-): string {
+export function localizeFieldError(message: string, t: Translate): string {
   const m = message.trim();
   for (const rule of RULES) {
     const match = rule.re.exec(m);
@@ -77,7 +67,6 @@ export function localizeFieldError(
     const key = `fieldErrors.${rule.key}`;
     return rule.count === true ? t(key, { n: match.groups?.n }) : t(key);
   }
-  if (m.length > 0 && isEnglishLanguage(language)) return m;
   return t('fieldErrors.invalid');
 }
 
@@ -91,12 +80,11 @@ export function localizeFieldErrors(
   details: Readonly<Record<string, string>>,
   serverMessage: string | undefined,
   t: Translate,
-  language: string | undefined,
 ): Record<string, string> {
   const out: Record<string, string> = {};
   for (const [field, message] of Object.entries(details)) {
     const missing = REQUIRED_RE.exec(message.trim())?.groups?.name;
-    out[missing != null ? `${field}/${missing}` : field] = localizeFieldError(message, t, language);
+    out[missing != null ? `${field}/${missing}` : field] = localizeFieldError(message, t);
   }
   const rootMissing = ROOT_REQUIRED_RE.exec(serverMessage?.trim() ?? '')?.groups?.name;
   if (rootMissing != null && !(rootMissing in out)) {

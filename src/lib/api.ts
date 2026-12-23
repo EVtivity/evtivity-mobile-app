@@ -1,17 +1,18 @@
 // Copyright (c) 2024-2027 EVtivity. All rights reserved.
 // SPDX-License-Identifier: BUSL-1.1
 
-import i18next from 'i18next';
 import { API_BASE_URL } from './config';
 import { deviceHeaders } from './device';
 import { getAttestationHeaders } from './attestation';
 import { getAccessToken, isAccessTokenStale, refreshSession, hasSession } from './session';
-import { isEnglishLanguage, localizeFieldErrors } from './field-errors';
+import { localizeFieldErrors } from './field-errors';
 
 export class ApiError extends Error {
   constructor(
     public status: number,
     public body: unknown,
+    // The reply's Retry-After header in seconds (a rate limit).
+    public retryAfterSeconds?: number,
   ) {
     super(`API error ${String(status)}`);
     this.name = 'ApiError';
@@ -25,6 +26,7 @@ export class ApiError extends Error {
     return undefined;
   }
 
+  // The API's English text, for logs and API users: never shown to the driver.
   get serverMessage(): string | undefined {
     if (this.body != null && typeof this.body === 'object') {
       const e = (this.body as Record<string, unknown>).error;
@@ -40,6 +42,11 @@ export class ApiError extends Error {
     if (this.body == null || typeof this.body !== 'object') return undefined;
     const raw = (this.body as Record<string, unknown>).portalUrl;
     return typeof raw === 'string' ? (webUrl(raw) ?? undefined) : undefined;
+  }
+
+  // No answer of the API at all, as opposed to a refusal it named with a code.
+  get isUnreachable(): boolean {
+    return this.status === 0 || (this.isServerDown && this.code == null);
   }
 
   // A coded 502/504 is a station failure from the API, not an unreachable server.
@@ -71,74 +78,89 @@ export function portalPageUrl(base: string | null | undefined, path: string): st
   return `${root.replace(/\/+$/, '')}/${path.replace(/^\/+/, '')}`;
 }
 
-// A VALIDATION_ERROR message written for people, not a schema validator dump
-// ("body/phone Invalid", JSON, several lines).
-const SCHEMA_MESSAGE_RE = /^(body|querystring|params|headers)[/.\s]/;
-function isPlainMessage(message: string): boolean {
-  const m = message.trim();
-  return (
-    m.length > 0 &&
-    m.length <= 300 &&
-    !m.includes('\n') &&
-    !/[{}[\]]/.test(m) &&
-    !SCHEMA_MESSAGE_RE.test(m)
-  );
+type Translate = (key: string, options?: Record<string, unknown>) => string;
+
+function translated(t: Translate, key: string, values?: Record<string, string>): string | null {
+  const text = values != null ? t(key, values) : t(key);
+  return text !== key ? text : null;
 }
 
 /**
  * Why a refusal with a portalUrl sends the driver to the portal, in the app
- * language (the server's message is English): a sign-in only the portal can
- * finish, else the generic "this change is made in the driver portal". A
- * screen that knows the change passes its own reason instead.
+ * language: the reason of a sign-in only the portal can finish, else the
+ * generic "this change is made in the driver portal". A screen that knows the
+ * change passes its own reason instead.
  */
-export function portalReasonMessage(err: ApiError, t: (key: string) => string): string {
-  return t(
-    err.code === 'MFA_ENROLLMENT_REQUIRED'
-      ? 'account.portalMfaEnrollment'
-      : 'account.portalGeneric',
+export function portalReasonMessage(err: ApiError, t: Translate): string {
+  if (err.code !== 'MFA_ENROLLMENT_REQUIRED') return t('account.portalGeneric');
+  // An older API sends no reason.
+  const reason = (err.body as Record<string, unknown>).reason;
+  return (
+    (typeof reason === 'string' ? translated(t, `account.portalMfaReasons.${reason}`) : null) ??
+    t('account.portalMfaEnrollment')
   );
 }
 
-// Maps any thrown error to a user-facing message in the app language. A
-// refusal with a portalUrl gives the localized portal reason. A
-// VALIDATION_ERROR shows the server's plain sentence in an English UI only;
-// otherwise "check the highlighted fields" when it names fields, else the
-// translated "Validation error". Otherwise the translated errors.{code} entry,
-// then the server's message, otherwise the generic offline copy.
-export function apiErrorMessage(
-  err: unknown,
-  t: (key: string) => string,
-  language: string | undefined = i18next.language,
-): string {
-  if (err instanceof ApiError) {
-    if (err.portalUrl != null) return portalReasonMessage(err, t);
-    if (err.code === 'VALIDATION_ERROR') {
-      const message = err.serverMessage;
-      if (message != null && isPlainMessage(message) && isEnglishLanguage(language)) {
-        return message.trim();
-      }
-      if (Object.keys(getApiErrorFieldDetails(err, t, language)).length > 0) {
-        return t('common.checkFields');
-      }
-    }
-    if (err.code != null) {
-      const key = `errors.${err.code}`;
-      const translated = t(key);
-      if (translated !== key) return translated;
-    }
-    // A network failure or 5xx means the server is unreachable: show the
-    // friendly offline copy, not the raw "Network request failed".
-    if (err.isServerDown) return t('common.offline');
-    return err.serverMessage ?? t('common.somethingWrong');
+// The value a text of `errorsWithValues` names. A reply without it (an older
+// API) gets the plain text of `errors`.
+const TEXT_VALUES: Readonly<Record<string, 'wait' | 'maxHours'>> = {
+  RATE_LIMITED: 'wait',
+  MFA_LOCKED: 'wait',
+  MFA_RESEND_LIMITED: 'wait',
+  RESERVATION_TOO_LONG: 'maxHours',
+};
+
+function textValue(err: ApiError, name: 'wait' | 'maxHours', t: Translate): string | null {
+  if (name === 'wait') {
+    const seconds = err.retryAfterSeconds;
+    if (seconds == null || !(seconds > 0)) return null;
+    return seconds < 60
+      ? t('errorWait.seconds', { n: Math.ceil(seconds) })
+      : t('errorWait.minutes', { n: Math.ceil(seconds / 60) });
   }
-  return t('common.offline');
+  const details = (err.body as Record<string, unknown>).details;
+  const value =
+    details != null && typeof details === 'object'
+      ? (details as Record<string, unknown>)[name]
+      : undefined;
+  return typeof value === 'number' ? String(value) : null;
 }
 
-// The raw `details` map of a reply: field name to the server's message.
+/**
+ * The text of any thrown error in the app language, the only way an error
+ * reaches the driver. An API refusal is worded by its code (`errors.{code}`,
+ * with the values it names from `errorsWithValues`), never with the server's
+ * English message. A code without a text, and any other error, gives the
+ * general "Something went wrong", and the API's message goes to the log.
+ */
+export function apiErrorMessage(err: unknown, t: Translate): string {
+  if (!(err instanceof ApiError)) return t('errors.unknown');
+  if (err.portalUrl != null) return portalReasonMessage(err, t);
+  if (err.isUnreachable) return t('common.offline');
+  const code = err.code;
+  // The change needs a fresh proof of who the driver is.
+  if (
+    code === 'VALIDATION_ERROR' &&
+    Array.isArray((err.body as Record<string, unknown>).proofKinds)
+  ) {
+    return t('common.confirmIdentity');
+  }
+  if (code != null) {
+    const name = TEXT_VALUES[code];
+    const value = name != null ? textValue(err, name, t) : null;
+    const text =
+      (name != null && value != null
+        ? translated(t, `errorsWithValues.${code}`, { [name]: value })
+        : null) ?? translated(t, `errors.${code}`);
+    if (text != null) return text;
+  }
+  console.warn('API error without a text', err.status, code, err.serverMessage);
+  return t('errors.unknown');
+}
+
+// The raw `details` map of a VALIDATION_ERROR reply: field name to the server's message.
 function fieldDetails(err: ApiError): Record<string, string> {
-  const body = err.body;
-  if (body == null || typeof body !== 'object') return {};
-  const details = (body as Record<string, unknown>).details;
+  const details = (err.body as Record<string, unknown>).details;
   if (details == null || typeof details !== 'object') return {};
   const out: Record<string, string> = {};
   for (const [k, v] of Object.entries(details as Record<string, unknown>)) {
@@ -151,14 +173,25 @@ function fieldDetails(err: ApiError): Record<string, string> {
 // and name a missing top-level field in `error`) so forms can show a message
 // next to the offending input, in the app language: the server's validator
 // text maps to the app's own messages (`localizeFieldErrors`).
-export function getApiErrorFieldDetails(
+export function getApiErrorFieldDetails(err: unknown, t: Translate): Record<string, string> {
+  // The details of another code are values, not fields.
+  if (!(err instanceof ApiError) || err.code !== 'VALIDATION_ERROR') return {};
+  return localizeFieldErrors(fieldDetails(err), err.serverMessage, t);
+}
+
+/**
+ * The field errors of the given inputs, or null when the reply names none of
+ * them: the form then shows `apiErrorMessage`.
+ */
+export function formFieldErrors(
   err: unknown,
-  t: (key: string, options?: Record<string, unknown>) => string,
-  language: string | undefined = i18next.language,
-): Record<string, string> {
-  if (!(err instanceof ApiError)) return {};
-  const serverMessage = err.code === 'VALIDATION_ERROR' ? err.serverMessage : undefined;
-  return localizeFieldErrors(fieldDetails(err), serverMessage, t, language);
+  t: Translate,
+  fields: readonly string[],
+): Record<string, string> | null {
+  const shown = Object.entries(getApiErrorFieldDetails(err, t)).filter(([field]) =>
+    fields.includes(field),
+  );
+  return shown.length > 0 ? Object.fromEntries(shown) : null;
 }
 
 // Called when a signed-in request answers 403 LEGAL_ACCEPTANCE_REQUIRED (an
@@ -250,13 +283,19 @@ async function request<T>(path: string, opts: RequestOptions = {}): Promise<T> {
   const data = text.length > 0 ? safeJson(text) : undefined;
 
   if (!res.ok) {
-    const err = new ApiError(res.status, data);
+    const err = new ApiError(res.status, data, retryAfterOf(res));
     if (needsAuth && res.status === 403 && err.code === 'LEGAL_ACCEPTANCE_REQUIRED') {
       onLegalRequired?.();
     }
     throw err;
   }
   return data as T;
+}
+
+// Retry-After in seconds. The API never sends the date form.
+function retryAfterOf(res: Response): number | undefined {
+  const seconds = Number(res.headers.get('retry-after') ?? '');
+  return seconds > 0 ? seconds : undefined;
 }
 
 function safeJson(text: string): unknown {

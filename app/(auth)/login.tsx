@@ -10,7 +10,7 @@ import { AuthHeader } from '@/components/AuthHeader';
 import { AuthFooter } from '@/components/AuthFooter';
 import { useAuth } from '@/lib/auth';
 import { isMfaRequired } from '@/lib/types';
-import { ApiError, getApiErrorFieldDetails } from '@/lib/api';
+import { ApiError, formFieldErrors } from '@/lib/api';
 import { validateEmail } from '@/lib/validation';
 import { useRegistrationStatus } from '@/features/app-info';
 
@@ -52,8 +52,8 @@ export default function LoginScreen(): React.JSX.Element {
       }
       // On success the root navigator redirects into the tabs.
     } catch (err) {
-      const details = err instanceof ApiError ? getApiErrorFieldDetails(err, t) : {};
-      if (Object.keys(details).length > 0) {
+      const details = formFieldErrors(err, t, ['email', 'password']);
+      if (details != null) {
         setFieldErrors(details);
       } else if (err instanceof ApiError && err.status === 401) {
         // Wrong email/password: inline under the password field where the user is.

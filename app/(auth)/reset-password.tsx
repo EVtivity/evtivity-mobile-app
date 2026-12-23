@@ -9,7 +9,7 @@ import { Screen, Field, Button, Text, useToast } from '@/components/ui';
 import { AuthHeader } from '@/components/AuthHeader';
 import { AuthFooter } from '@/components/AuthFooter';
 import { PasswordRules } from '@/components/PasswordRules';
-import { ApiError, getApiErrorFieldDetails, apiErrorMessage } from '@/lib/api';
+import { apiErrorMessage, formFieldErrors } from '@/lib/api';
 import { resetPassword } from '@/lib/auth';
 import { validatePassword } from '@/lib/validation';
 import { usePasswordPolicy, useWeakPasswordReply } from '@/features/password-policy';
@@ -48,14 +48,14 @@ export default function ResetPasswordScreen(): React.JSX.Element {
       toast.show(t('auth.passwordResetSuccess'), 'success');
       router.replace('/(auth)/login');
     } catch (err) {
-      const details = err instanceof ApiError ? getApiErrorFieldDetails(err, t) : {};
+      const details = formFieldErrors(err, t, ['password']);
       const weakMissing = weakPasswordReply(err);
       if (weakMissing != null) {
         setServerMissing(weakMissing);
         setFieldErrors({
           password: validatePassword(password, t, policy, weakMissing) ?? t('auth.passwordWeak'),
         });
-      } else if (Object.keys(details).length > 0) {
+      } else if (details != null) {
         setFieldErrors(details);
       } else {
         // Map non-field errors through apiErrorMessage so a network failure shows

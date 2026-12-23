@@ -24,7 +24,7 @@ import {
 import { PasswordRules } from '@/components/PasswordRules';
 import { hsl } from '@/lib/theme';
 import { useAuth } from '@/lib/auth';
-import { ApiError, apiErrorMessage, getApiErrorFieldDetails, portalPageUrl } from '@/lib/api';
+import { apiErrorMessage, getApiErrorFieldDetails, portalPageUrl } from '@/lib/api';
 import { driverHoldsFactor, PORTAL_SECURITY_PATH } from '@/lib/mfa';
 import { useBranding } from '@/features/app-info';
 import { validatePassword } from '@/lib/validation';
@@ -45,7 +45,7 @@ function isMfaMethod(value: string): value is MfaMethod {
 }
 
 export default function SecurityScreen(): React.JSX.Element {
-  const { t, i18n } = useTranslation();
+  const { t } = useTranslation();
   const toast = useToast();
   const showApiError = useApiErrorToast();
   const portalNotice = usePortalNotice();
@@ -94,11 +94,9 @@ export default function SecurityScreen(): React.JSX.Element {
           newPassword:
             validatePassword(newPassword, t, policy, weakMissing) ?? t('auth.passwordWeak'),
         });
-      } else if (err instanceof ApiError) {
-        setFieldErrors(getApiErrorFieldDetails(err, t, i18n.language));
-        toast.show(apiErrorMessage(err, t, i18n.language), 'error');
       } else {
-        toast.show(t('common.offline'), 'error');
+        setFieldErrors(getApiErrorFieldDetails(err, t));
+        toast.show(apiErrorMessage(err, t), 'error');
       }
     }
   };

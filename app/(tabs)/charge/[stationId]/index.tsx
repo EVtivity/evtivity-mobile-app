@@ -224,7 +224,7 @@ export default function StationDetailScreen(): React.JSX.Element {
         onSuccess: () => {
           toast.show(isWatching ? t('watch.removed') : t('watch.added'), 'success');
         },
-        onError: () => toast.show(t('watch.addFailed'), 'error'),
+        onError: (err) => toast.show(apiErrorMessage(err, t), 'error'),
       },
     );
   }, [toggleWatch, sid, shownUnitId, watch.data, toast, t, confirm]);

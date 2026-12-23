@@ -261,14 +261,16 @@ it('sends the language the app shows', async () => {
 it('keeps the form and shows a refused registration', async () => {
   mockRegister.mockRejectedValue(
     new ApiError(429, {
-      error: 'Too many accounts were registered with this phone number.',
+      error: 'Server sentence for API users',
       code: 'PHONE_REGISTRATION_LIMITED',
     }),
   );
   await fillAndSubmit();
   await waitFor(() => expect(mockRegister).toHaveBeenCalled());
   expect(
-    await screen.findByText('Too many accounts were registered with this phone number.'),
+    await screen.findByText(
+      'Too many accounts were registered with this phone number. Try again later.',
+    ),
   ).toBeTruthy();
   expect(screen.queryByText('Check Your Email')).toBeNull();
   expect(screen.getByTestId('register-submit')).toBeTruthy();
