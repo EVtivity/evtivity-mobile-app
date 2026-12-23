@@ -6,7 +6,7 @@ License text: https://mariadb.com/bsl11/
 
 **Licensed Work:** EVtivity Mobile (the white-label EV driver mobile app)
 
-The Licensed Work is (c) 2026 EVtivity.
+The Licensed Work is (c) 2026-2027 EVtivity.
 
 The Licensed Work is published under the same license as the EVtivity CSMS. Free
 production use is limited to a single charging network. Operating or publishing

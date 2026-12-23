@@ -1,5 +1,5 @@
 #!/usr/bin/env python3
-# Copyright (c) 2024-2026 EVtivity. All rights reserved.
+# Copyright (c) 2024-2027 EVtivity. All rights reserved.
 # SPDX-License-Identifier: BUSL-1.1
 #
 # Regenerate the app icons from assets/logo.png. The logo is tight-cropped, then
