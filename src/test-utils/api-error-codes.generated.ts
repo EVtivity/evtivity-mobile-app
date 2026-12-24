@@ -434,6 +434,7 @@ export const ROUTE_ERROR_CODES: Readonly<Record<string, readonly string[]>> = {
   ],
   'POST /v1/portal/guest/payment-details/:sessionToken': [
     'EVSE_IN_USE',
+    'GUEST_START_CLOSED',
     'PAYMENT_FAILED',
     'PAYMENT_NOT_CONFIGURED',
     'SESSION_NOT_FOUND',
