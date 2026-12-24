@@ -4,7 +4,7 @@
 import React from 'react';
 import { View } from 'react-native';
 import { useRouter } from 'expo-router';
-import { usePreventScreenCapture } from 'expo-screen-capture';
+import { usePrivateScreen } from '@/lib/use-private-screen';
 import { useTranslation } from 'react-i18next';
 import { Screen, Field, Button, FormSuccess, useToast } from '@/components/ui';
 import { AuthHeader } from '@/components/AuthHeader';
@@ -21,7 +21,7 @@ export default function MfaScreen(): React.JSX.Element {
   const setMfaPending = useAuth((s) => s.setMfaPending);
 
   // Keep the one-time code off screenshots and the app switcher snapshot.
-  usePreventScreenCapture();
+  usePrivateScreen();
 
   const [code, setCode] = React.useState('');
   const [error, setError] = React.useState<string | null>(null);

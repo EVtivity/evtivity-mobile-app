@@ -5,7 +5,7 @@ import React from 'react';
 import { View, Switch } from 'react-native';
 import { useTranslation } from 'react-i18next';
 import { useQueryClient } from '@tanstack/react-query';
-import { usePreventScreenCapture } from 'expo-screen-capture';
+import { usePrivateScreen } from '@/lib/use-private-screen';
 import { Lock, Nfc } from '@/components/icons';
 import {
   Screen,
@@ -55,7 +55,7 @@ export default function RfidScreen(): React.JSX.Element {
   const showApiError = useApiErrorToast();
 
   // RFID token values authorize charging: keep them off screenshots.
-  usePreventScreenCapture();
+  usePrivateScreen();
 
   const confirm = useConfirm();
 

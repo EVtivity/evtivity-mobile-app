@@ -42,7 +42,10 @@ jest.mock('@/lib/api', () => {
   return { ...actual, api: { post: (...args: unknown[]) => mockPost(...args) } };
 });
 
-jest.mock('expo-screen-capture', () => ({ usePreventScreenCapture: () => undefined }));
+jest.mock('expo-screen-capture', () => ({
+  preventScreenCaptureAsync: async () => undefined,
+  allowScreenCaptureAsync: async () => undefined,
+}));
 
 // The sign-up link reads the public features (login-sign-up.test.tsx).
 jest.mock('@/features/app-info', () => ({

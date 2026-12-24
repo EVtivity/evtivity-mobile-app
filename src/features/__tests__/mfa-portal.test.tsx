@@ -53,7 +53,10 @@ jest.mock('@/lib/i18n', () => ({
   LANGUAGE_LABELS: { en: 'English' },
 }));
 jest.mock('@/features/price-display', () => ({ useCompanyPriceDisplay: () => 'gross' }));
-jest.mock('expo-screen-capture', () => ({ usePreventScreenCapture: jest.fn() }));
+jest.mock('expo-screen-capture', () => ({
+  preventScreenCaptureAsync: jest.fn(async () => undefined),
+  allowScreenCaptureAsync: jest.fn(async () => undefined),
+}));
 jest.mock('expo-clipboard', () => ({
   setStringAsync: (...args: unknown[]) => mockSetString(...(args as [])),
 }));

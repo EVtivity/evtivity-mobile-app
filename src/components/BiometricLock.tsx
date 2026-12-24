@@ -4,7 +4,7 @@
 import React from 'react';
 import { View } from 'react-native';
 import * as LocalAuthentication from 'expo-local-authentication';
-import { usePreventScreenCapture } from 'expo-screen-capture';
+import { usePrivateScreen } from '@/lib/use-private-screen';
 import { useTranslation } from 'react-i18next';
 import { Button, ScreenBackground, useToast } from '@/components/ui';
 import { AuthHeader } from '@/components/AuthHeader';
@@ -22,7 +22,7 @@ export function BiometricLock(): React.JSX.Element {
   const logout = useAuth((s) => s.logout);
 
   // Hide session content from the app switcher snapshot while locked.
-  usePreventScreenCapture();
+  usePrivateScreen();
 
   const prompt = React.useCallback(async () => {
     const level = await LocalAuthentication.getEnrolledLevelAsync();

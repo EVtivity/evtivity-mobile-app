@@ -4,7 +4,7 @@
 import React from 'react';
 import { View, Switch, Image } from 'react-native';
 import { useTranslation } from 'react-i18next';
-import { usePreventScreenCapture } from 'expo-screen-capture';
+import { usePrivateScreen } from '@/lib/use-private-screen';
 import * as Clipboard from 'expo-clipboard';
 import {
   Screen,
@@ -53,7 +53,7 @@ export default function SecurityScreen(): React.JSX.Element {
   const confirm = useConfirm();
 
   // Password and MFA setup (including TOTP secrets) stay off screenshots.
-  usePreventScreenCapture();
+  usePrivateScreen();
 
   const biometricEnabled = useAuth((s) => s.biometricEnabled);
   const setBiometricEnabled = useAuth((s) => s.setBiometricEnabled);

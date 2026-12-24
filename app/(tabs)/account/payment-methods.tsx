@@ -4,7 +4,7 @@
 import React from 'react';
 import { View } from 'react-native';
 import { useTranslation } from 'react-i18next';
-import { usePreventScreenCapture } from 'expo-screen-capture';
+import { usePrivateScreen } from '@/lib/use-private-screen';
 import { CreditCard, Trash2, Star } from '@/components/icons';
 import {
   Screen,
@@ -212,7 +212,7 @@ export default function PaymentMethodsScreen(): React.JSX.Element {
   const billing = useDriverBilling();
 
   // Keep card details out of screenshots and the app switcher snapshot.
-  usePreventScreenCapture();
+  usePrivateScreen();
 
   return (
     <Screen scroll>

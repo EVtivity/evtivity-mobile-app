@@ -21,7 +21,10 @@ jest.mock('@/lib/api', () => ({
 }));
 jest.mock('@/lib/auth', () => ({ useAuth: () => null }));
 jest.mock('@/lib/push', () => ({ registerPushToken: jest.fn() }));
-jest.mock('expo-screen-capture', () => ({ usePreventScreenCapture: jest.fn() }));
+jest.mock('expo-screen-capture', () => ({
+  preventScreenCaptureAsync: jest.fn(async () => undefined),
+  allowScreenCaptureAsync: jest.fn(async () => undefined),
+}));
 jest.mock('@/components/icons', () => ({ Lock: (): null => null, Nfc: (): null => null }));
 
 jest.mock('@/components/ui', () => {
