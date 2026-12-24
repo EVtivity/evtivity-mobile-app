@@ -18,7 +18,7 @@ const EXPIRES_KEY = 'ev_expires_at';
 // Refresh slightly before expiry so an in-flight request never races the clock.
 const REFRESH_SKEW_MS = 30_000;
 
-interface SessionTokens {
+export interface SessionTokens {
   token: string;
   refreshToken: string;
   expiresIn: number;
@@ -107,10 +107,23 @@ async function store(s: SessionTokens): Promise<void> {
   );
 }
 
+/**
+ * Stores the tokens of a reply that replaced the session of the same driver
+ * (password change, sign-in code setup). The session number stays, so other
+ * requests under way go on with the new tokens. Only for the session that
+ * asked: false, with nothing stored, when it is over.
+ */
+export async function replaceTokens(s: SessionTokens, asked: number): Promise<boolean> {
+  if (asked !== epoch) return false;
+  await store(s);
+  return asked === epoch;
+}
+
 // A sign-in.
 export async function setSession(s: SessionTokens): Promise<void> {
   epoch += 1;
   refreshing = null;
+  renewal = null;
   await store(s);
 }
 
@@ -118,6 +131,7 @@ export async function setSession(s: SessionTokens): Promise<void> {
 export async function clearSession(): Promise<void> {
   epoch += 1;
   refreshing = null;
+  renewal = null;
   accessToken = null;
   refreshToken = null;
   expiresAt = 0;
@@ -146,24 +160,30 @@ export function isAccessTokenStale(): boolean {
   return accessToken == null || Date.now() >= expiresAt - REFRESH_SKEW_MS;
 }
 
+type Renewal = SessionTokens | 'refused' | null;
+
 let refreshing: Promise<boolean> | null = null;
+// What the server answers to the renewal under way.
+let renewal: Promise<Renewal> | null = null;
 
 // Single-flight refresh: concurrent callers share one network round-trip. Uses
 // a raw fetch (not the API client) so a 401 during refresh cannot recurse.
 export function refreshSession(): Promise<boolean> {
   if (refreshing != null) return refreshing;
-  const renewal = doRefresh().finally(() => {
-    if (refreshing === renewal) refreshing = null;
+  const running = doRefresh().finally(() => {
+    if (refreshing !== running) return;
+    refreshing = null;
+    renewal = null;
   });
-  refreshing = renewal;
-  return renewal;
+  refreshing = running;
+  return running;
 }
 
 /**
  * Trades a refresh token for new tokens and stores nothing: 'refused' when the
  * server ended the session, null when it gave no answer.
  */
-export async function renewTokens(token: string): Promise<SessionTokens | 'refused' | null> {
+async function renewTokens(token: string): Promise<Renewal> {
   try {
     const headers = { ...(await deviceHeaders()), 'Content-Type': 'application/json' };
     const { ok, status, body } = await fetchWithTimeout(
@@ -192,9 +212,13 @@ async function doRefresh(): Promise<boolean> {
   const current = refreshToken;
   const mine = epoch;
   if (current == null) return false;
-  const renewed = await renewTokens(current);
+  renewal = renewTokens(current);
+  const renewed = await renewal;
   // The driver signed out, or in again, meanwhile: neither store nor end it.
-  if (renewed == null || epoch !== mine) return false;
+  if (epoch !== mine) return false;
+  // Another reply replaced the tokens meanwhile, and ended the ones asked with.
+  if (refreshToken !== current) return true;
+  if (renewed == null) return false;
   if (renewed === 'refused') {
     await clearSession();
     onLogout?.();
@@ -204,4 +228,21 @@ async function doRefresh(): Promise<boolean> {
   if (epoch !== mine) return false;
   onRenew?.();
   return true;
+}
+
+/**
+ * The tokens a sign-out ends the session with on the server, read before the
+ * phone forgets them. With a renewal under way, or an expired access token,
+ * they are the renewed ones: the server no longer takes the old ones, and the
+ * renewed session must not live on. Null when there is no session to end.
+ */
+export async function farewellTokens(): Promise<Pick<
+  SessionTokens,
+  'token' | 'refreshToken'
+> | null> {
+  if (refreshToken == null) return null;
+  const renewing = renewal ?? (isAccessTokenStale() ? renewTokens(refreshToken) : null);
+  if (renewing == null) return { token: accessToken ?? '', refreshToken };
+  const renewed = await renewing;
+  return renewed === 'refused' ? null : renewed;
 }

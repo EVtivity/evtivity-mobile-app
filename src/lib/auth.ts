@@ -9,10 +9,7 @@ import {
   loadSession,
   setSession,
   clearSession,
-  getAccessToken,
-  getRefreshToken,
-  isAccessTokenStale,
-  renewTokens,
+  farewellTokens,
   sessionEpoch,
   setOnLogout,
   setOnRenew,
@@ -115,28 +112,16 @@ function reRegisterPushAfterRenewal(): void {
   void registerPushToken({ force: true, askPermission: false }).catch(() => undefined);
 }
 
-// Tells the server about a sign-out, with the tokens the phone no longer has.
-// Best effort: the refresh token expires by itself. The push token goes before
-// the logout, which ends the access token.
-async function endServerSession(
-  accessToken: string | null,
-  refreshToken: string | null,
-  stale: boolean,
-): Promise<void> {
-  if (refreshToken == null) return;
+// Tells the server about a sign-out, with the tokens the phone forgets. Best
+// effort: the refresh token expires by itself. The push token goes before the
+// logout, which ends the access token.
+async function endServerSession(tokens: ReturnType<typeof farewellTokens>): Promise<void> {
   const pushToken = await takePushRegistration().catch(() => null);
-  let tokens = { token: accessToken ?? '', refreshToken };
-  if (stale) {
-    const renewed = await renewTokens(refreshToken);
-    if (renewed == null || renewed === 'refused') return;
-    tokens = renewed;
-  }
-  if (pushToken != null) {
-    await unregisterPushToken(pushToken, tokens.token).catch(() => undefined);
-  }
-  await api
-    .post('/v1/portal/auth/logout', { refreshToken: tokens.refreshToken }, { token: tokens.token })
-    .catch(() => undefined);
+  const session = await tokens;
+  if (session == null) return;
+  const { token, refreshToken } = session;
+  if (pushToken != null) await unregisterPushToken(pushToken, token).catch(() => undefined);
+  await api.post('/v1/portal/auth/logout', { refreshToken }, { token }).catch(() => undefined);
 }
 
 // The profile and the legal state after a sign-in or on demand. A failed read
@@ -269,7 +254,7 @@ export const useAuth = create<AuthState>((set, get) => ({
 
   logout: async () => {
     // The phone signs out at once. The server hears about it when it can.
-    void endServerSession(getAccessToken(), getRefreshToken(), isAccessTokenStale());
+    void endServerSession(farewellTokens());
     await clearSession();
     sweepAccountDataFiles();
     set({

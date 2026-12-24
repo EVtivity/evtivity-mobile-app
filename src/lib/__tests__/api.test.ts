@@ -11,6 +11,8 @@ jest.mock('@/lib/device', () => ({
 }));
 jest.mock('@/lib/attestation', () => ({ getAttestationHeaders: jest.fn(async () => ({})) }));
 jest.mock('@/lib/session', () => ({
+  sessionEpoch: jest.fn(() => 1),
+  replaceTokens: jest.fn(async () => true),
   getAccessToken: jest.fn(() => null),
   isAccessTokenStale: jest.fn(() => false),
   refreshSession: jest.fn(async () => true),
@@ -21,7 +23,7 @@ import {
   api,
   ApiError,
   apiErrorMessage,
-  authorizedHeaders,
+  authorizedTransfer,
   formFieldErrors,
   getApiErrorFieldDetails,
   portalPageUrl,
@@ -48,6 +50,7 @@ const t = (k: string): string => k;
 
 beforeEach(() => {
   jest.clearAllMocks();
+  sess.sessionEpoch.mockReturnValue(1);
   sess.getAccessToken.mockReturnValue(null);
   sess.isAccessTokenStale.mockReturnValue(false);
   sess.hasSession.mockReturnValue(false);
@@ -56,21 +59,44 @@ beforeEach(() => {
   (global as unknown as { fetch: jest.Mock }).fetch = jest.fn();
 });
 
-describe('authorizedHeaders', () => {
+describe('authorizedTransfer', () => {
   it('refreshes a stale access token first, then sends it', async () => {
     sess.hasSession.mockReturnValue(true);
     sess.isAccessTokenStale.mockReturnValue(true);
     sess.getAccessToken.mockReturnValue('fresh');
-    const headers = await authorizedHeaders();
+    const transfer = jest.fn(async () => 'file');
+    await expect(authorizedTransfer(transfer)).resolves.toBe('file');
     expect(sess.refreshSession).toHaveBeenCalledTimes(1);
-    expect(headers).toMatchObject({ 'X-Client': 'mobile', Authorization: 'Bearer fresh' });
+    expect(transfer).toHaveBeenCalledWith(
+      expect.objectContaining({ 'X-Client': 'mobile', Authorization: 'Bearer fresh' }),
+    );
   });
 
   it('skips the refresh for a current token and sends no token without one', async () => {
     sess.hasSession.mockReturnValue(true);
-    const headers = await authorizedHeaders();
+    const transfer = jest.fn(async (_headers: Record<string, string>) => 'file');
+    await authorizedTransfer(transfer);
     expect(sess.refreshSession).not.toHaveBeenCalled();
-    expect(headers.Authorization).toBeUndefined();
+    expect(transfer.mock.calls[0]?.[0].Authorization).toBeUndefined();
+  });
+
+  it('tries once more after a renewal', async () => {
+    sess.hasSession.mockReturnValue(true);
+    sess.getAccessToken.mockReturnValueOnce('old').mockReturnValueOnce('new');
+    const transfer = jest
+      .fn<Promise<string>, [Record<string, string>]>()
+      .mockRejectedValueOnce(new Error('401'))
+      .mockResolvedValueOnce('file');
+    await expect(authorizedTransfer(transfer)).resolves.toBe('file');
+    expect(transfer.mock.calls.map(([h]) => h.Authorization)).toEqual(['Bearer old', 'Bearer new']);
+  });
+
+  it('throws the failure when there is nothing to renew', async () => {
+    const failing = (): Promise<string> => Promise.reject(new Error('404'));
+    await expect(authorizedTransfer(failing)).rejects.toThrow('404');
+    sess.hasSession.mockReturnValue(true);
+    sess.refreshSession.mockResolvedValue(false);
+    await expect(authorizedTransfer(failing)).rejects.toThrow('404');
   });
 });
 
@@ -412,6 +438,7 @@ describe('request', () => {
     sess.hasSession.mockReturnValue(true);
     sess.refreshSession.mockImplementation(async () => {
       sess.hasSession.mockReturnValue(false);
+      sess.sessionEpoch.mockReturnValue(2);
       return false;
     });
     (global.fetch as jest.Mock).mockResolvedValue(resp(401, JSON.stringify({ error: 'no' })));

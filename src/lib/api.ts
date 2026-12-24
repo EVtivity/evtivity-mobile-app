@@ -4,7 +4,15 @@
 import { API_BASE_URL } from './config';
 import { deviceHeaders } from './device';
 import { getAttestationHeaders } from './attestation';
-import { getAccessToken, isAccessTokenStale, refreshSession, hasSession } from './session';
+import {
+  getAccessToken,
+  hasSession,
+  isAccessTokenStale,
+  refreshSession,
+  replaceTokens,
+  sessionEpoch,
+  type SessionTokens,
+} from './session';
 import { localizeFieldErrors } from './field-errors';
 import { reportContact, reportNoContact } from './connection';
 import { fetchWithTimeout } from './fetch-timeout';
@@ -215,6 +223,9 @@ interface RequestOptions {
   // The access token of a session the phone has already ended (the goodbye of
   // a sign-out): sent as it is, never renewed.
   token?: string;
+  // The change ends every session of the driver and answers with a new one for
+  // this phone, which is stored. An older server answers without tokens.
+  renewsSession?: boolean;
   signal?: AbortSignal;
 }
 
@@ -230,11 +241,54 @@ async function baseHeaders(includeAuth: boolean): Promise<Record<string, string>
   return headers;
 }
 
-// Headers of an authenticated request made outside the JSON client (a file
-// download), after the same proactive refresh of a stale access token.
-export async function authorizedHeaders(): Promise<Record<string, string>> {
-  if (hasSession() && isAccessTokenStale()) await refreshSession();
-  return baseHeaders(true);
+type Step = <T>(step: Promise<T>) => Promise<T>;
+
+/**
+ * Ties a request to the session it starts in. Every wait of the request goes
+ * through the returned step, which goes on only while that session lasts.
+ * After a sign-out, or a sign-in of somebody else, the request ends as signed
+ * out: it is not sent again, and its answer reaches nobody. A request that
+ * starts without a session is tied to none.
+ */
+function tiedToSession(): Step {
+  const mine = hasSession() ? sessionEpoch() : null;
+  const check = (): void => {
+    if (mine != null && mine !== sessionEpoch()) {
+      throw new ApiError(401, { error: 'Signed out', code: 'UNAUTHORIZED' });
+    }
+  };
+  return (step) =>
+    step.then(
+      (value) => {
+        check();
+        return value;
+      },
+      (err: unknown) => {
+        check();
+        throw err;
+      },
+    );
+}
+
+/**
+ * Runs an authenticated transfer outside the JSON client (a file download) in
+ * the session it starts in. A failure (an access token that expired on the way
+ * answers 401) is tried once more after a renewal.
+ */
+export async function authorizedTransfer<T>(
+  transfer: (headers: Record<string, string>) => Promise<T>,
+): Promise<T> {
+  const step = tiedToSession();
+  if (hasSession() && isAccessTokenStale()) await step(refreshSession());
+  const run = async (): Promise<T> => step(transfer(await step(baseHeaders(true))));
+  try {
+    return await run();
+  } catch (err) {
+    // Never renews the session of the next driver: ends here when this one is over.
+    await step(Promise.resolve());
+    if (!hasSession() || !(await step(refreshSession()))) throw err;
+    return run();
+  }
 }
 
 // A read gives up sooner than a write: a start or a stop waits for the charger.
@@ -251,10 +305,13 @@ async function request<T>(path: string, opts: RequestOptions = {}): Promise<T> {
   const method = opts.method ?? 'GET';
   const needsAuth = opts.auth !== false && opts.token == null;
 
+  const asked = sessionEpoch();
+  const step: Step = needsAuth ? tiedToSession() : (wait) => wait;
+
   // Proactively refresh a stale access token before the call rather than
   // eating a guaranteed 401 round-trip.
   if (needsAuth && hasSession() && isAccessTokenStale()) {
-    await refreshSession();
+    await step(refreshSession());
   }
 
   // Produce the attestation token once before sending. Pre-auth endpoints do
@@ -262,7 +319,7 @@ async function request<T>(path: string, opts: RequestOptions = {}): Promise<T> {
   const attestHeaders = opts.attest === true ? await getAttestationHeaders() : undefined;
 
   const send = async (): Promise<{ res: Response; text: string }> => {
-    const headers = await baseHeaders(needsAuth);
+    const headers = await step(baseHeaders(needsAuth));
     if (opts.token != null) headers.Authorization = `Bearer ${opts.token}`;
     if (attestHeaders != null) Object.assign(headers, attestHeaders);
     if (opts.body !== undefined) headers['Content-Type'] = 'application/json';
@@ -283,15 +340,14 @@ async function request<T>(path: string, opts: RequestOptions = {}): Promise<T> {
     }
   };
 
-  let { res, text } = await send();
+  let { res, text } = await step(send());
 
   // One reactive refresh-and-retry on 401 for authenticated calls.
   if (res.status === 401 && needsAuth && hasSession()) {
-    const refreshed = await refreshSession();
-    if (refreshed) ({ res, text } = await send());
     // The renewal got no answer, so nobody refused the session: this is a lost
-    // connection, not a 401.
-    else if (hasSession()) throw networkError();
+    // connection, not a 401. A refusal ends it, and this request with it.
+    if (!(await step(refreshSession()))) throw networkError();
+    ({ res, text } = await step(send()));
   }
 
   const data = text.length > 0 ? safeJson(text) : undefined;
@@ -307,6 +363,12 @@ async function request<T>(path: string, opts: RequestOptions = {}): Promise<T> {
     throw err;
   }
   reportContact();
+  if (opts.renewsSession === true) {
+    const { token, refreshToken, expiresIn } = data as Partial<SessionTokens>;
+    if (token != null && refreshToken != null && expiresIn != null) {
+      await step(replaceTokens({ token, refreshToken, expiresIn }, asked));
+    }
+  }
   return data as T;
 }
 
@@ -333,17 +395,13 @@ export const api = {
   post: <T>(
     path: string,
     body?: unknown,
-    opts?: { auth?: boolean; attest?: boolean; token?: string },
-  ): Promise<T> =>
-    request<T>(path, {
-      method: 'POST',
-      body,
-      ...(opts?.auth === false ? { auth: false } : {}),
-      ...(opts?.attest === true ? { attest: true } : {}),
-      ...(opts?.token != null ? { token: opts.token } : {}),
-    }),
-  patch: <T>(path: string, body?: unknown): Promise<T> =>
-    request<T>(path, { method: 'PATCH', body }),
+    opts?: Pick<RequestOptions, 'auth' | 'attest' | 'token' | 'renewsSession'>,
+  ): Promise<T> => request<T>(path, { method: 'POST', body, ...opts }),
+  patch: <T>(
+    path: string,
+    body?: unknown,
+    opts?: Pick<RequestOptions, 'renewsSession'>,
+  ): Promise<T> => request<T>(path, { method: 'PATCH', body, ...opts }),
   put: <T>(path: string, body?: unknown): Promise<T> => request<T>(path, { method: 'PUT', body }),
   del: <T>(path: string, body?: unknown, opts?: { token: string }): Promise<T> =>
     request<T>(path, { method: 'DELETE', body, ...opts }),

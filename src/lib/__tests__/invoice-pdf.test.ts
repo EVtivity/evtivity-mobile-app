@@ -3,9 +3,6 @@
 
 const mockDownload = jest.fn();
 const mockShare = jest.fn();
-const mockHeaders = jest.fn();
-const mockHasSession = jest.fn();
-const mockRefresh = jest.fn();
 
 jest.mock('expo-file-system', () => {
   class File {
@@ -25,12 +22,8 @@ jest.mock('expo-sharing', () => ({
 jest.mock('@/lib/config', () => ({ API_BASE_URL: 'https://api.example.com' }));
 
 jest.mock('@/lib/api', () => ({
-  authorizedHeaders: () => mockHeaders(),
-}));
-
-jest.mock('@/lib/session', () => ({
-  hasSession: () => mockHasSession(),
-  refreshSession: () => mockRefresh(),
+  authorizedTransfer: (run: (h: Record<string, string>) => unknown) =>
+    run({ Authorization: 'Bearer t1' }),
 }));
 
 import { shareInvoicePdf } from '@/lib/invoice-pdf';
@@ -39,9 +32,6 @@ const INVOICE = { id: 'inv_1', invoiceNumber: 'INV-2026-0001' };
 
 beforeEach(() => {
   jest.clearAllMocks();
-  mockHeaders.mockResolvedValue({ Authorization: 'Bearer t1' });
-  mockHasSession.mockReturnValue(true);
-  mockRefresh.mockResolvedValue(true);
   mockShare.mockResolvedValue(undefined);
 });
 
@@ -67,31 +57,9 @@ describe('shareInvoicePdf', () => {
     });
   });
 
-  it('retries once after a session refresh when the download fails', async () => {
-    mockDownload
-      .mockRejectedValueOnce(new Error('UnableToDownload 401'))
-      .mockResolvedValueOnce({ uri: 'file:///cache/INV-2026-0001.pdf' });
-    mockHeaders
-      .mockResolvedValueOnce({ Authorization: 'Bearer old' })
-      .mockResolvedValueOnce({ Authorization: 'Bearer new' });
-
-    await shareInvoicePdf(INVOICE);
-
-    expect(mockRefresh).toHaveBeenCalledTimes(1);
-    expect(mockDownload).toHaveBeenCalledTimes(2);
-    expect((mockDownload.mock.calls[1] as unknown[])[2]).toEqual({
-      headers: { Authorization: 'Bearer new' },
-      idempotent: true,
-    });
-    expect(mockShare).toHaveBeenCalledTimes(1);
-  });
-
-  it('throws without sharing when the refresh fails', async () => {
+  it('throws without sharing when the download fails', async () => {
     mockDownload.mockRejectedValue(new Error('UnableToDownload 404'));
-    mockRefresh.mockResolvedValue(false);
-
     await expect(shareInvoicePdf(INVOICE)).rejects.toThrow('UnableToDownload 404');
-    expect(mockDownload).toHaveBeenCalledTimes(1);
     expect(mockShare).not.toHaveBeenCalled();
   });
 });

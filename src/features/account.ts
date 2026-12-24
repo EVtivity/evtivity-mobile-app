@@ -4,7 +4,6 @@
 import { useQuery, useInfiniteQuery, useMutation, useQueryClient } from '@tanstack/react-query';
 import { api } from '@/lib/api';
 import { useAuth } from '@/lib/auth';
-import { setSession } from '@/lib/session';
 import { registerPushToken } from '@/lib/push';
 import type { MfaFactorState } from '@/lib/mfa';
 import type { PriceDisplay } from '@/lib/price-display';
@@ -155,8 +154,9 @@ export function useMfaConfirm() {
       const reply = await api.post<{ success: true; recoveryCodes?: string[] } & NewSessionReply>(
         '/v1/portal/driver/mfa/confirm',
         input,
+        { renewsSession: true },
       );
-      await adoptNewSession(reply);
+      registerPushInNewSession(reply);
       return reply;
     },
     onSuccess: () => {
@@ -361,29 +361,14 @@ export function useRenameRfidToken() {
 /** A reply of a change that ends every session and returns a new one for this device. */
 interface NewSessionReply {
   token?: string;
-  refreshToken?: string;
-  expiresIn?: number;
 }
 
 /**
- * Keeps this device signed in after a change that ended every session of the
- * driver (password change, MFA turned on): stores the new tokens, then
- * registers the push token again, since ending the sessions deleted it. An
- * older server answers without tokens and keeps the session.
+ * Registers the push token again after a change that ended every session of
+ * the driver, since that deleted it. api.ts has stored the new session.
  */
-export async function adoptNewSession(reply: NewSessionReply): Promise<void> {
-  if (
-    typeof reply.token !== 'string' ||
-    typeof reply.refreshToken !== 'string' ||
-    typeof reply.expiresIn !== 'number'
-  ) {
-    return;
-  }
-  await setSession({
-    token: reply.token,
-    refreshToken: reply.refreshToken,
-    expiresIn: reply.expiresIn,
-  });
+function registerPushInNewSession(reply: NewSessionReply): void {
+  if (reply.token == null) return;
   void registerPushToken({ force: true, askPermission: false }).catch(() => undefined);
 }
 
@@ -394,8 +379,10 @@ interface ChangePasswordReply extends NewSessionReply {
 export function useChangePassword() {
   return useMutation({
     mutationFn: async (input: { currentPassword: string; newPassword: string }) => {
-      const reply = await api.patch<ChangePasswordReply>('/v1/portal/driver/password', input);
-      await adoptNewSession(reply);
+      const reply = await api.patch<ChangePasswordReply>('/v1/portal/driver/password', input, {
+        renewsSession: true,
+      });
+      registerPushInNewSession(reply);
       return reply;
     },
   });

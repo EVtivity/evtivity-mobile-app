@@ -21,13 +21,10 @@ jest.mock('@/lib/session', () => {
   };
   return {
     sessionEpoch: () => epoch,
-    isAccessTokenStale: jest.fn(() => false),
-    getAccessToken: jest.fn(() => 'a'),
-    renewTokens: jest.fn(),
+    farewellTokens: jest.fn(async () => ({ token: 'a', refreshToken: 'r' })),
     loadSession: jest.fn(),
     setSession: jest.fn(next),
     clearSession: jest.fn(next),
-    getRefreshToken: jest.fn(),
     setOnLogout: jest.fn(),
     setOnRenew: jest.fn(),
   };
@@ -51,9 +48,7 @@ type SessionMock = {
   loadSession: jest.Mock;
   setSession: jest.Mock;
   clearSession: jest.Mock;
-  isAccessTokenStale: jest.Mock;
-  renewTokens: jest.Mock;
-  getRefreshToken: jest.Mock;
+  farewellTokens: jest.Mock;
   setOnLogout: jest.Mock;
   setOnRenew: jest.Mock;
 };
@@ -360,7 +355,6 @@ describe('logout', () => {
 
   it('removes the push token, then ends the session on the server', async () => {
     const m = load();
-    m.session.getRefreshToken.mockReturnValue('r');
     await m.auth.useAuth.getState().logout();
     expect(m.session.clearSession).toHaveBeenCalled();
     expect(m.auth.useAuth.getState().status).toBe('unauthenticated');
@@ -376,7 +370,6 @@ describe('logout', () => {
 
   it('never waits for the server', async () => {
     const m = load();
-    m.session.getRefreshToken.mockReturnValue('r');
     m.push.unregisterPushToken.mockReturnValue(new Promise(() => undefined));
     await m.auth.useAuth.getState().logout();
     expect(m.session.clearSession).toHaveBeenCalled();
@@ -385,7 +378,6 @@ describe('logout', () => {
 
   it('tolerates push and server failures', async () => {
     const m = load();
-    m.session.getRefreshToken.mockReturnValue('r');
     m.push.takePushRegistration.mockRejectedValue(new Error('keychain'));
     m.api.post.mockRejectedValue(new Error('server down'));
     await m.auth.useAuth.getState().logout();
@@ -400,34 +392,9 @@ describe('logout', () => {
     expect(m.api.post).toHaveBeenCalledTimes(2);
   });
 
-  it('ends an expired access token with renewed tokens, never stored', async () => {
+  it('skips the server call when there is no session to end', async () => {
     const m = load();
-    m.session.getRefreshToken.mockReturnValue('r');
-    m.session.isAccessTokenStale.mockReturnValue(true);
-    m.session.renewTokens.mockResolvedValue({ token: 'a2', refreshToken: 'r2', expiresIn: 900 });
-    await m.auth.useAuth.getState().logout();
-    await settled();
-    expect(m.session.setSession).not.toHaveBeenCalled();
-    expect(m.api.post).toHaveBeenCalledWith(
-      '/v1/portal/auth/logout',
-      { refreshToken: 'r2' },
-      { token: 'a2' },
-    );
-  });
-
-  it.each([null, 'refused'])('stops when the renewal gives %p', async (renewed) => {
-    const m = load();
-    m.session.getRefreshToken.mockReturnValue('r');
-    m.session.isAccessTokenStale.mockReturnValue(true);
-    m.session.renewTokens.mockResolvedValue(renewed);
-    await m.auth.useAuth.getState().logout();
-    await settled();
-    expect(m.api.post).not.toHaveBeenCalled();
-  });
-
-  it('skips the server call when there is no session', async () => {
-    const m = load();
-    m.session.getRefreshToken.mockReturnValue(null);
+    m.session.farewellTokens.mockResolvedValue(null);
     await m.auth.useAuth.getState().logout();
     await settled();
     expect(m.api.post).not.toHaveBeenCalled();
