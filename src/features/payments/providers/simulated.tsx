@@ -2,20 +2,21 @@
 // SPDX-License-Identifier: BUSL-1.1
 
 import React from 'react';
-import { ScrollView, View } from 'react-native';
+import { View } from 'react-native';
 import { useTranslation } from 'react-i18next';
-import { CreditCard } from '@/components/icons';
-import { Badge, Button, ListRow, Sheet, Text } from '@/components/ui';
+import { Button, Field, Sheet, Text } from '@/components/ui';
 import { api } from '@/lib/api';
 import type { ClientConfig } from '@/lib/payment-provider';
 import {
-  formatTestCardNumber,
+  digitsOf,
+  formatCardNumber,
+  formatExpiry,
+  isCardNumber,
+  isOpenExpiry,
   parseSimulatedChallenge,
   parseSimulatedTestCards,
-  simulatedScenarioLabelKey,
   type SimulatedTestCard,
 } from '@/lib/simulated-cards';
-import { hsl } from '@/lib/theme';
 import {
   newSetupAttemptId,
   submitMethodSetup,
@@ -24,10 +25,11 @@ import {
 } from '../api';
 import type { AddCardResult, MobilePaymentModule } from '../registry';
 
-// The test payment provider. No card data is entered: the driver picks one of
-// the allowlisted test card numbers the setup session lists, and the number
-// decides the outcome (approve, decline, challenge, ...). A card that requires
-// authentication returns a challenge the driver approves or fails here.
+// The test payment provider. Its card form works like a real one, so a driver can
+// type a real card into it: only a number from the test card list of the setup
+// session ever leaves the form (the number decides the outcome), and the
+// expiration date and the CVC never do. A card that requires authentication
+// returns a challenge the driver approves or fails here.
 
 const PROVIDER_ID = 'simulated';
 
@@ -47,7 +49,7 @@ type Prompt =
 
 interface Prompts {
   prompt: Prompt | null;
-  /** Shows the test card list; resolves the chosen number, or null when dismissed. */
+  /** Shows the card form; resolves the typed test card number, or null when dismissed. */
   chooseCard(cards: SimulatedTestCard[]): Promise<string | null>;
   /** Shows the authentication challenge; resolves the outcome, or null when dismissed. */
   challenge(): Promise<ChallengeOutcome | null>;
@@ -106,13 +108,86 @@ function SimulatedProvider({
   return <PromptsContext.Provider value={value}>{children}</PromptsContext.Provider>;
 }
 
-function TestModeNotice(): React.JSX.Element {
+interface CardFormErrors {
+  number?: string;
+  expiry?: string;
+  cvc?: string;
+}
+
+function CardForm({
+  cards,
+  onSubmit,
+}: {
+  cards: SimulatedTestCard[];
+  onSubmit: (number: string) => void;
+}): React.JSX.Element {
   const { t } = useTranslation();
+  const [number, setNumber] = React.useState('');
+  const [expiry, setExpiry] = React.useState('');
+  const [cvc, setCvc] = React.useState('');
+  const [errors, setErrors] = React.useState<CardFormErrors>({});
+
+  const save = (): void => {
+    const digits = digitsOf(number);
+    const next: CardFormErrors = {};
+    if (!isCardNumber(digits)) next.number = t('payments.cardNumberInvalid');
+    if (!isOpenExpiry(expiry)) next.expiry = t('payments.expiryInvalid');
+    if (cvc.length < 3) next.cvc = t('payments.cvcInvalid');
+    // Not a test card: declined here, so the number is never sent.
+    if (Object.keys(next).length === 0 && !cards.some((card) => card.number === digits)) {
+      next.number = t('payments.cardDeclined');
+    }
+    setErrors(next);
+    if (Object.keys(next).length === 0) onSubmit(digits);
+  };
+
+  // Autofill is off, so the phone offers no saved real card.
+  const common = {
+    keyboardType: 'number-pad',
+    autoComplete: 'off',
+    textContentType: 'none',
+    importantForAutofill: 'no',
+  } as const;
   return (
-    <View className="gap-2">
-      <Badge label={t('payments.testMode')} variant="warning" />
-      <Text variant="muted">{t('payments.testModeHint')}</Text>
-    </View>
+    <>
+      <Field
+        {...common}
+        testID="card-number"
+        accessibilityLabel={t('payments.cardNumber')}
+        label={t('payments.cardNumber')}
+        placeholder="1234 1234 1234 1234"
+        value={number}
+        onChangeText={(value) => setNumber(formatCardNumber(value))}
+        error={errors.number}
+      />
+      <View className="flex-row gap-4">
+        <View className="flex-1">
+          <Field
+            {...common}
+            testID="card-expiry"
+            accessibilityLabel={t('payments.expiry')}
+            label={t('payments.expiry')}
+            placeholder={t('payments.expiryPlaceholder')}
+            value={expiry}
+            onChangeText={(value) => setExpiry(formatExpiry(value))}
+            error={errors.expiry}
+          />
+        </View>
+        <View className="flex-1">
+          <Field
+            {...common}
+            testID="card-cvc"
+            accessibilityLabel={t('payments.cvc')}
+            label={t('payments.cvc')}
+            placeholder="123"
+            value={cvc}
+            onChangeText={(value) => setCvc(digitsOf(value).slice(0, 4))}
+            error={errors.cvc}
+          />
+        </View>
+      </View>
+      <Button testID="card-save" title={t('common.save')} onPress={save} />
+    </>
   );
 }
 
@@ -128,23 +203,8 @@ function SimulatedOverlay(): React.JSX.Element | null {
       prompt.resolve(number);
     };
     return (
-      <Sheet visible onClose={prompts.dismiss} title={t('payments.testCardsTitle')}>
-        <TestModeNotice />
-        <ScrollView className="max-h-96">
-          {prompt.cards.map((card) => {
-            const key = simulatedScenarioLabelKey(card.scenario);
-            return (
-              <ListRow
-                key={card.number}
-                testID={`simulated-card-${card.number}`}
-                left={<CreditCard size={20} color={hsl('foreground')} />}
-                title={key != null ? t(key) : card.label}
-                subtitle={formatTestCardNumber(card.number)}
-                onPress={() => choose(card.number)}
-              />
-            );
-          })}
-        </ScrollView>
+      <Sheet visible onClose={prompts.dismiss} title={t('payments.addCard')}>
+        <CardForm cards={prompt.cards} onSubmit={choose} />
       </Sheet>
     );
   }
@@ -155,7 +215,6 @@ function SimulatedOverlay(): React.JSX.Element | null {
   };
   return (
     <Sheet visible onClose={prompts.dismiss} title={t('payments.challengeTitle')}>
-      <TestModeNotice />
       <Text>{t('payments.challengeMessage')}</Text>
       <Button
         testID="simulated-challenge-approve"
@@ -172,7 +231,7 @@ function SimulatedOverlay(): React.JSX.Element | null {
   );
 }
 
-// Starts the setup, lets the driver pick a test card, saves it through
+// Starts the setup, lets the driver type a test card, saves it through
 // setup/submit and, for a card that requires authentication, sends the
 // challenge result through setup/details with the same attempt id. Returns
 // 'cancelled' when the driver dismisses a sheet, throws on a failure (a

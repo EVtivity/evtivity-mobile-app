@@ -10,25 +10,9 @@ import type { ClientConfig } from './payment-provider';
 
 export interface SimulatedTestCard {
   number: string;
-  /** English label from the server, shown when the app has no translation for the scenario. */
   label: string;
   scenario: string;
 }
-
-/** Scenarios this build has translated labels for (payments.testScenario.*). */
-export const SIMULATED_SCENARIOS: readonly string[] = [
-  'approve',
-  'decline',
-  'nofunds',
-  'chargefail',
-  'action',
-  'partial',
-  'capfail',
-  'adjfail',
-  'refundfail',
-  'dispute',
-  'random',
-];
 
 function isTestCard(value: unknown): value is SimulatedTestCard {
   if (value == null || typeof value !== 'object') return false;
@@ -52,14 +36,46 @@ export function parseSimulatedTestCards(config: ClientConfig): SimulatedTestCard
   }));
 }
 
-/** i18n key of a scenario label, or null for a scenario this build does not know. */
-export function simulatedScenarioLabelKey(scenario: string): string | null {
-  return SIMULATED_SCENARIOS.includes(scenario) ? `payments.testScenario.${scenario}` : null;
+/** The digits of a typed value, without spaces or other characters. */
+export function digitsOf(value: string): string {
+  return value.replace(/\D/g, '');
 }
 
-/** Groups a card number in blocks of four for display. */
-export function formatTestCardNumber(number: string): string {
-  return number.replace(/(.{4})(?=.)/g, '$1 ');
+/** Groups a typed card number in blocks of four, at most 19 digits. */
+export function formatCardNumber(value: string): string {
+  return digitsOf(value)
+    .slice(0, 19)
+    .replace(/(.{4})(?=.)/g, '$1 ');
+}
+
+/** Formats a typed expiration date as `MM / YY`; a first digit above 1 is a month below 10. */
+export function formatExpiry(value: string): string {
+  let digits = digitsOf(value);
+  if (/^[2-9]/.test(digits)) digits = `0${digits}`;
+  digits = digits.slice(0, 4);
+  return digits.length > 2 ? `${digits.slice(0, 2)} / ${digits.slice(2)}` : digits;
+}
+
+/** Whether the number has the length and the check digit (Luhn) of a card number. */
+export function isCardNumber(digits: string): boolean {
+  if (digits.length < 13 || digits.length > 19) return false;
+  let sum = 0;
+  for (let i = 0; i < digits.length; i++) {
+    const digit = Number(digits[digits.length - 1 - i]);
+    const doubled = i % 2 === 1 ? digit * 2 : digit;
+    sum += doubled > 9 ? doubled - 9 : doubled;
+  }
+  return sum % 10 === 0;
+}
+
+/** Whether `MM / YY` is a real month that has not ended yet. */
+export function isOpenExpiry(value: string, now: Date = new Date()): boolean {
+  const digits = digitsOf(value);
+  if (digits.length !== 4) return false;
+  const month = Number(digits.slice(0, 2));
+  const year = 2000 + Number(digits.slice(2));
+  if (month < 1 || month > 12) return false;
+  return new Date(year, month, 1) > now;
 }
 
 /** The method id of a simulated card setup challenge, or null when the action is not one. */

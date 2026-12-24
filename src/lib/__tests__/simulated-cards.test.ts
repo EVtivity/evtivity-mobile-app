@@ -2,10 +2,12 @@
 // SPDX-License-Identifier: BUSL-1.1
 
 import {
-  formatTestCardNumber,
+  formatCardNumber,
+  formatExpiry,
+  isCardNumber,
+  isOpenExpiry,
   parseSimulatedChallenge,
   parseSimulatedTestCards,
-  simulatedScenarioLabelKey,
 } from '@/lib/simulated-cards';
 
 describe('parseSimulatedTestCards', () => {
@@ -46,20 +48,33 @@ describe('parseSimulatedTestCards', () => {
   });
 });
 
-describe('simulatedScenarioLabelKey', () => {
-  it('names the translation of a known scenario', () => {
-    expect(simulatedScenarioLabelKey('action')).toBe('payments.testScenario.action');
+describe('card form values', () => {
+  it('groups the number in blocks of four and drops other characters', () => {
+    expect(formatCardNumber('4242424242424242')).toBe('4242 4242 4242 4242');
+    expect(formatCardNumber('4242-42a')).toBe('4242 42');
+    expect(formatCardNumber('1'.repeat(25)).replace(/ /g, '')).toHaveLength(19);
   });
 
-  it('is null for a scenario this build does not know', () => {
-    expect(simulatedScenarioLabelKey('future')).toBeNull();
+  it('formats a typed expiration date', () => {
+    expect(formatExpiry('5')).toBe('05');
+    expect(formatExpiry('12')).toBe('12');
+    expect(formatExpiry('123')).toBe('12 / 3');
+    expect(formatExpiry('12 / 345')).toBe('12 / 34');
   });
-});
 
-describe('formatTestCardNumber', () => {
-  it('groups the number in blocks of four', () => {
-    expect(formatTestCardNumber('4242424242424242')).toBe('4242 4242 4242 4242');
-    expect(formatTestCardNumber('424242')).toBe('4242 42');
+  it('checks the length and the check digit of a card number', () => {
+    expect(isCardNumber('4242424242424242')).toBe(true);
+    expect(isCardNumber('378282246310005')).toBe(true);
+    expect(isCardNumber('4242424242424241')).toBe(false);
+    expect(isCardNumber('424242424242')).toBe(false);
+  });
+
+  it('accepts an expiration date until the end of its month', () => {
+    const now = new Date(2026, 11, 23);
+    expect(isOpenExpiry('12 / 26', now)).toBe(true);
+    expect(isOpenExpiry('11 / 26', now)).toBe(false);
+    expect(isOpenExpiry('13 / 27', now)).toBe(false);
+    expect(isOpenExpiry('12 / 2', now)).toBe(false);
   });
 });
 
