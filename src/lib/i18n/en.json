@@ -148,7 +148,8 @@
     "stopMessage": "This will end your active charging session.",
     "stopped": "Charging stopped",
     "scanQr": "Scan QR Code",
-    "idleSession": "Plugged in, not charging"
+    "idleSession": "Plugged in, not charging",
+    "greetingPlain": "Hi"
   },
   "homeCards": {
     "title": "Home Screen",

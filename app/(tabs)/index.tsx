@@ -142,9 +142,10 @@ export default function HomeScreen(): React.JSX.Element {
 
       <View className="mb-1 mt-1 gap-0.5">
         <Text variant="display" className="text-white">
-          {firstName !== '' ? t('home.greeting', { name: firstName }) : t('home.readyToCharge')}
+          {firstName !== '' ? t('home.greeting', { name: firstName }) : t('home.greetingPlain')}
         </Text>
-        {firstName !== '' ? (
+        {/* Only when the app knows that nothing is charging. */}
+        {active.data?.length === 0 ? (
           <Text variant="muted" className="text-white/70">
             {t('home.readyToCharge')}
           </Text>

@@ -148,7 +148,8 @@
     "stopMessage": "這將結束您進行中的充電工作階段。",
     "stopped": "充電已停止",
     "scanQr": "掃描 QR Code",
-    "idleSession": "已插入，未充電"
+    "idleSession": "已插入，未充電",
+    "greetingPlain": "您好"
   },
   "homeCards": {
     "title": "主畫面",

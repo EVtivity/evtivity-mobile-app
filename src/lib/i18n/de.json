@@ -148,7 +148,8 @@
     "stopMessage": "Dies beendet deinen aktiven Ladevorgang.",
     "stopped": "Ladevorgang beendet",
     "scanQr": "QR-Code scannen",
-    "idleSession": "Eingesteckt, lädt nicht"
+    "idleSession": "Eingesteckt, lädt nicht",
+    "greetingPlain": "Hallo"
   },
   "homeCards": {
     "title": "Startbildschirm",

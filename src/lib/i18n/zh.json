@@ -148,7 +148,8 @@
     "stopMessage": "此操作将结束您当前的充电会话。",
     "stopped": "充电已停止",
     "scanQr": "扫描二维码",
-    "idleSession": "已插入，未充电"
+    "idleSession": "已插入，未充电",
+    "greetingPlain": "您好"
   },
   "homeCards": {
     "title": "主屏幕",

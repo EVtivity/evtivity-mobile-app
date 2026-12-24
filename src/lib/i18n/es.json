@@ -148,7 +148,8 @@
     "stopMessage": "Esto finalizará su sesión de carga activa.",
     "stopped": "Carga detenida",
     "scanQr": "Escanear código QR",
-    "idleSession": "Conectado, sin cargar"
+    "idleSession": "Conectado, sin cargar",
+    "greetingPlain": "Hola"
   },
   "homeCards": {
     "title": "Pantalla de inicio",
