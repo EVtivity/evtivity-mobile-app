@@ -5,6 +5,7 @@ import React from 'react';
 import { View } from 'react-native';
 import Svg, { Rect, Line, Text as SvgText } from 'react-native-svg';
 import { hsl } from '@/lib/theme';
+import { formatNumber, formatTime } from '@/lib/format';
 import type { PopularTime } from '@/features/location';
 
 const PAD = { left: 30, right: 10, top: 12, bottom: 22 };
@@ -67,7 +68,7 @@ export function PopularTimesChart({
                   textAnchor="end"
                   fontFamily="Inter_500Medium"
                 >
-                  {v % 1 === 0 ? v.toFixed(0) : v.toFixed(1)}
+                  {formatNumber(v, 1, 0)}
                 </SvgText>
               </React.Fragment>
             );
@@ -101,7 +102,7 @@ export function PopularTimesChart({
               textAnchor={i === 0 ? 'start' : i === HOUR_TICKS.length - 1 ? 'end' : 'middle'}
               fontFamily="Inter_500Medium"
             >
-              {`${h}:00`}
+              {formatTime(new Date(2024, 0, 1, h))}
             </SvgText>
           ))}
         </Svg>

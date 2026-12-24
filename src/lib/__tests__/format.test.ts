@@ -17,7 +17,12 @@ import {
   formatDistance,
   formatStationDistance,
   formatMonth,
-  NA,
+  formatFlatPrice,
+  formatMonthDay,
+  formatNumber,
+  formatPercent,
+  formatTime,
+  formatWeekday,
 } from '@/lib/format';
 
 // Same cases as packages/lib/src/__tests__/currency.test.ts in the CSMS, so the
@@ -81,6 +86,8 @@ describe('uiLocale', () => {
     expect(uiLocale()).toBe('de');
     expect(formatCurrency(1250, 'EUR')).toBe('12,50\u00a0€');
     expect(formatUnitPrice(0.2561, 'EUR')).toBe('0,2561\u00a0€');
+    // eslint-disable-next-line import/no-named-as-default-member -- as above.
+    await i18next.changeLanguage('en');
   });
 });
 
@@ -146,14 +153,14 @@ describe('formatRelative', () => {
   it('returns n/a for an unparseable value', () => {
     expect(formatRelative('nope')).toBe('n/a');
   });
-  it('reports seconds', () => {
-    expect(formatRelative(ago(5_000))).toMatch(/\ds ago/);
+  it('reports a moment ago', () => {
+    expect(formatRelative(ago(5_000))).toBe('just now');
   });
   it('reports minutes', () => {
-    expect(formatRelative(ago(5 * 60_000))).toMatch(/\dm ago/);
+    expect(formatRelative(ago(5 * 60_000))).toBe('5 min ago');
   });
   it('reports hours', () => {
-    expect(formatRelative(ago(5 * 3_600_000))).toMatch(/\dh ago/);
+    expect(formatRelative(ago(5 * 3_600_000))).toBe('5 h ago');
   });
   it('falls back to an absolute date past a day', () => {
     expect(formatRelative(ago(3 * 86_400_000))).not.toMatch(/ago/);
@@ -231,6 +238,8 @@ describe('formatStationDistance', () => {
 });
 
 describe('formatMonth', () => {
+  // eslint-disable-next-line import/no-named-as-default-member -- as above.
+  beforeAll(() => i18next.changeLanguage('en'));
   it('formats a long month with year by default', () => {
     expect(formatMonth('2026-01')).toBe('January 2026');
   });
@@ -242,8 +251,49 @@ describe('formatMonth', () => {
   });
 });
 
-describe('NA', () => {
-  it('is the shared not-available token', () => {
-    expect(NA).toBe('n/a');
+describe('formats of the app language', () => {
+  const at = '2026-12-09T17:05:00';
+
+  // Every language with its own words and order, and never US English beside them.
+  it.each([
+    ['en', 'Dec 9, 2026, 5:05 PM', 'Dec 9, 2026', '5:05 PM', 'December 2026', 'Dec 31'],
+    ['de', '9. Dez. 2026, 17:05', '9. Dez. 2026', '17:05', 'Dezember 2026', '31. Dez.'],
+    ['es', '9 dic 2026, 17:05', '9 dic 2026', '17:05', 'diciembre de 2026', '31 dic'],
+    ['zh', '2026年12月9日 17:05', '2026年12月9日', '17:05', '2026年12月', '12月31日'],
+    ['zh-TW', '2026年12月9日 下午5:05', '2026年12月9日', '下午5:05', '2026年12月', '12月31日'],
+  ])('writes dates and times in %s', async (lng, dateTime, date, time, month, day) => {
+    // eslint-disable-next-line import/no-named-as-default-member -- as above.
+    await i18next.changeLanguage(lng);
+    const plain = (s: string): string => s.replace(/[\u202f\u00a0]/g, ' ');
+    expect(plain(formatDateTime(at))).toBe(dateTime);
+    expect(formatDate(at)).toBe(date);
+    expect(plain(formatTime(at))).toBe(time);
+    expect(formatMonth('2026-12')).toBe(month);
+    expect(formatMonthDay('12-31')).toBe(day);
+  });
+
+  it.each([
+    ['en', '29.05 kWh', '7.4 kW', '1,234.5', '$10.00'],
+    ['de', '29,05 kWh', '7,4 kW', '1.234,5', '10,00 $'],
+    ['es', '29,05 kWh', '7,4 kW', '1234,5', '10,00 US$'],
+  ])('writes numbers in %s', async (lng, energy, power, number, price) => {
+    // eslint-disable-next-line import/no-named-as-default-member -- as above.
+    await i18next.changeLanguage(lng);
+    expect(formatEnergyWh(29_050)).toBe(energy);
+    expect(formatPowerKw(7.4)).toBe(power);
+    expect(formatNumber(1234.5, 1)).toBe(number);
+    expect(formatFlatPrice(9.999, 'USD').replace('\u00a0', ' ')).toBe(price);
+    expect(formatPercent(79.6)).toBe('80%');
+  });
+
+  it('names a day of the week and the words of the language', async () => {
+    // eslint-disable-next-line import/no-named-as-default-member -- as above.
+    await i18next.init({
+      lng: 'de',
+      resources: { de: { translation: { common: { na: 'k.A.', justNow: 'gerade eben' } } } },
+    });
+    expect(formatWeekday(at)).toBe('Mi., 9.');
+    expect(formatDate(null)).toBe('k.A.');
+    expect(formatRelative(new Date().toISOString())).toBe('gerade eben');
   });
 });

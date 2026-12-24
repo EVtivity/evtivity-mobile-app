@@ -19,9 +19,18 @@
     "search": "搜尋",
     "somethingWrong": "發生錯誤",
     "offline": "無法連線至伺服器，請檢查您的網路連線。",
-    "offlineTitle": "連線問題",
     "amountInclTax": "{{amount}}（含稅）",
-    "confirmIdentity": "請使用密碼或第二重驗證確認此變更，然後再試一次。"
+    "confirmIdentity": "請使用密碼或第二重驗證確認此變更，然後再試一次。",
+    "offlineSince": "已離線。更新於 {{time}}。",
+    "offlineNoData": "已離線。無法連線至伺服器。",
+    "durationHours": "{{h}}小時{{m}}分",
+    "durationMinutes": "{{m}}分鐘",
+    "justNow": "剛剛",
+    "minutesAgo": "{{n}}分鐘前",
+    "hoursAgo": "{{n}}小時前",
+    "pageNotFoundTitle": "找不到頁面",
+    "pageNotFoundBody": "此連結未指向應用程式中的任何頁面。",
+    "goHome": "返回首頁"
   },
   "auth": {
     "signIn": "登入",
@@ -266,7 +275,10 @@
       "limitTime": "時間",
       "limitCost": "費用",
       "limitsEnforced": "達到限制時充電樁會停止充電。"
-    }
+    },
+    "notFoundTitle": "找不到充電樁",
+    "notFoundBody": "沒有編號為 {{station}} 的充電樁。請與充電樁上的編號核對。",
+    "searchCharger": "搜尋充電樁"
   },
   "activity": {
     "title": "紀錄",
@@ -568,7 +580,8 @@
     "challengeFail": "驗證失敗",
     "default": "預設",
     "setDefault": "設為預設",
-    "cardRemoved": "卡片已移除"
+    "cardRemoved": "卡片已移除",
+    "none": "尚未儲存信用卡"
   },
   "paymentProviders": {
     "adyen": {

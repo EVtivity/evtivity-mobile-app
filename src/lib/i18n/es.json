@@ -19,9 +19,18 @@
     "search": "Buscar",
     "somethingWrong": "Algo salió mal",
     "offline": "No se puede conectar con el servidor. Revise su conexión.",
-    "offlineTitle": "Problema de conexión",
     "amountInclTax": "{{amount}} impuestos incluidos",
-    "confirmIdentity": "Confirme este cambio con su contraseña o su segundo factor e inténtelo de nuevo."
+    "confirmIdentity": "Confirme este cambio con su contraseña o su segundo factor e inténtelo de nuevo.",
+    "offlineSince": "Sin conexión. Datos de las {{time}}.",
+    "offlineNoData": "Sin conexión. No se puede acceder al servidor.",
+    "durationHours": "{{h}} h {{m}} min",
+    "durationMinutes": "{{m}} min",
+    "justNow": "ahora mismo",
+    "minutesAgo": "hace {{n}} min",
+    "hoursAgo": "hace {{n}} h",
+    "pageNotFoundTitle": "Página no encontrada",
+    "pageNotFoundBody": "Este enlace no lleva a ninguna página de la aplicación.",
+    "goHome": "Ir al inicio"
   },
   "auth": {
     "signIn": "Iniciar sesión",
@@ -266,7 +275,10 @@
       "limitTime": "Tiempo",
       "limitCost": "Coste",
       "limitsEnforced": "El cargador se detiene al alcanzar un límite."
-    }
+    },
+    "notFoundTitle": "Cargador no encontrado",
+    "notFoundBody": "No hay ningún cargador con el número {{station}}. Compáralo con el número que figura en el cargador.",
+    "searchCharger": "Buscar un cargador"
   },
   "activity": {
     "title": "Actividad",
@@ -568,7 +580,8 @@
     "challengeFail": "Fallar la autenticación",
     "default": "Predeterminada",
     "setDefault": "Predeterminar",
-    "cardRemoved": "Tarjeta eliminada"
+    "cardRemoved": "Tarjeta eliminada",
+    "none": "No hay ninguna tarjeta de crédito guardada"
   },
   "paymentProviders": {
     "adyen": {

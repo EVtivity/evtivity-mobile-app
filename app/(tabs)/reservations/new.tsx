@@ -21,6 +21,7 @@ import {
   useApiErrorToast,
 } from '@/components/ui';
 import { hsl } from '@/lib/theme';
+import { formatTime, formatWeekday } from '@/lib/format';
 import { useCreateReservation } from '@/features/reservations';
 import { useSearchChargers, type SearchStation } from '@/features/charge';
 
@@ -81,15 +82,12 @@ export default function NewReservationScreen(): React.JSX.Element {
 
   const dayLabel = (dayMs: number, index: number): string => {
     if (index === 0) return t('reservations.today');
-    return new Date(dayMs).toLocaleDateString('en-US', { weekday: 'short', day: 'numeric' });
+    return formatWeekday(dayMs);
   };
 
   const slotLabel = (m: number): string => {
     const dayMs = days[dayOffset] ?? 0;
-    return new Date(dayMs + m * MS_PER_MINUTE).toLocaleTimeString('en-US', {
-      hour: 'numeric',
-      minute: '2-digit',
-    });
+    return formatTime(dayMs + m * MS_PER_MINUTE);
   };
 
   const onSubmit = async (): Promise<void> => {

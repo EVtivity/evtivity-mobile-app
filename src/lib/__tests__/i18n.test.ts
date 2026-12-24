@@ -169,7 +169,6 @@ describe('bootstrapLanguage', () => {
   it('shows the server unreachable text in the stored language', async () => {
     storeValues({ 'app.accountLanguage': 'de' });
     await bootstrapLanguage();
-    expect(i18n.t('common.offlineTitle')).toBe('Verbindungsproblem');
     expect(i18n.t('common.offline')).toBe('Server nicht erreichbar. Prüfe deine Verbindung.');
   });
 });

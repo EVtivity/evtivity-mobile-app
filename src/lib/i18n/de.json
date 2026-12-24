@@ -19,9 +19,18 @@
     "search": "Suchen",
     "somethingWrong": "Etwas ist schiefgelaufen",
     "offline": "Server nicht erreichbar. Prüfe deine Verbindung.",
-    "offlineTitle": "Verbindungsproblem",
     "amountInclTax": "{{amount}} inkl. Steuer",
-    "confirmIdentity": "Bestätige diese Änderung mit deinem Passwort oder zweiten Faktor und versuche es dann erneut."
+    "confirmIdentity": "Bestätige diese Änderung mit deinem Passwort oder zweiten Faktor und versuche es dann erneut.",
+    "offlineSince": "Offline. Stand von {{time}}.",
+    "offlineNoData": "Offline. Der Server ist nicht erreichbar.",
+    "durationHours": "{{h}} Std. {{m}} Min.",
+    "durationMinutes": "{{m}} Min.",
+    "justNow": "gerade eben",
+    "minutesAgo": "vor {{n}} Min.",
+    "hoursAgo": "vor {{n}} Std.",
+    "pageNotFoundTitle": "Seite nicht gefunden",
+    "pageNotFoundBody": "Dieser Link führt zu keiner Seite der App.",
+    "goHome": "Zur Startseite"
   },
   "auth": {
     "signIn": "Anmelden",
@@ -266,7 +275,10 @@
       "limitTime": "Zeit",
       "limitCost": "Kosten",
       "limitsEnforced": "Der Ladepunkt stoppt, wenn eine Grenze erreicht ist."
-    }
+    },
+    "notFoundTitle": "Ladestation nicht gefunden",
+    "notFoundBody": "Es gibt keine Ladestation mit der Nummer {{station}}. Vergleiche sie mit der Nummer auf der Ladestation.",
+    "searchCharger": "Ladestation suchen"
   },
   "activity": {
     "title": "Aktivität",
@@ -568,7 +580,8 @@
     "challengeFail": "Authentifizierung fehlschlagen lassen",
     "default": "Standard",
     "setDefault": "Als Standard",
-    "cardRemoved": "Karte entfernt"
+    "cardRemoved": "Karte entfernt",
+    "none": "Keine Kreditkarte gespeichert"
   },
   "paymentProviders": {
     "adyen": {

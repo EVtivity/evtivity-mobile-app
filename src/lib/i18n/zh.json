@@ -19,9 +19,18 @@
     "search": "搜索",
     "somethingWrong": "出错了",
     "offline": "无法连接服务器，请检查网络。",
-    "offlineTitle": "连接问题",
     "amountInclTax": "{{amount}}（含税）",
-    "confirmIdentity": "请使用密码或第二重验证确认此更改，然后重试。"
+    "confirmIdentity": "请使用密码或第二重验证确认此更改，然后重试。",
+    "offlineSince": "已离线。更新于 {{time}}。",
+    "offlineNoData": "已离线。无法连接服务器。",
+    "durationHours": "{{h}}小时{{m}}分",
+    "durationMinutes": "{{m}}分钟",
+    "justNow": "刚刚",
+    "minutesAgo": "{{n}}分钟前",
+    "hoursAgo": "{{n}}小时前",
+    "pageNotFoundTitle": "未找到页面",
+    "pageNotFoundBody": "此链接未指向应用中的任何页面。",
+    "goHome": "返回首页"
   },
   "auth": {
     "signIn": "登录",
@@ -266,7 +275,10 @@
       "limitTime": "时间",
       "limitCost": "费用",
       "limitsEnforced": "达到限制时充电桩会停止充电。"
-    }
+    },
+    "notFoundTitle": "未找到充电桩",
+    "notFoundBody": "没有编号为 {{station}} 的充电桩。请与充电桩上的编号核对。",
+    "searchCharger": "搜索充电桩"
   },
   "activity": {
     "title": "记录",
@@ -568,7 +580,8 @@
     "challengeFail": "验证失败",
     "default": "默认",
     "setDefault": "设为默认",
-    "cardRemoved": "卡片已移除"
+    "cardRemoved": "卡片已移除",
+    "none": "未保存信用卡"
   },
   "paymentProviders": {
     "adyen": {

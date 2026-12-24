@@ -19,9 +19,18 @@
     "search": "Search",
     "somethingWrong": "Something went wrong",
     "offline": "Cannot reach the server. Check your connection.",
-    "offlineTitle": "Connection Problem",
     "amountInclTax": "{{amount}} incl. tax",
-    "confirmIdentity": "Confirm this change with your password or second factor, then try again."
+    "confirmIdentity": "Confirm this change with your password or second factor, then try again.",
+    "offlineSince": "Offline. Updated at {{time}}.",
+    "offlineNoData": "Offline. The server cannot be reached.",
+    "durationHours": "{{h}}h {{m}}m",
+    "durationMinutes": "{{m}}m",
+    "justNow": "just now",
+    "minutesAgo": "{{n}} min ago",
+    "hoursAgo": "{{n}} h ago",
+    "pageNotFoundTitle": "Page Not Found",
+    "pageNotFoundBody": "This link does not lead to a page of the app.",
+    "goHome": "Go to Home"
   },
   "auth": {
     "signIn": "Sign In",
@@ -266,7 +275,10 @@
       "limitTime": "Time",
       "limitCost": "Cost",
       "limitsEnforced": "The charger stops when a limit is reached."
-    }
+    },
+    "notFoundTitle": "Charger Not Found",
+    "notFoundBody": "There is no charger with the number {{station}}. Compare it with the number on the charger.",
+    "searchCharger": "Search for a Charger"
   },
   "activity": {
     "title": "Activity",
@@ -568,7 +580,8 @@
     "challengeFail": "Fail authentication",
     "default": "Default",
     "setDefault": "Set default",
-    "cardRemoved": "Card removed"
+    "cardRemoved": "Card removed",
+    "none": "No credit card saved"
   },
   "paymentProviders": {
     "adyen": {

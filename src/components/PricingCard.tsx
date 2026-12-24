@@ -8,7 +8,7 @@ import { useTranslation } from 'react-i18next';
 import { DollarSign } from '@/components/icons';
 import { Card, Text } from '@/components/ui';
 import { hsl } from '@/lib/theme';
-import { formatUnitPrice, resolveLocale, uiLocale } from '@/lib/format';
+import { formatNumber, formatUnitPrice } from '@/lib/format';
 import {
   formatTaxRatePercent,
   priceForDisplay,
@@ -54,12 +54,6 @@ function priceLines(
   return lines;
 }
 
-function ampsText(amps: number): string {
-  return new Intl.NumberFormat(resolveLocale(uiLocale()), { maximumFractionDigits: 1 }).format(
-    amps,
-  );
-}
-
 function taxNoteOf(taxRate: number, priceDisplay: PriceDisplay, t: TFunction): string | null {
   return taxRate > 0
     ? t(priceDisplay === 'gross' ? 'charge.taxIncluded' : 'charge.taxExcluded', {
@@ -97,7 +91,9 @@ export function PricingCard({
       // Each kind names its own tax only when the kinds' rates differ.
       taxNote: sharedRate == null ? taxNoteOf(toNumber(k.taxRate), priceDisplay, t) : null,
       currentLimit:
-        k.maxCurrentA != null ? t('charge.maxCurrent', { amps: ampsText(k.maxCurrentA) }) : null,
+        k.maxCurrentA != null
+          ? t('charge.maxCurrent', { amps: formatNumber(k.maxCurrentA, 1, 0) })
+          : null,
     };
   });
 
@@ -126,7 +122,7 @@ export function PricingCard({
   const currentLimit =
     kindLines.length === 0 && pricing.maxCurrentA != null
       ? t(pricing.chargingKind === 'ac' ? 'charge.maxCurrent' : 'charge.maxCurrentAc', {
-          amps: ampsText(pricing.maxCurrentA),
+          amps: formatNumber(pricing.maxCurrentA, 1, 0),
         })
       : null;
 

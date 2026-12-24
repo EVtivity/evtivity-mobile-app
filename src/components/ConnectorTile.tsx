@@ -10,7 +10,7 @@ import { Text, StatusBadge } from '@/components/ui';
 import { cn } from '@/lib/cn';
 import { hsl, useSurfaceTextVars } from '@/lib/theme';
 import { connectorStatusLabel, isStartable } from '@/lib/status';
-import { formatPowerKw } from '@/lib/format';
+import { formatNumber, formatPowerKw } from '@/lib/format';
 import { useConnectorTypeLabel } from '@/lib/connector-label';
 import type { ConnectorStatus } from '@/lib/types';
 
@@ -44,7 +44,9 @@ const IDLE: ConnectorStatus[] = ['suspended_ev', 'suspended_evse', 'idle'];
 function specOf(c: ConnectorTileConnector): string {
   const power = c.maxPowerKw != null && c.maxPowerKw > 0 ? formatPowerKw(c.maxPowerKw) : '';
   const amps =
-    c.maxCurrentAmps != null && c.maxCurrentAmps > 0 ? `${String(c.maxCurrentAmps)}A` : '';
+    c.maxCurrentAmps != null && c.maxCurrentAmps > 0
+      ? `${formatNumber(c.maxCurrentAmps, 1, 0)} A`
+      : '';
   return [power, amps].filter(Boolean).join(' / ');
 }
 

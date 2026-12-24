@@ -39,7 +39,7 @@ describe('ConnectorTile', () => {
     expect(lines).toHaveLength(1);
     const line = within(lines[0]!);
     expect(line.getByText('Type 2')).toBeTruthy();
-    expect(line.getByText(/22.0 kW \/ 32A/)).toBeTruthy();
+    expect(line.getByText(/22.0 kW \/ 32 A/)).toBeTruthy();
     expect(line.getByTestId('connector-face-type2', { includeHiddenElements: true })).toBeTruthy();
     expect(screen.getByText('Port 1')).toBeTruthy();
   });
@@ -51,7 +51,7 @@ describe('ConnectorTile', () => {
     ]);
     const [first, second] = screen.getAllByTestId('connector-tile-line');
     expect(within(first!).getByText('CCS1')).toBeTruthy();
-    expect(within(first!).getByText(/150.0 kW \/ 200A/)).toBeTruthy();
+    expect(within(first!).getByText(/150.0 kW \/ 200 A/)).toBeTruthy();
     expect(
       within(first!).getByTestId('connector-face-ccs1', { includeHiddenElements: true }),
     ).toBeTruthy();

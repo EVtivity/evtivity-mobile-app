@@ -8,23 +8,18 @@ import { Card, Text } from '@/components/ui';
 import { cn } from '@/lib/cn';
 import { TrendAreaChart, type ChartPoint } from './TrendAreaChart';
 import { hsl } from '@/lib/theme';
+import { formatNumber, formatPowerKw, formatTime } from '@/lib/format';
 import type { PowerPoint, EnergyPoint } from '@/features/sessions';
 
 type Mode = 'energy' | 'power';
 const MODES: Mode[] = ['energy', 'power'];
 
-function formatTime(ms: number): string {
-  return new Date(ms).toLocaleTimeString('en-US', { hour: 'numeric', minute: '2-digit' });
-}
-
 function formatPowerW(w: number): string {
-  return w >= 1000 ? `${(w / 1000).toFixed(1)}kW` : `${Math.round(w)}W`;
+  return w >= 1000 ? formatPowerKw(w / 1000) : `${formatNumber(w, 0)} W`;
 }
 
 function formatEnergyKwh(kwh: number): string {
-  if (kwh >= 10) return `${kwh.toFixed(0)}`;
-  if (kwh >= 1) return `${kwh.toFixed(1)}`;
-  return kwh.toFixed(2);
+  return formatNumber(kwh, kwh >= 10 ? 0 : kwh >= 1 ? 1 : 2);
 }
 
 // Round a power ceiling up to a clean 500/1000 W step.
@@ -83,10 +78,10 @@ export const SessionCharts = React.memo(function SessionCharts({
     mode === 'power'
       ? currentPowerW != null
         ? formatPowerW(currentPowerW)
-        : '--'
+        : t('common.na')
       : energyDeliveredWh != null
         ? `${formatEnergyKwh(energyDeliveredWh / 1000)} kWh`
-        : '--';
+        : t('common.na');
 
   return (
     <Card className="gap-4">
@@ -132,7 +127,7 @@ export const SessionCharts = React.memo(function SessionCharts({
           points={energyPoints}
           color={color}
           yMax={energyMax}
-          formatY={(v) => `${formatEnergyKwh(v)}`}
+          formatY={formatEnergyKwh}
           formatX={formatTime}
         />
       )}
