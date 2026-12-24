@@ -5,7 +5,6 @@ import React from 'react';
 import { View } from 'react-native';
 import { useRouter } from 'expo-router';
 import { useTranslation } from 'react-i18next';
-import * as Location from 'expo-location';
 import { QrCode, Globe } from '@/components/icons';
 import {
   Screen,
@@ -30,6 +29,7 @@ import {
   type RoamingStation,
 } from '@/features/charge';
 import { useFeatures } from '@/features/app-info';
+import { usePosition, type Position } from '@/features/position';
 import { useDebouncedValue } from '@/lib/use-debounced-value';
 import { stationCardTestId } from '@/lib/test-ids';
 import { chargerKey, chargerRouteParams } from '@/lib/station-units';
@@ -44,24 +44,8 @@ export default function ChargeScreen(): React.JSX.Element {
   const [mode, setMode] = React.useState<Mode>('local');
   const [query, setQuery] = React.useState('');
   const [roamingQuery, setRoamingQuery] = React.useState('');
-  const [coords, setCoords] = React.useState<{ lat: number; lng: number } | null>(null);
-
-  React.useEffect(() => {
-    let active = true;
-    void (async () => {
-      const { status } = await Location.requestForegroundPermissionsAsync();
-      if (status !== 'granted') return;
-      // Balanced accuracy: a 50 km "nearby" search does not need a GPS fix, and
-      // Balanced returns faster with less battery.
-      const pos = await Location.getCurrentPositionAsync({
-        accuracy: Location.Accuracy.Balanced,
-      });
-      if (active) setCoords({ lat: pos.coords.latitude, lng: pos.coords.longitude });
-    })();
-    return () => {
-      active = false;
-    };
-  }, []);
+  const position = usePosition();
+  const coords = position.coords;
 
   const features = useFeatures();
   // Roaming is an opt-in OCPI feature; the Partner Network tab shows while the
@@ -158,16 +142,13 @@ export default function ChargeScreen(): React.JSX.Element {
             <View className="gap-3">
               <Text variant="h3">{t('charge.nearby')}</Text>
               {coords == null ? (
-                <EmptyState
-                  title={t('charge.nearby')}
-                  description={t('charge.searchPlaceholder')}
-                />
+                <PositionState position={position} />
               ) : nearby.isLoading ? (
                 <Spinner />
               ) : nearby.data == null ? (
                 <LoadError error={nearby.error} onRetry={() => void nearby.refetch()} />
               ) : nearby.data.length === 0 ? (
-                <EmptyState title={t('charge.noResults')} />
+                <EmptyState title={t('charge.noResults')} description={t('charge.noneNearby')} />
               ) : (
                 nearby.data?.map((s, _i, rows) => (
                   <StationCard
@@ -233,6 +214,32 @@ export default function ChargeScreen(): React.JSX.Element {
         </>
       )}
     </Screen>
+  );
+}
+
+// Why Nearby shows no chargers, and what the driver can do about it.
+function PositionState({ position }: { position: Position }): React.JSX.Element {
+  const { t } = useTranslation();
+  if (position.state === 'finding') {
+    return (
+      <View accessible accessibilityLabel={t('charge.locationFinding')}>
+        <Spinner />
+      </View>
+    );
+  }
+  const off = position.state === 'off';
+  return (
+    <EmptyState
+      title={t(off ? 'charge.locationOffTitle' : 'charge.locationNotFoundTitle')}
+      description={t('charge.locationOffBody')}
+      action={
+        <Button
+          testID="charge-position"
+          title={off ? t('charge.locationOn') : t('common.retry')}
+          onPress={position.turnOn}
+        />
+      }
+    />
   );
 }
 
