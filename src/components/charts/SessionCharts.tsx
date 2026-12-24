@@ -92,6 +92,8 @@ export const SessionCharts = React.memo(function SessionCharts({
             return (
               <Pressable
                 key={m}
+                accessibilityRole="tab"
+                accessibilityState={{ selected: active }}
                 onPress={() => setMode(m)}
                 className={cn('rounded-lg px-3 py-1.5', active ? 'bg-card' : '')}
               >

@@ -14,9 +14,10 @@ type Variant = 'primary' | 'secondary' | 'outline' | 'ghost' | 'destructive';
 type Size = 'default' | 'lg' | 'sm';
 
 const SIZE: Record<Size, string> = {
-  default: 'h-[52px] px-5',
-  lg: 'h-[58px] px-6',
-  sm: 'h-10 px-4',
+  // At least this high: a large system font makes the button grow.
+  default: 'min-h-[52px] px-5 py-2',
+  lg: 'min-h-[58px] px-6 py-2',
+  sm: 'min-h-10 px-4 py-1.5',
 };
 
 const TEXT_SIZE: Record<Size, string> = {
@@ -95,6 +96,8 @@ export function Button({
   return (
     <PressableScale
       accessibilityRole="button"
+      accessibilityLabel={title}
+      accessibilityState={{ disabled: isDisabled, busy: loading }}
       haptic={!isDisabled}
       disabled={isDisabled}
       style={[isDisabled ? undefined : elevation, bgStyle]}
@@ -112,7 +115,7 @@ export function Button({
       ) : (
         <>
           {icon != null ? <View>{icon}</View> : null}
-          <Text weight="semibold" className={cn(TEXT_SIZE[size], label)}>
+          <Text weight="semibold" className={cn('shrink text-center', TEXT_SIZE[size], label)}>
             {title}
           </Text>
         </>

@@ -3,6 +3,7 @@
 
 import React from 'react';
 import { View, Pressable } from 'react-native';
+import { useTranslation } from 'react-i18next';
 import { Text } from './Text';
 import { Input } from './Input';
 import { Eye, EyeSlash } from '@/components/icons';
@@ -23,6 +24,7 @@ export function Field({
   labelClassName,
   ...inputProps
 }: FieldProps): React.JSX.Element {
+  const { t } = useTranslation();
   const isPassword = inputProps.secureTextEntry === true;
   const [reveal, setReveal] = React.useState(false);
 
@@ -34,6 +36,9 @@ export function Field({
       <View className="justify-center">
         <Input
           error={error != null}
+          // Read out with the field: what it is, and what is wrong with it.
+          accessibilityLabel={[label, error].filter((part) => part != null).join(', ')}
+          accessibilityHint={helper}
           {...inputProps}
           secureTextEntry={isPassword && !reveal}
           className={isPassword ? 'pr-12' : undefined}
@@ -43,7 +48,7 @@ export function Field({
             onPress={() => setReveal((v) => !v)}
             hitSlop={10}
             accessibilityRole="button"
-            accessibilityLabel={reveal ? 'Hide password' : 'Show password'}
+            accessibilityLabel={t(reveal ? 'common.hidePassword' : 'common.showPassword')}
             className="absolute right-3"
           >
             {reveal ? (
@@ -55,7 +60,9 @@ export function Field({
         ) : null}
       </View>
       {error != null ? (
-        <Text className="mt-0.5 text-[13px] text-destructive">{error}</Text>
+        <Text accessibilityLiveRegion="polite" className="mt-0.5 text-[13px] text-destructive">
+          {error}
+        </Text>
       ) : helper != null ? (
         <Text className="mt-0.5 text-[13px] text-muted-foreground">{helper}</Text>
       ) : null}

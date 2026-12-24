@@ -20,6 +20,8 @@ export function Chip({
   const surfaceVars = useSurfaceTextVars();
   return (
     <Pressable
+      accessibilityRole="button"
+      accessibilityState={{ selected: active }}
       onPress={onPress}
       style={surfaceVars}
       className={cn(

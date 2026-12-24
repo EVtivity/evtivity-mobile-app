@@ -31,6 +31,8 @@ export function Segmented<T extends string>({
         return (
           <Pressable
             key={s.value}
+            accessibilityRole="tab"
+            accessibilityState={{ selected: active }}
             onPress={() => {
               if (!active) tapLight();
               onChange(s.value);
@@ -41,7 +43,7 @@ export function Segmented<T extends string>({
             <Text
               weight={active ? 'semibold' : 'medium'}
               className={cn(
-                'text-sm',
+                'text-center text-sm',
                 active ? 'text-primary-foreground' : 'text-muted-foreground',
               )}
             >

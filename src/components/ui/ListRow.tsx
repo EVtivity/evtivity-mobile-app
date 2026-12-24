@@ -32,6 +32,7 @@ export function ListRow({
   return (
     <Pressable
       testID={testID}
+      accessibilityRole={onPress != null ? 'button' : undefined}
       onPress={onPress}
       disabled={onPress == null}
       className={cn(

@@ -192,6 +192,7 @@ export default function SupportCaseDetailScreen(): React.JSX.Element {
                   items-end keeps the button on the input's bottom edge. */}
               <Input
                 testID="support-reply-input"
+                accessibilityLabel={t('support.message')}
                 value={text}
                 onChangeText={setText}
                 placeholder={t('support.message')}

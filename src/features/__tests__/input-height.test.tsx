@@ -15,9 +15,9 @@ function classOf(testID: string): string {
 }
 
 describe('Input height', () => {
-  it('is 52px on one line', async () => {
+  it('is 52px on one line, more only for a large system font', async () => {
     await render(<Input testID="single" />);
-    expect(classOf('single').split(' ')).toContain('h-[52px]');
+    expect(classOf('single').split(' ')).toContain('min-h-[52px]');
   });
 
   it('starts a multiline input at 52px and lets it grow', async () => {

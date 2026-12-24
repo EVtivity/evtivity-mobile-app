@@ -285,6 +285,7 @@ export default function RfidScreen(): React.JSX.Element {
                   ) : !editable ? undefined : (
                     <Switch
                       testID={`rfid-switch-${tok.idToken}`}
+                      accessibilityLabel={label ?? maskToken(tok.idToken)}
                       value={pendingActive[tok.id] ?? tok.isActive}
                       onValueChange={(v) => onToggle(tok.id, v)}
                       trackColor={{ true: hsl('primary'), false: hsl('muted') }}

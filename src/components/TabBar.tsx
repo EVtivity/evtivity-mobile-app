@@ -103,6 +103,8 @@ export function TabBar({ state, navigation }: BottomTabBarProps): React.JSX.Elem
             </View>
             <Text
               numberOfLines={1}
+              // The bar keeps its height: five labels have no room to grow.
+              maxFontSizeMultiplier={1.2}
               weight={focused ? 'semibold' : 'medium'}
               className={`text-[10px] ${focused ? 'text-primary' : 'text-white/70'}`}
             >

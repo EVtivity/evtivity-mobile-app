@@ -4,6 +4,7 @@
 import React from 'react';
 import { View, Pressable } from 'react-native';
 import { useRouter } from 'expo-router';
+import { useTranslation } from 'react-i18next';
 import { Star, Bell, Eye } from '@/components/icons';
 import { Text } from '@/components/ui';
 import { BrandLogo } from '@/components/BrandLogo';
@@ -19,6 +20,7 @@ import { hsl } from '@/lib/theme';
 // Favorites and Notifications actions. The brand falls back to the bundled
 // defaults until /v1/portal/branding loads.
 export function AppHeader(): React.JSX.Element {
+  const { t } = useTranslation();
   const router = useRouter();
   const unread = useUnreadCount();
   const favorites = useFavorites();
@@ -41,7 +43,8 @@ export function AppHeader(): React.JSX.Element {
       </View>
       <View className="flex-row items-center gap-2">
         <Pressable
-          accessibilityLabel="Favorites"
+          accessibilityRole="button"
+          accessibilityLabel={t('favorites.title')}
           onPress={() => router.push('/favorites')}
           hitSlop={8}
           className="h-10 w-10 items-center justify-center rounded-full bg-muted active:opacity-60"
@@ -53,7 +56,8 @@ export function AppHeader(): React.JSX.Element {
           />
         </Pressable>
         <Pressable
-          accessibilityLabel="Watching"
+          accessibilityRole="button"
+          accessibilityLabel={t('watch.title')}
           onPress={() => router.push('/watching')}
           hitSlop={8}
           className="h-10 w-10 items-center justify-center rounded-full bg-muted active:opacity-60"
@@ -73,7 +77,11 @@ export function AppHeader(): React.JSX.Element {
           ) : null}
         </Pressable>
         <Pressable
-          accessibilityLabel="Notifications"
+          accessibilityRole="button"
+          accessibilityLabel={[
+            t('notifications.title'),
+            ...(count > 0 ? [String(count)] : []),
+          ].join(', ')}
           onPress={() => setSheetOpen(true)}
           hitSlop={8}
           className="h-10 w-10 items-center justify-center rounded-full bg-muted active:opacity-60"

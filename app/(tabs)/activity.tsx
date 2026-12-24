@@ -150,6 +150,7 @@ export default function ActivityScreen(): React.JSX.Element {
       <View className="flex-row items-center justify-between">
         <Pressable
           testID="activity-prev-month"
+          accessibilityRole="button"
           accessibilityLabel={t('activity.previousMonth')}
           onPress={() => setMonth((m) => shiftMonth(m, -1))}
           hitSlop={12}
@@ -160,6 +161,7 @@ export default function ActivityScreen(): React.JSX.Element {
         <Text variant="h3">{monthLabel(month)}</Text>
         <Pressable
           testID="activity-next-month"
+          accessibilityRole="button"
           accessibilityLabel={t('activity.nextMonth')}
           onPress={() => setMonth((m) => shiftMonth(m, 1))}
           disabled={isCurrentMonth}
@@ -200,6 +202,9 @@ export default function ActivityScreen(): React.JSX.Element {
               return (
                 <Pressable
                   key={mk}
+                  accessibilityRole="button"
+                  accessibilityState={{ selected: active }}
+                  accessibilityLabel={formatMonth(mk)}
                   onPress={() => setMonth(mk)}
                   hitSlop={6}
                   className="flex-1 items-center gap-1.5 active:opacity-70"

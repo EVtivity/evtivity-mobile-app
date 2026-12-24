@@ -41,7 +41,7 @@ export const Input = React.forwardRef<TextInput, InputProps>(function Input(
       textAlignVertical={multiline === true ? 'top' : undefined}
       className={cn(
         'rounded-xl border-2 bg-muted px-4 text-base text-foreground',
-        multiline === true ? 'min-h-[52px] py-3 leading-6' : 'h-[52px]',
+        multiline === true ? 'min-h-[52px] py-3 leading-6' : 'min-h-[52px]',
         borderClass,
         className,
       )}

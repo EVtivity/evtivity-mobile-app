@@ -40,13 +40,15 @@ export function Metric({
   className?: string;
 }): React.JSX.Element {
   return (
-    <Card className={cn('flex-1 items-center gap-2', className)}>
+    <Card accessible className={cn('flex-1 items-center gap-2 px-2', className)}>
       {icon != null ? (
         <View className={cn('h-10 w-10 items-center justify-center rounded-full', TINT[tone])}>
           {icon}
         </View>
       ) : null}
-      <Text variant="overline">{label}</Text>
+      <Text variant="overline" numberOfLines={1} adjustsFontSizeToFit className="text-center">
+        {label}
+      </Text>
       <View className="flex-row items-baseline justify-center gap-1">
         {valueNode ?? (
           <Text variant="h3" tabular numberOfLines={1} adjustsFontSizeToFit>
