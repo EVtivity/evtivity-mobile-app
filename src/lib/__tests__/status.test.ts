@@ -2,6 +2,7 @@
 // SPDX-License-Identifier: BUSL-1.1
 
 import {
+  portDisplayStatus,
   connectorStatusLabel,
   isStartable,
   isCableDetected,
@@ -137,5 +138,13 @@ describe('connectorStatusColor', () => {
   ];
   it.each(cases)('maps %s to %s', (status, expected) => {
     expect(connectorStatusColor(status)).toBe(expected);
+  });
+});
+
+describe('portDisplayStatus', () => {
+  it('never calls a port Available that cannot be used', () => {
+    expect(portDisplayStatus('available', false)).toBe('unavailable');
+    expect(portDisplayStatus('available', true)).toBe('available');
+    expect(portDisplayStatus('charging', false)).toBe('charging');
   });
 });

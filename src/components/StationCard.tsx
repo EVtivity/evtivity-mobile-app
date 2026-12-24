@@ -16,6 +16,8 @@ interface StationCardProps {
   // title, with the station name under it (owner decision 2026-11-13). Null or
   // absent for a station without units.
   unitName?: string | null;
+  // The number on the charger, which tells the chargers of one location apart.
+  stationId: string;
   address?: string | null;
   isOnline: boolean;
   availableCount: number;
@@ -28,6 +30,7 @@ interface StationCardProps {
 export const StationCard = React.memo(function StationCard({
   name,
   unitName,
+  stationId,
   address,
   isOnline,
   availableCount,
@@ -60,6 +63,15 @@ export const StationCard = React.memo(function StationCard({
               numberOfLines={1}
             >
               {name}
+            </Text>
+          ) : null}
+          {name !== stationId ? (
+            <Text
+              testID={testID != null ? `${testID}-number` : undefined}
+              weight="medium"
+              className="text-sm text-foreground"
+            >
+              {t('charge.chargerNumber', { station: stationId })}
             </Text>
           ) : null}
           {address != null && address.length > 0 ? (

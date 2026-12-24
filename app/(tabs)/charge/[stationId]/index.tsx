@@ -34,7 +34,7 @@ import { ConnectorTile } from '@/components/ConnectorTile';
 import { openEmail, openPhone } from '@/lib/safe-link';
 import { hsl } from '@/lib/theme';
 import { cn } from '@/lib/cn';
-import { isStartable, isCableDetected, isEvseSelectable } from '@/lib/status';
+import { isStartable, isCableDetected, isEvseSelectable, portDisplayStatus } from '@/lib/status';
 import { PricingCard } from '@/components/PricingCard';
 import { QrCheckedCard } from '@/components/QrCheckedCard';
 import { useCheckedQrCode } from '@/lib/qr-link-store';
@@ -45,6 +45,7 @@ import {
   usePricing,
   checkConnectorStatus,
   evseIsFree,
+  StartUnknownError,
   type StationEvse,
   type StationConnector,
 } from '@/features/charge';
@@ -115,6 +116,7 @@ export default function StationDetailScreen(): React.JSX.Element {
   const focusedEvseId = showAllFor === (evseId ?? '') ? null : scannedEvseId(evseId);
   const [warnVisible, setWarnVisible] = React.useState(false);
   const [checking, setChecking] = React.useState(false);
+  const [lostAnswer, setLostAnswer] = React.useState(false);
   const [cardSheetVisible, setCardSheetVisible] = React.useState(false);
   const [selectedCardId, setSelectedCardId] = React.useState<number | null>(null);
 
@@ -237,12 +239,22 @@ export default function StationDetailScreen(): React.JSX.Element {
           stationId: sid,
           evseId: sel.evseId,
           paymentMethodId: fleetName == null ? selectedCard?.id : undefined,
+          onLostAnswer: () => setLostAnswer(true),
         },
         {
           onSuccess: ({ sessionId }) => {
             router.replace({ pathname: '/session/[id]', params: { id: sessionId } });
           },
           onError: (err) => {
+            if (err instanceof StartUnknownError) {
+              void confirm({
+                title: t('charge.starting'),
+                message: t('charge.startUnknown'),
+                confirmText: t('common.ok'),
+                notice: true,
+              });
+              return;
+            }
             // 400 PAYMENT_METHOD_REQUIRED: no card was sent, or the provider of
             // the saved card is gone. Reload the cards and offer to add one.
             if (err instanceof ApiError && err.code === 'PAYMENT_METHOD_REQUIRED') {
@@ -259,6 +271,7 @@ export default function StationDetailScreen(): React.JSX.Element {
             const msg = apiErrorMessage(err, t);
             toast.show(msg, 'error');
           },
+          onSettled: () => setLostAnswer(false),
         },
       );
     },
@@ -361,7 +374,7 @@ export default function StationDetailScreen(): React.JSX.Element {
         key={evse.evseId}
         testID={connectorTileTestId(evse.evseId)}
         connectors={evse.connectors}
-        status={connector.status}
+        status={portDisplayStatus(connector.status, selectable)}
         port={evse.evseId}
         selected={isSelected}
         disabled={!selectable}
@@ -420,6 +433,13 @@ export default function StationDetailScreen(): React.JSX.Element {
       ) : null}
 
       {qrChecked != null ? <QrCheckedCard limits={qrChecked.limits} /> : null}
+
+      {!data.isOnline ? (
+        <Card testID="station-offline" className="flex-row items-center gap-3 border-warning">
+          <AlertTriangle size={20} color={hsl('warningText')} />
+          <Text className="flex-1 text-sm text-foreground">{t('charge.offlineNotice')}</Text>
+        </Card>
+      ) : null}
 
       {maintenanceActive ? (
         <Card className="flex-row items-center gap-3 border-warning">
@@ -555,6 +575,15 @@ export default function StationDetailScreen(): React.JSX.Element {
             />
           ) : null}
 
+          {lostAnswer ? (
+            <Text
+              testID="station-start-checking"
+              accessibilityLiveRegion="polite"
+              className="text-center text-sm"
+            >
+              {t('charge.startChecking')}
+            </Text>
+          ) : null}
           <Button
             testID="station-start"
             title={starting ? t('charge.starting') : t('charge.start')}

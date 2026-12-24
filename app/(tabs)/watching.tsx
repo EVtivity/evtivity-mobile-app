@@ -91,6 +91,11 @@ export default function WatchingScreen(): React.JSX.Element {
                     {w.siteName ?? w.stationId}
                   </Text>
                 ) : null}
+                {w.siteName != null ? (
+                  <Text weight="medium" className="mt-1 text-sm text-foreground">
+                    {t('charge.chargerNumber', { station: w.stationId })}
+                  </Text>
+                ) : null}
                 {w.siteAddress != null ? (
                   <View className="mt-1 flex-row items-center gap-1">
                     <MapPin size={14} color={hsl('mutedForeground')} />

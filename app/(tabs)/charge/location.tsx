@@ -25,6 +25,7 @@ import { ConnectorTile } from '@/components/ConnectorTile';
 import type { ConnectorStatus } from '@/lib/types';
 import { openEmail, openPhone } from '@/lib/safe-link';
 import { hsl } from '@/lib/theme';
+import { portDisplayStatus } from '@/lib/status';
 import { chargerRouteParams, locationChargers } from '@/lib/station-units';
 import {
   useLocationDetail,
@@ -170,7 +171,7 @@ export default function LocationDetailScreen(): React.JSX.Element {
                     key={port.evseId}
                     testID={`location-port-${charger.key}-${String(port.evseId)}`}
                     connectors={port.connectors}
-                    status={port.status as ConnectorStatus}
+                    status={portDisplayStatus(port.status as ConnectorStatus, port.available)}
                     port={port.evseId}
                     selected={false}
                     disabled={!port.available}

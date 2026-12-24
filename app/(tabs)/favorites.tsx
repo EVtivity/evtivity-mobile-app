@@ -91,6 +91,11 @@ export default function FavoritesScreen(): React.JSX.Element {
                     {fav.siteName ?? fav.stationId}
                   </Text>
                 ) : null}
+                {fav.siteName != null ? (
+                  <Text weight="medium" className="mt-1 text-sm text-foreground">
+                    {t('charge.chargerNumber', { station: fav.stationId })}
+                  </Text>
+                ) : null}
                 {fav.siteAddress != null ? (
                   <View className="mt-1 flex-row items-center gap-1">
                     <MapPin size={14} color={hsl('mutedForeground')} />

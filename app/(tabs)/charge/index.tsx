@@ -88,6 +88,7 @@ export default function ChargeScreen(): React.JSX.Element {
         <>
           <Input
             testID="charge-search"
+            accessibilityLabel={t('charge.searchPlaceholder')}
             value={query}
             onChangeText={setQuery}
             placeholder={t('charge.searchPlaceholder')}
@@ -124,6 +125,7 @@ export default function ChargeScreen(): React.JSX.Element {
                     testID={stationCardTestId(s.stationId, s.unitId)}
                     name={s.siteName ?? s.stationId}
                     unitName={s.unitName}
+                    stationId={s.stationId}
                     address={[s.siteAddress, s.siteCity].filter(Boolean).join(', ') || null}
                     isOnline={s.isOnline}
                     availableCount={s.availableCount}
@@ -156,6 +158,7 @@ export default function ChargeScreen(): React.JSX.Element {
                     testID={stationCardTestId(s.stationId, s.unitId)}
                     name={s.siteName ?? s.stationId}
                     unitName={s.unitName}
+                    stationId={s.stationId}
                     address={s.siteAddress}
                     isOnline={s.isOnline}
                     availableCount={s.availableCount}
@@ -177,6 +180,7 @@ export default function ChargeScreen(): React.JSX.Element {
         <>
           <Input
             testID="charge-roaming-search"
+            accessibilityLabel={t('charge.roamingSearchPlaceholder')}
             value={roamingQuery}
             onChangeText={setRoamingQuery}
             placeholder={t('charge.roamingSearchPlaceholder')}

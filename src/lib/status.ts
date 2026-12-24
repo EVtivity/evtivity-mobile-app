@@ -25,6 +25,12 @@ export function isStartable(status: ConnectorStatus): boolean {
   return STARTABLE.has(status);
 }
 
+// The status a port shows: one that reports Available but cannot be used (the
+// charger is offline or under maintenance) shows Unavailable, as in the portal.
+export function portDisplayStatus(status: ConnectorStatus, usable: boolean): ConnectorStatus {
+  return !usable && status === 'available' ? 'unavailable' : status;
+}
+
 export interface SelectableEvse {
   connectors: { status: ConnectorStatus }[];
   // An active reservation holds the EVSE.

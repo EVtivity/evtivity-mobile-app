@@ -30,6 +30,7 @@ describe('StationCard', () => {
     const { getByTestId } = await render(
       <StationCard
         testID={stationCardTestId('CS-0001')}
+        stationId="CS-0001"
         name="Main Street"
         address="1 Main St"
         isOnline
@@ -46,6 +47,7 @@ describe('StationCard', () => {
     const { getByTestId } = await render(
       <StationCard
         testID={stationCardTestId('CS-0002')}
+        stationId="CS-0001"
         name="Main Street"
         address={null}
         isOnline
@@ -65,6 +67,7 @@ describe('StationCard', () => {
     mockAuth.driver = driver;
     const { getByText } = await render(
       <StationCard
+        stationId="CS-0001"
         name="Main Street"
         isOnline
         availableCount={1}

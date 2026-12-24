@@ -268,20 +268,60 @@ interface StartResult {
   chargingSessionId: string;
 }
 
+// How long the app looks for the session of a start whose answer was lost. The
+// server waits up to half a minute for the charger.
+export const LOST_START_SEARCH_MS = 60_000;
+export const LOST_START_INTERVAL_MS = 3_000;
+
+/** The answer of a start was lost, and whether charging started is not known. */
+export class StartUnknownError extends Error {}
+
+/**
+ * The session a start with a lost answer made. A driver has at most one, so a
+ * running session at this charger is the one.
+ */
+async function findStartedSession(stationId: string): Promise<string> {
+  const until = Date.now() + LOST_START_SEARCH_MS;
+  while (Date.now() < until) {
+    await new Promise((resolve) => setTimeout(resolve, LOST_START_INTERVAL_MS));
+    try {
+      const rows = await api.getData<{ id: string; stationId: string | null }>(
+        '/v1/portal/chargers/sessions/active',
+      );
+      const started = rows.find((s) => s.stationId === stationId);
+      if (started != null) return started.id;
+    } catch (err) {
+      if (!(err instanceof ApiError && err.isUnreachable)) throw err;
+    }
+  }
+  throw new StartUnknownError('No answer to the start');
+}
+
+interface StartInput {
+  stationId: string;
+  evseId: number;
+  paymentMethodId?: number;
+  /** The answer was lost: the app is finding out whether charging started. */
+  onLostAnswer?: () => void;
+}
+
 export function useStartCharging() {
   const qc = useQueryClient();
   return useMutation({
-    mutationFn: (input: {
-      stationId: string;
-      evseId: number;
-      paymentMethodId?: number;
-    }): Promise<{ sessionId: string }> =>
-      api
-        .post<StartResult>(
+    mutationFn: async (input: StartInput): Promise<{ sessionId: string }> => {
+      try {
+        const reply = await api.post<StartResult>(
           `/v1/portal/chargers/${encodeURIComponent(input.stationId)}/evse/${String(input.evseId)}/start`,
           input.paymentMethodId != null ? { paymentMethodId: input.paymentMethodId } : {},
-        )
-        .then((r) => ({ sessionId: r.chargingSessionId })),
+        );
+        return { sessionId: reply.chargingSessionId };
+      } catch (err) {
+        // The request may have arrived: never offer a second start before that is clear.
+        if (!(err instanceof ApiError && err.isUnreachable)) throw err;
+        input.onLostAnswer?.();
+        return { sessionId: await findStartedSession(input.stationId) };
+      }
+    },
     onSuccess: () => {
       void qc.invalidateQueries({ queryKey: ['sessions', 'active'] });
     },
