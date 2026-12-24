@@ -35,7 +35,9 @@
     "minutes_one": "{{value}} 分钟",
     "minutes_other": "{{value}} 分钟",
     "hours_one": "{{value}} 小时",
-    "hours_other": "{{value}} 小时"
+    "hours_other": "{{value}} 小时",
+    "showPassword": "显示密码",
+    "hidePassword": "隐藏密码"
   },
   "auth": {
     "signIn": "登录",
@@ -101,7 +103,26 @@
     "verifyEmailFailed": "此验证链接无效或已过期。",
     "verifyEmailCheckInbox": "请查收邮件中的验证链接以确认您的邮箱。",
     "registerCheckEmailTitle": "查看你的邮箱",
-    "registerCheckEmail": "我们已向 {{email}} 发送了一封邮件。打开邮件中的链接继续，然后登录。"
+    "registerCheckEmail": "我们已向 {{email}} 发送了一封邮件。打开邮件中的链接继续，然后登录。",
+    "verifyEmailWaiting": "我们已向 {{email}} 发送了验证链接。请查看收件箱并点击链接验证您的账户。",
+    "resendVerification": "重新发送验证邮件",
+    "resendVerificationSuccess": "验证邮件已发送。",
+    "resendVerificationCooldown": "{{seconds}}秒后重新发送",
+    "correctEmail": "电子邮件地址有误？更正",
+    "correctEmailSent": "我们已将验证链接发送至 {{email}}。",
+    "sendLink": "发送链接",
+    "sendLinkIn": "{{seconds}} 秒后发送链接",
+    "verifyEmailWhy": "确认之前，您无法充电或搜索充电桩。",
+    "verifyEmailDone": "我已确认",
+    "verifyEmailNotYet": "您的邮箱地址尚未确认。",
+    "useRecoveryCode": "使用恢复码",
+    "useVerificationCode": "使用验证码",
+    "recoveryCodeSubtitle": "输入您的一个恢复码",
+    "recoveryCodeLabel": "恢复码",
+    "recoveryCodeInvalid": "恢复码无效或已使用，请重试。",
+    "recoveryCodesLeft_one": "剩余 {{count}} 个恢复码",
+    "recoveryCodesLeft_other": "剩余 {{count}} 个恢复码",
+    "recoveryCodeRequired": "请输入恢复代码。"
   },
   "tabs": {
     "home": "首页",
@@ -328,7 +349,10 @@
     "unitMin": "分钟",
     "preAuthHold": "开始时将在您的信用卡上预授权 {{amount}}。您按显示的价格付费，其余金额将释放。",
     "offlineNotice": "此充电桩处于离线状态。重新连接之前无法开始充电。",
-    "creditCard": "信用卡"
+    "creditCard": "信用卡",
+    "startChecking": "连接已中断。应用正在确认是否已开始充电。",
+    "startUnknown": "应用无法确认是否已开始充电。请查看充电桩，并在恢复联网后查看首页。",
+    "chargerNumber": "充电桩 {{station}}"
   },
   "activity": {
     "title": "记录",
@@ -495,7 +519,7 @@
     "allRightsReserved": "版权所有，{{year}} {{company}}",
     "language": "语言",
     "theme": "主题",
-    "biometricLock": "需要面容 ID / 指纹",
+    "biometricLock": "锁定应用",
     "mfa": "两步验证",
     "mfaEnabled": "已启用",
     "mfaDisabled": "已停用",
@@ -630,7 +654,12 @@
       "enrollment": "您的账户需要两步验证。请在驾驶员门户中设置，然后在此重新登录。",
       "factor": "您的账户使用的第二重验证方式暂不受此应用支持。请在驾驶员门户中设置身份验证器应用、电子邮件或短信验证码，然后在此重新登录。",
       "method_disabled": "您的登录方式已被关闭。请在驾驶员门户中设置其他方式，然后在此重新登录。"
-    }
+    },
+    "biometricLockHint": "使用面容、指纹或手机锁屏密码打开应用。",
+    "biometricMissingTitle": "此手机未设置锁屏",
+    "biometricMissing": "请先在手机设置中设置指纹、面容识别或 PIN 码。应用将用它解锁。",
+    "biometricTurnedOff": "应用锁已关闭，因为此手机不再设有锁屏。",
+    "yearRange": "请输入 {{from}} 至 {{to}} 之间的年份。"
   },
   "payments": {
     "title": "支付",
@@ -771,18 +800,18 @@
   },
   "connectorStatus": {
     "available": "可用",
-    "occupied": "占用",
+    "occupied": "已插入",
     "reserved": "已预约",
     "unavailable": "不可用",
     "faulted": "故障",
     "charging": "充电中",
     "preparing": "准备中",
-    "suspended_ev": "已暂停（车辆）",
-    "suspended_evse": "已暂停（充电桩）",
-    "finishing": "结束中",
+    "suspended_ev": "车辆已暂停",
+    "suspended_evse": "充电桩已暂停",
+    "finishing": "拔出电缆以结束",
     "idle": "空闲",
     "discharging": "放电中",
-    "ev_connected": "车辆已连接"
+    "ev_connected": "已插入"
   },
   "paymentStatus": {
     "pending": "待处理",
@@ -840,9 +869,9 @@
     "STATION_TIMEOUT": "充电桩未响应",
     "STATUS_CHECK_REJECTED": "充电桩拒绝了状态检查",
     "STATUS_CHECK_TIMEOUT": "状态检查超时。请重新插入连接器后重试。",
-    "PAYMENT_FAILED": "支付失败",
+    "PAYMENT_FAILED": "您的银行拒绝了这张信用卡。请使用其他信用卡。",
     "PAYMENT_PROVIDER_NOT_CONFIGURED": "目前无法支付。请稍后再试。",
-    "PAYMENT_PREAUTH_FAILED": "支付授权被拒绝",
+    "PAYMENT_PREAUTH_FAILED": "您的银行拒绝了这张信用卡，因此未开始充电。请使用其他信用卡。",
     "FLEET_CREDIT_LIMIT_REACHED": "为您的充电付费的车队已达到信用额度。请联系您的车队管理员。",
     "FLEET_USAGE_LIMIT_REACHED": "为您的充电付费的车队已达到使用限额。请联系您的车队管理员。",
     "FLEET_CHARGE_SCOPE_NOT_ALLOWED": "您的车队不允许在此充电站充电。请联系您的车队管理员。",
@@ -965,13 +994,18 @@
     "TOTP_NOT_CONFIGURED": "您的账户尚未设置身份验证器应用。",
     "WEBAUTHN_CHALLENGE_EXPIRED": "通行密钥请求已过期或已被使用。请重试。",
     "WEBAUTHN_VERIFICATION_FAILED": "无法验证通行密钥或安全密钥。",
-    "unknown": "出现错误，请重试。"
+    "unknown": "出现错误，请重试。",
+    "EMAIL_SET_BY_OPERATOR": "此电子邮件地址由运营商输入。请联系运营商更改。",
+    "PASSWORD_UNCHANGED": "新密码必须与当前密码不同。",
+    "ALREADY_VERIFIED": "您的邮箱地址已确认。",
+    "VERIFICATION_RESEND_LIMITED": "确认邮件发送过多。请稍后再请求。"
   },
   "errorsWithValues": {
     "RATE_LIMITED": "请求过多。请在{{wait}}后重试。",
     "MFA_LOCKED": "错误代码过多。请在{{wait}}后重试。",
     "MFA_RESEND_LIMITED": "发送的代码过多。请在{{wait}}后再请求。",
-    "RESERVATION_TOO_LONG": "预约最长为 {{maxHours}} 小时。请选择更短的时间。"
+    "RESERVATION_TOO_LONG": "预约最长为 {{maxHours}} 小时。请选择更短的时间。",
+    "VERIFICATION_RESEND_LIMITED": "确认邮件发送过多。请在 {{wait}}后再请求。"
   },
   "errorWait": {
     "seconds": " {{n}} 秒",
@@ -1185,12 +1219,13 @@
       "DRIVER_HAS_UNPAID_BALANCE": "您有未支付的发票。请先付款。",
       "DRIVER_HAS_UNSETTLED_CHARGES": "部分费用尚未结清。请等待付清。"
     },
-    "deleted": "您的账户已删除。",
+    "deleted": "您的账户和个人数据已删除。",
     "deleteFailed": "无法删除您的账户。请重试。",
     "loadFailed": "无法加载此信息。请关闭对话框后重试。",
     "leaveTitle": "不想接受？",
     "leaveDescription": "您可以改为下载您的数据或删除您的账户。",
-    "proofInPortal": "您的账户需使用通行密钥确认，而本应用无法使用通行密钥。请在驾驶员门户中删除您的账户。"
+    "proofInPortal": "您的账户需使用通行密钥确认，而本应用无法使用通行密钥。请在驾驶员门户中删除您的账户。",
+    "deletedTitle": "账户已删除"
   },
   "factorProof": {
     "chooseLabel": "确认方式",
@@ -1245,5 +1280,12 @@
     },
     "refunded": "{{amount}}，已退款 {{refund}}",
     "inSession": "预约费，已包含在会话费用中"
+  },
+  "cardRefused": {
+    "insufficient_funds": "这张信用卡余额不足。请使用其他信用卡。",
+    "expired_card": "这张信用卡已过期。请使用其他信用卡。",
+    "incorrect_cvc": "安全码 (CVC) 不正确。请检查后重试。",
+    "authentication_required": "您的银行要求的确认无法在此完成。请使用其他信用卡。",
+    "processing_error": "银行暂时无法验证这张信用卡。请稍后重试。"
   }
 }

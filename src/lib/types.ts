@@ -27,6 +27,9 @@ export interface Driver {
   // company setting (see usePriceDisplay).
   priceDisplay?: PriceDisplay | null;
   emailVerified: boolean;
+  // The corrected address of a driver who has not confirmed one yet. It counts
+  // once its link is opened (absent from older servers).
+  pendingEmail?: string | null;
   mfaEnabled?: boolean;
   createdAt?: string;
   // GET /v1/portal/auth/me only; the app reads it through useDriverAvatar.

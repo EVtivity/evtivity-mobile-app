@@ -14,6 +14,9 @@ import { apiErrorMessage } from '@/lib/api';
 /** The toast of every screen under test: `toastShow(text, tone)`. */
 export const toastShow = jest.fn();
 
+/** The dialog of every screen under test: `confirmAsk({ title, ... })`, answered yes. */
+export const confirmAsk = jest.fn(async (_options: object) => true);
+
 function Box({ children, testID }: { children?: React.ReactNode; testID?: string }) {
   return <View testID={testID}>{children}</View>;
 }
@@ -204,4 +207,5 @@ export const uiMock = {
   Spinner: () => <View testID="spinner" />,
   Badge: ({ label }: { label: string }) => <RNText>{label}</RNText>,
   useToast: () => ({ show: toastShow }),
+  useConfirm: () => confirmAsk,
 };

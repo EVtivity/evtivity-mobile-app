@@ -28,7 +28,7 @@ import {
   getApiErrorFieldDetails,
   portalPageUrl,
   portalReasonMessage,
-  setOnLegalRequired,
+  setOnStepRequired,
   webUrl,
 } from '@/lib/api';
 import { useConnection } from '@/lib/connection';
@@ -519,23 +519,27 @@ describe('403 LEGAL_ACCEPTANCE_REQUIRED', () => {
   const fetchMock = (): jest.Mock => (global as unknown as { fetch: jest.Mock }).fetch;
 
   afterEach(() => {
-    setOnLegalRequired(null);
+    setOnStepRequired(null);
   });
 
   it('tells the auth store on a signed-in request, then throws', async () => {
     const cb = jest.fn();
-    setOnLegalRequired(cb);
+    setOnStepRequired(cb);
     fetchMock().mockResolvedValue(resp(403, legalRefusal));
     await expect(api.get('/v1/portal/sessions')).rejects.toMatchObject({
       status: 403,
       code: 'LEGAL_ACCEPTANCE_REQUIRED',
     });
     expect(cb).toHaveBeenCalledTimes(1);
+    expect(cb).toHaveBeenCalledWith('LEGAL_ACCEPTANCE_REQUIRED');
+    fetchMock().mockResolvedValue(resp(403, JSON.stringify({ code: 'EMAIL_NOT_VERIFIED' })));
+    await expect(api.get('/v1/portal/sessions')).rejects.toBeInstanceOf(ApiError);
+    expect(cb).toHaveBeenLastCalledWith('EMAIL_NOT_VERIFIED');
   });
 
   it('ignores another 403 and a request without a session', async () => {
     const cb = jest.fn();
-    setOnLegalRequired(cb);
+    setOnStepRequired(cb);
     fetchMock().mockResolvedValue(resp(403, JSON.stringify({ code: 'FORBIDDEN' })));
     await expect(api.get('/v1/portal/sessions')).rejects.toBeInstanceOf(ApiError);
     fetchMock().mockResolvedValue(resp(403, legalRefusal));
@@ -634,5 +638,23 @@ describe('connection', () => {
     controller.abort();
     await failed;
     expect(offline()).toBe(false);
+  });
+});
+
+describe('a refused credit card', () => {
+  const words: Record<string, string> = {
+    'cardRefused.insufficient_funds': 'not enough money',
+    'errors.PAYMENT_FAILED': 'refused',
+  };
+  const say = (k: string): string => words[k] ?? k;
+
+  it('names the reason of the bank, or that it refused', () => {
+    const refused = (details: unknown): ApiError =>
+      new ApiError(400, { code: 'PAYMENT_FAILED', details });
+    expect(apiErrorMessage(refused({ reason: 'insufficient_funds' }), say)).toBe(
+      'not enough money',
+    );
+    expect(apiErrorMessage(refused({ reason: 'card_declined' }), say)).toBe('refused');
+    expect(apiErrorMessage(refused(undefined), say)).toBe('refused');
   });
 });

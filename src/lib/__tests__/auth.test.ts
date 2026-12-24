@@ -9,7 +9,7 @@ jest.mock('expo-secure-store', () => ({
 jest.mock('@/lib/api', () => ({
   ApiError: jest.requireActual<typeof import('@/lib/api')>('@/lib/api').ApiError,
   api: { get: jest.fn(), post: jest.fn(async () => undefined) },
-  setOnLegalRequired: jest.fn(),
+  setOnStepRequired: jest.fn(),
 }));
 jest.mock('@/lib/device', () => ({
   SECURE_STORE_OPTS: { keychainAccessible: 'when_unlocked_this_device_only' },
@@ -41,7 +41,7 @@ jest.mock('@/lib/account-data', () => ({ sweepAccountDataFiles: jest.fn() }));
 type AuthModule = typeof import('@/lib/auth');
 type ApiMock = {
   api: { get: jest.Mock; post: jest.Mock };
-  setOnLegalRequired: jest.Mock;
+  setOnStepRequired: jest.Mock;
   ApiError: typeof import('@/lib/api').ApiError;
 };
 type SessionMock = {
@@ -222,6 +222,34 @@ describe('hydrate', () => {
   );
 });
 
+describe('an email address nobody confirmed', () => {
+  it('shows the step on the refusal of the API, until the profile says it is confirmed', async () => {
+    const m = load();
+    m.session.loadSession.mockResolvedValue(false);
+    await m.auth.useAuth.getState().hydrate();
+    const required = m.apiModule.setOnStepRequired.mock.calls[0][0] as (step: string) => void;
+    m.auth.useAuth.setState({ status: 'authenticated' });
+    required('EMAIL_NOT_VERIFIED');
+    expect(m.auth.useAuth.getState().emailUnconfirmed).toBe(true);
+
+    m.api.get.mockResolvedValue({ ...driver, emailVerified: false });
+    await m.auth.useAuth.getState().loadProfile();
+    expect(m.auth.useAuth.getState().emailUnconfirmed).toBe(true);
+    m.api.get.mockResolvedValue(driver);
+    await m.auth.useAuth.getState().loadProfile();
+    expect(m.auth.useAuth.getState().emailUnconfirmed).toBe(false);
+  });
+
+  it('never stops an account the API serves unconfirmed', async () => {
+    const m = load();
+    m.session.loadSession.mockResolvedValue(true);
+    m.store.getItemAsync.mockResolvedValue('0');
+    m.api.get.mockResolvedValue({ ...driver, emailVerified: false });
+    await m.auth.useAuth.getState().hydrate();
+    expect(m.auth.useAuth.getState().emailUnconfirmed).toBe(false);
+  });
+});
+
 describe('login', () => {
   it('returns the MFA challenge without starting a session', async () => {
     const m = load();
@@ -320,7 +348,7 @@ describe('verifyMfa', () => {
     const m = load();
     m.auth.useAuth.getState().setMfaPending({ mfaToken: 'mt', method: 'totp' });
     m.api.post.mockResolvedValue(authSuccess);
-    await m.auth.useAuth.getState().verifyMfa('mt', '123456');
+    await m.auth.useAuth.getState().verifyMfa('mt', { code: '123456' });
     const s = m.auth.useAuth.getState();
     expect(s.status).toBe('authenticated');
     expect(s.mfaPending).toBeNull();
@@ -329,8 +357,10 @@ describe('verifyMfa', () => {
 
   it('sends the challenge id of an email or SMS code', async () => {
     const m = load();
-    m.api.post.mockResolvedValue(authSuccess);
-    await m.auth.useAuth.getState().verifyMfa('mt', '123456', 42);
+    m.api.post.mockResolvedValue({ ...authSuccess, recoveryCodesRemaining: 9 });
+    await expect(
+      m.auth.useAuth.getState().verifyMfa('mt', { code: '123456', challengeId: 42 }),
+    ).resolves.toBe(9);
     expect(m.api.post).toHaveBeenCalledWith(
       '/v1/portal/auth/mfa/verify',
       { mfaToken: 'mt', code: '123456', challengeId: 42 },
@@ -341,7 +371,7 @@ describe('verifyMfa', () => {
   it('sends no challenge id for a TOTP code', async () => {
     const m = load();
     m.api.post.mockResolvedValue(authSuccess);
-    await m.auth.useAuth.getState().verifyMfa('mt', '123456');
+    await m.auth.useAuth.getState().verifyMfa('mt', { code: '123456' });
     expect(m.api.post).toHaveBeenCalledWith(
       '/v1/portal/auth/mfa/verify',
       { mfaToken: 'mt', code: '123456' },
@@ -505,7 +535,7 @@ describe('legal documents', () => {
     const m = load();
     m.api.post.mockResolvedValue(authSuccess);
     m.api.get.mockResolvedValue({ ...driver, legalOwed: owedTerms });
-    await m.auth.useAuth.getState().verifyMfa('mt', '123456');
+    await m.auth.useAuth.getState().verifyMfa('mt', { code: '123456' });
     expect(m.auth.useAuth.getState().legal).toBe('owed');
   });
 
@@ -536,7 +566,8 @@ describe('legal documents', () => {
     m.session.loadSession.mockResolvedValue(false);
     m.store.getItemAsync.mockResolvedValue('0');
     await m.auth.useAuth.getState().hydrate();
-    const onLegal = m.apiModule.setOnLegalRequired.mock.calls[0][0] as () => void;
+    const required = m.apiModule.setOnStepRequired.mock.calls[0][0] as (step: string) => void;
+    const onLegal = (): void => required('LEGAL_ACCEPTANCE_REQUIRED');
     // Signed out: nothing to show.
     onLegal();
     expect(m.auth.useAuth.getState().legal).toBe('clear');

@@ -35,7 +35,9 @@
     "minutes_one": "{{value}} minuto",
     "minutes_other": "{{value}} minutos",
     "hours_one": "{{value}} hora",
-    "hours_other": "{{value}} horas"
+    "hours_other": "{{value}} horas",
+    "showPassword": "Mostrar contraseña",
+    "hidePassword": "Ocultar contraseña"
   },
   "auth": {
     "signIn": "Iniciar sesión",
@@ -101,7 +103,26 @@
     "verifyEmailFailed": "Este enlace de verificación es inválido o ha expirado.",
     "verifyEmailCheckInbox": "Revise su bandeja de entrada para encontrar un enlace que confirme su correo.",
     "registerCheckEmailTitle": "Revisa tu correo",
-    "registerCheckEmail": "Enviamos un correo a {{email}}. Abre el enlace que contiene para continuar y luego inicia sesión."
+    "registerCheckEmail": "Enviamos un correo a {{email}}. Abre el enlace que contiene para continuar y luego inicia sesión.",
+    "verifyEmailWaiting": "Enviamos un enlace de verificación a {{email}}. Revise su bandeja de entrada y haga clic en el enlace para verificar su cuenta.",
+    "resendVerification": "Reenviar correo de verificación",
+    "resendVerificationSuccess": "Correo de verificación enviado.",
+    "resendVerificationCooldown": "Reenviar en {{seconds}}s",
+    "correctEmail": "¿Dirección de correo incorrecta? Corríjala",
+    "correctEmailSent": "Enviamos el enlace de verificación a {{email}}.",
+    "sendLink": "Enviar enlace",
+    "sendLinkIn": "Enviar enlace en {{seconds}} s",
+    "verifyEmailWhy": "Hasta que lo confirme, no podrá cargar ni buscar cargadores.",
+    "verifyEmailDone": "Ya lo he confirmado",
+    "verifyEmailNotYet": "Su dirección de correo electrónico aún no está confirmada.",
+    "useRecoveryCode": "Usar un Código de Recuperación",
+    "useVerificationCode": "Usar un Código de Verificación",
+    "recoveryCodeSubtitle": "Introduce uno de tus códigos de recuperación",
+    "recoveryCodeLabel": "Código de recuperación",
+    "recoveryCodeInvalid": "Código de recuperación no válido o ya usado. Inténtalo de nuevo.",
+    "recoveryCodesLeft_one": "Queda {{count}} código de recuperación",
+    "recoveryCodesLeft_other": "Quedan {{count}} códigos de recuperación",
+    "recoveryCodeRequired": "Introduzca un código de recuperación."
   },
   "tabs": {
     "home": "Inicio",
@@ -147,7 +168,7 @@
       "invalid": "Ese código QR no es de un cargador EVtivity.",
       "prompt": "Apunte la cámara al código QR del cargador",
       "again": "Escanear de nuevo",
-      "permissionOff": "El acceso a la cámara está desactivado. Actívalo en los ajustes del teléfono para escanear el código QR de un cargador."
+      "permissionOff": "El acceso a la cámara está desactivado. Actívelo en los ajustes del teléfono para escanear el código QR de un cargador."
     },
     "nearby": "Cerca",
     "noResults": "No se encontraron cargadores",
@@ -281,14 +302,14 @@
       "limitsEnforced": "El cargador se detiene al alcanzar un límite."
     },
     "notFoundTitle": "Cargador no encontrado",
-    "notFoundBody": "No hay ningún cargador con el número {{station}}. Compáralo con el número que figura en el cargador.",
+    "notFoundBody": "No hay ningún cargador con el número {{station}}. Compárelo con el número que figura en el cargador.",
     "searchCharger": "Buscar un cargador",
     "locationOffTitle": "La ubicación está desactivada",
-    "locationOffBody": "Sin tu ubicación, la aplicación no puede mostrar los cargadores cercanos. Puedes buscar por número de cargador o dirección.",
+    "locationOffBody": "Sin su ubicación, la aplicación no puede mostrar los cargadores cercanos. Puede buscar por número de cargador o dirección.",
     "locationOn": "Activar ubicación",
-    "locationNotFoundTitle": "No se encontró tu ubicación",
+    "locationNotFoundTitle": "No se encontró su ubicación",
     "noneNearby": "No hay ningún cargador en un radio de 50 km.",
-    "locationFinding": "Buscando tu ubicación",
+    "locationFinding": "Buscando su ubicación",
     "price": {
       "title": "Precios",
       "energy": "Energía",
@@ -328,7 +349,10 @@
     "unitMin": "min",
     "preAuthHold": "Al iniciar se retienen {{amount}} en su tarjeta de crédito. Paga los precios indicados y el resto se libera.",
     "offlineNotice": "Esta estación está fuera de línea. La carga no puede iniciarse hasta que se vuelva a conectar.",
-    "creditCard": "Tarjeta de crédito"
+    "creditCard": "Tarjeta de crédito",
+    "startChecking": "Se interrumpió la conexión. La aplicación está comprobando si comenzó la carga.",
+    "startUnknown": "La aplicación no pudo averiguar si comenzó la carga. Mire el cargador y la página de inicio cuando vuelva a tener conexión.",
+    "chargerNumber": "Cargador {{station}}"
   },
   "activity": {
     "title": "Actividad",
@@ -399,7 +423,7 @@
     "cancellationPolicy": "Política de cancelación",
     "cancellationPolicyText": "Si cancela menos de {{window}} antes del inicio, se cobra una tarifa de cancelación de {{fee}}.",
     "maxHoursHint": "La duración máxima de la reserva es de {{hours}} horas.",
-    "cancelFeeUnknown": "Se cobra una tarifa de cancelación en tu método de pago predeterminado.",
+    "cancelFeeUnknown": "Se cobra una tarifa de cancelación en su método de pago predeterminado.",
     "cancellationFeeWarningCard": "Se cobrará una tarifa de cancelación de {{fee}} en {{card}}.",
     "cancelFree": "La cancelación es gratuita.",
     "cancelFreeUntil": "La cancelación es gratuita hasta {{time}}.",
@@ -495,7 +519,7 @@
     "allRightsReserved": "Todos los derechos reservados, {{year}} {{company}}",
     "language": "Idioma",
     "theme": "Tema",
-    "biometricLock": "Requerir Face ID / huella digital",
+    "biometricLock": "Bloquear la aplicación",
     "mfa": "Autenticación de dos factores",
     "mfaEnabled": "Activada",
     "mfaDisabled": "Desactivada",
@@ -630,7 +654,12 @@
       "enrollment": "Su cuenta necesita la autenticación de dos factores. Configúrela en el portal del conductor y vuelva a iniciar sesión aquí.",
       "factor": "Su cuenta usa un segundo factor que esta aplicación aún no admite. Configure en el portal del conductor una aplicación de autenticación o códigos por correo electrónico o SMS y vuelva a iniciar sesión aquí.",
       "method_disabled": "Su método de inicio de sesión se desactivó. Configure otro en el portal del conductor y vuelva a iniciar sesión aquí."
-    }
+    },
+    "biometricLockHint": "La aplicación se abre con su cara, su huella o el bloqueo de pantalla del teléfono.",
+    "biometricMissingTitle": "Este teléfono no tiene bloqueo de pantalla",
+    "biometricMissing": "Configure primero una huella, el reconocimiento facial o un PIN en los ajustes del teléfono. La aplicación lo usa para desbloquearse.",
+    "biometricTurnedOff": "El bloqueo de la aplicación se desactivó porque este teléfono ya no tiene bloqueo de pantalla.",
+    "yearRange": "Introduzca un año entre {{from}} y {{to}}."
   },
   "payments": {
     "title": "Pago",
@@ -771,18 +800,18 @@
   },
   "connectorStatus": {
     "available": "Disponible",
-    "occupied": "Ocupado",
+    "occupied": "Conectado",
     "reserved": "Reservado",
     "unavailable": "No disponible",
     "faulted": "Con falla",
     "charging": "Cargando",
     "preparing": "Preparando",
-    "suspended_ev": "Suspendido (VE)",
-    "suspended_evse": "Suspendido (estación)",
-    "finishing": "Finalizando",
+    "suspended_ev": "En pausa por el vehículo",
+    "suspended_evse": "En pausa por el cargador",
+    "finishing": "Desconecte para terminar",
     "idle": "Inactivo",
     "discharging": "Descargando",
-    "ev_connected": "VE conectado"
+    "ev_connected": "Conectado"
   },
   "paymentStatus": {
     "pending": "Pendiente",
@@ -840,9 +869,9 @@
     "STATION_TIMEOUT": "La estación no respondió",
     "STATUS_CHECK_REJECTED": "La estación rechazó la verificación de estado",
     "STATUS_CHECK_TIMEOUT": "La verificación de estado expiró. Vuelva a conectar el conector e inténtelo de nuevo.",
-    "PAYMENT_FAILED": "Pago fallido",
+    "PAYMENT_FAILED": "Su banco rechazó la tarjeta de crédito. Use otra.",
     "PAYMENT_PROVIDER_NOT_CONFIGURED": "Los pagos no están disponibles en este momento. Inténtelo más tarde.",
-    "PAYMENT_PREAUTH_FAILED": "Autorización de pago rechazada",
+    "PAYMENT_PREAUTH_FAILED": "Su banco rechazó la tarjeta de crédito, por lo que la carga no comenzó. Use otra tarjeta de crédito.",
     "FLEET_CREDIT_LIMIT_REACHED": "Se alcanzó el límite de crédito de la flota a la que se factura su carga. Contacte al responsable de su flota.",
     "FLEET_USAGE_LIMIT_REACHED": "Se alcanzó un límite de uso de la flota a la que se factura su carga. Contacte al responsable de su flota.",
     "FLEET_CHARGE_SCOPE_NOT_ALLOWED": "Su flota no permite cargar en esta estación. Contacte al responsable de su flota.",
@@ -965,13 +994,18 @@
     "TOTP_NOT_CONFIGURED": "La aplicación de autenticación no está configurada en su cuenta.",
     "WEBAUTHN_CHALLENGE_EXPIRED": "La solicitud de llave de acceso caducó o ya se usó. Inténtelo de nuevo.",
     "WEBAUTHN_VERIFICATION_FAILED": "No se pudo verificar la llave de acceso o la llave de seguridad.",
-    "unknown": "Algo salió mal. Inténtelo de nuevo."
+    "unknown": "Algo salió mal. Inténtelo de nuevo.",
+    "EMAIL_SET_BY_OPERATOR": "El operador introdujo esta dirección de correo. Pida al operador que la cambie.",
+    "PASSWORD_UNCHANGED": "La nueva contraseña debe ser distinta de la actual.",
+    "ALREADY_VERIFIED": "Su dirección de correo electrónico ya está confirmada.",
+    "VERIFICATION_RESEND_LIMITED": "Demasiados correos de confirmación. Espere antes de solicitar otro."
   },
   "errorsWithValues": {
     "RATE_LIMITED": "Demasiadas solicitudes. Inténtelo de nuevo en {{wait}}.",
     "MFA_LOCKED": "Demasiados códigos incorrectos. Inténtelo de nuevo en {{wait}}.",
     "MFA_RESEND_LIMITED": "Se enviaron demasiados códigos. Solicite otro en {{wait}}.",
-    "RESERVATION_TOO_LONG": "Una reserva puede durar como máximo {{maxHours}} horas. Elija un tiempo más corto."
+    "RESERVATION_TOO_LONG": "Una reserva puede durar como máximo {{maxHours}} horas. Elija un tiempo más corto.",
+    "VERIFICATION_RESEND_LIMITED": "Demasiados correos de confirmación. Solicite otro en {{wait}}."
   },
   "errorWait": {
     "seconds": "{{n}} s",
@@ -1185,12 +1219,13 @@
       "DRIVER_HAS_UNPAID_BALANCE": "Tiene una factura sin pagar. Páguela primero.",
       "DRIVER_HAS_UNSETTLED_CHARGES": "Algunos cargos aún no están liquidados. Espere hasta que estén pagados."
     },
-    "deleted": "Su cuenta se ha eliminado.",
+    "deleted": "Su cuenta y sus datos personales se eliminaron.",
     "deleteFailed": "No se pudo eliminar su cuenta. Inténtelo de nuevo.",
     "loadFailed": "No se pudo cargar esta información. Cierre el diálogo e inténtelo de nuevo.",
     "leaveTitle": "¿No desea aceptar?",
     "leaveDescription": "En su lugar, puede descargar sus datos o eliminar su cuenta.",
-    "proofInPortal": "Su cuenta se confirma con una llave de acceso, que esta aplicación no puede usar. Elimine su cuenta en el portal del conductor."
+    "proofInPortal": "Su cuenta se confirma con una llave de acceso, que esta aplicación no puede usar. Elimine su cuenta en el portal del conductor.",
+    "deletedTitle": "Cuenta eliminada"
   },
   "factorProof": {
     "chooseLabel": "Confirmar con",
@@ -1245,5 +1280,12 @@
     },
     "refunded": "{{amount}}, {{refund}} reembolsados",
     "inSession": "Tarifa de reserva, incluida en el coste de la sesión"
+  },
+  "cardRefused": {
+    "insufficient_funds": "Esta tarjeta de crédito no tiene fondos suficientes. Use otra.",
+    "expired_card": "Esta tarjeta de crédito ha caducado. Use otra.",
+    "incorrect_cvc": "El código de seguridad (CVC) es incorrecto. Compruébelo e inténtelo de nuevo.",
+    "authentication_required": "Su banco pide una confirmación que aquí no es posible. Use otra tarjeta de crédito.",
+    "processing_error": "El banco no pudo comprobar la tarjeta de crédito en este momento. Inténtelo de nuevo en un momento."
   }
 }

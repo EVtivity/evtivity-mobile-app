@@ -3,7 +3,7 @@
 
 import { create } from 'zustand';
 import * as SecureStore from 'expo-secure-store';
-import { api, ApiError, setOnLegalRequired } from './api';
+import { api, ApiError, setOnStepRequired } from './api';
 import { SECURE_STORE_OPTS } from './device';
 import {
   loadSession,
@@ -48,6 +48,9 @@ interface MfaPending {
   challengeId?: number;
 }
 
+/** The code of the driver's method, or a recovery code, which works once. */
+export type MfaProof = { code: string; challengeId?: number } | { recoveryCode: string };
+
 interface AuthState {
   status: AuthStatus;
   driver: Driver | null;
@@ -58,6 +61,9 @@ interface AuthState {
   // What the signed-in driver owes on the legal documents. Anything but clear
   // keeps the app behind the acceptance step (or its retry, when unavailable).
   legal: LegalGateState;
+  // The API refuses everything until the driver confirms the email address. Set
+  // by its refusal only: an account the operator made works unconfirmed.
+  emailUnconfirmed: boolean;
 
   hydrate: () => Promise<void>;
   // Reads the profile of the restored session (at the start, and again while
@@ -74,7 +80,8 @@ interface AuthState {
     /** The current version of every document a new account owes (GET /v1/portal/legal/current). */
     legalAcceptances?: { documentKey: LegalDocumentKey; versionId: string }[];
   }) => Promise<void>;
-  verifyMfa: (mfaToken: string, code: string, challengeId?: number) => Promise<void>;
+  // Resolves with the recovery codes left after a sign-in with one, else null.
+  verifyMfa: (mfaToken: string, proof: MfaProof) => Promise<number | null>;
   logout: () => Promise<void>;
   // Reads GET /v1/portal/auth/me again: the profile and what is owed.
   checkLegal: () => Promise<void>;
@@ -143,19 +150,27 @@ export const useAuth = create<AuthState>((set, get) => ({
   biometricEnabled: false,
   mfaPending: null,
   legal: 'clear',
+  emailUnconfirmed: false,
 
   hydrate: async () => {
     // A data export left by an app killed while sharing goes at launch.
     sweepAccountDataFiles();
     setOnLogout(() => {
-      set({ status: 'unauthenticated', driver: null, locked: false, legal: 'clear' });
+      set({
+        status: 'unauthenticated',
+        driver: null,
+        locked: false,
+        legal: 'clear',
+        emailUnconfirmed: false,
+      });
       // The server ended the session: drop the cached driver queries too.
       queryClient.clear();
     });
     setOnRenew(reRegisterPushAfterRenewal);
     // A renewal published mid-session: any refused request brings the step back.
-    setOnLegalRequired(() => {
-      if (get().status === 'authenticated') set({ legal: 'owed' });
+    setOnStepRequired((step) => {
+      if (get().status !== 'authenticated') return;
+      set(step === 'EMAIL_NOT_VERIFIED' ? { emailUnconfirmed: true } : { legal: 'owed' });
     });
     const restored = await loadSession();
     const biometricEnabled = (await SecureStore.getItemAsync(BIOMETRIC_PREF_KEY)) === '1';
@@ -193,7 +208,13 @@ export const useAuth = create<AuthState>((set, get) => ({
     };
     try {
       const driver = await api.get<Driver>('/v1/portal/auth/me');
-      if (epoch === sessionEpoch()) set({ ...opened(), driver, legal: legalGateFromMe(driver) });
+      if (epoch !== sessionEpoch()) return;
+      set((s) => ({
+        ...opened(),
+        driver,
+        legal: legalGateFromMe(driver),
+        emailUnconfirmed: s.emailUnconfirmed && !driver.emailVerified,
+      }));
     } catch (err) {
       if (epoch !== sessionEpoch()) return;
       // The session is fine but the legal documents cannot be checked: keep it
@@ -235,10 +256,10 @@ export const useAuth = create<AuthState>((set, get) => ({
     });
   },
 
-  verifyMfa: async (mfaToken, code, challengeId) => {
-    const result = await api.post<AuthSuccess>(
+  verifyMfa: async (mfaToken, proof) => {
+    const result = await api.post<AuthSuccess & { recoveryCodesRemaining?: number }>(
       '/v1/portal/auth/mfa/verify',
-      challengeId != null ? { mfaToken, code, challengeId } : { mfaToken, code },
+      { mfaToken, ...proof },
       { auth: false },
     );
     await applySession(result);
@@ -250,6 +271,7 @@ export const useAuth = create<AuthState>((set, get) => ({
       mfaPending: null,
       legal: me.legal,
     });
+    return result.recoveryCodesRemaining ?? null;
   },
 
   logout: async () => {
@@ -263,6 +285,7 @@ export const useAuth = create<AuthState>((set, get) => ({
       locked: false,
       mfaPending: null,
       legal: 'clear',
+      emailUnconfirmed: false,
     });
     // Drop every cached driver query (billing, sessions, payment methods), so
     // the next driver to sign in on this device never sees this driver's data.
@@ -290,6 +313,7 @@ export const useAuth = create<AuthState>((set, get) => ({
       locked: false,
       mfaPending: null,
       legal: 'clear',
+      emailUnconfirmed: false,
     });
     queryClient.clear();
   },

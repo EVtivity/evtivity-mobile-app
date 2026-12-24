@@ -78,6 +78,7 @@ export const ROUTE_ERROR_CODES: Readonly<Record<string, readonly string[]>> = {
   'GET /v1/portal/chargers/:stationId/events': ['STATION_NOT_FOUND', 'STREAM_LIMIT_REACHED'],
   'GET /v1/portal/chargers/:stationId/evse/:evseId': ['EVSE_NOT_FOUND', 'STATION_NOT_FOUND'],
   'GET /v1/portal/chargers/:stationId/pricing': ['PRICING_NOT_FOUND', 'STATION_NOT_FOUND'],
+  'GET /v1/portal/chargers/:stationId/reservation-quote': ['EVSE_NOT_FOUND', 'STATION_NOT_FOUND'],
   'GET /v1/portal/chargers/location/:siteId': ['SITE_NOT_FOUND'],
   'GET /v1/portal/chargers/location/:siteId/images': [],
   'GET /v1/portal/chargers/location/:siteId/images/:imageId/download-url': [
@@ -155,7 +156,12 @@ export const ROUTE_ERROR_CODES: Readonly<Record<string, readonly string[]>> = {
     'DRIVER_NOT_FOUND',
     'FLEET_DISABLED',
   ],
-  'PATCH /v1/portal/driver/password': ['DRIVER_NOT_FOUND', 'INVALID_PASSWORD', 'WEAK_PASSWORD'],
+  'PATCH /v1/portal/driver/password': [
+    'DRIVER_NOT_FOUND',
+    'INVALID_PASSWORD',
+    'PASSWORD_UNCHANGED',
+    'WEAK_PASSWORD',
+  ],
   'PATCH /v1/portal/driver/profile': [
     'DRIVER_NOT_FOUND',
     'INVALID_PASSWORD',
@@ -192,6 +198,13 @@ export const ROUTE_ERROR_CODES: Readonly<Record<string, readonly string[]>> = {
   'POST /v1/portal/auth/activate': ['INVALID_TOKEN', 'WEAK_PASSWORD'],
   'POST /v1/portal/auth/attest/challenge': [],
   'POST /v1/portal/auth/attest/register': ['ATTESTATION_FAILED'],
+  'POST /v1/portal/auth/correct-email': [
+    'ALREADY_VERIFIED',
+    'DRIVER_NOT_FOUND',
+    'EMAIL_SET_BY_OPERATOR',
+    'INVALID_PASSWORD',
+    'VERIFICATION_RESEND_LIMITED',
+  ],
   'POST /v1/portal/auth/fleet-invitation': ['INVALID_TOKEN'],
   'POST /v1/portal/auth/forgot-password': [
     'ATTESTATION_FAILED',
@@ -263,6 +276,7 @@ export const ROUTE_ERROR_CODES: Readonly<Record<string, readonly string[]>> = {
   'POST /v1/portal/auth/resend-verification': [
     'ALREADY_VERIFIED',
     'DRIVER_NOT_FOUND',
+    'EMAIL_SET_BY_OPERATOR',
     'VERIFICATION_RESEND_LIMITED',
   ],
   'POST /v1/portal/auth/reset-password': [
@@ -427,12 +441,16 @@ export const ROUTE_ERROR_CODES: Readonly<Record<string, readonly string[]>> = {
     'STATION_TIMEOUT',
   ],
   'POST /v1/portal/guest/qr/validate': [],
+  'POST /v1/portal/guest/receipt-email/:sessionToken': ['GUEST_EMAIL_LOCKED', 'SESSION_NOT_FOUND'],
+  'POST /v1/portal/guest/start-result/:stationId/:evseId': ['GUEST_START_CLOSED'],
   'POST /v1/portal/guest/start/:stationId/:evseId': [
     'CONNECTOR_NOT_AVAILABLE',
     'CONNECTOR_RESERVED',
     'EMAIL_REQUIRED',
     'EVSE_IN_USE',
     'EVSE_NOT_FOUND',
+    'GUEST_START_CLOSED',
+    'GUEST_START_IN_PROGRESS',
     'MAINTENANCE_ACTIVE',
     'PAYMENT_FAILED',
     'PAYMENT_METHOD_REQUIRED',
@@ -455,6 +473,7 @@ export const ROUTE_ERROR_CODES: Readonly<Record<string, readonly string[]>> = {
     'NOT_CHARGING',
     'NO_CHARGING_SESSION',
     'SESSION_NOT_FOUND',
+    'STATION_OFFLINE',
   ],
   'POST /v1/portal/legal/accept': ['LEGAL_DOCUMENT_NOT_FOUND', 'LEGAL_DOCUMENT_VERSION_STALE'],
   'POST /v1/portal/notifications/mark-read': [],

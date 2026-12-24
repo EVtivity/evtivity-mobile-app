@@ -6,11 +6,11 @@ import { View } from 'react-native';
 import { useRouter } from 'expo-router';
 import { usePreventScreenCapture } from 'expo-screen-capture';
 import { useTranslation } from 'react-i18next';
-import { Screen, Field, Button, FormSuccess } from '@/components/ui';
+import { Screen, Field, Button, FormSuccess, useToast } from '@/components/ui';
 import { AuthHeader } from '@/components/AuthHeader';
 import { AuthFooter } from '@/components/AuthFooter';
 import { useAuth } from '@/lib/auth';
-import { api, apiErrorMessage } from '@/lib/api';
+import { api, ApiError, apiErrorMessage } from '@/lib/api';
 
 export default function MfaScreen(): React.JSX.Element {
   const { t } = useTranslation();
@@ -28,6 +28,8 @@ export default function MfaScreen(): React.JSX.Element {
   const [loading, setLoading] = React.useState(false);
   const [resent, setResent] = React.useState(false);
   const [resending, setResending] = React.useState(false);
+  const [recovery, setRecovery] = React.useState(false);
+  const toast = useToast();
 
   // Reached without a pending challenge (deep link or back navigation): bounce
   // to login rather than render a dead form. Not on the success path, where
@@ -39,7 +41,7 @@ export default function MfaScreen(): React.JSX.Element {
 
   const mfaToken = pending?.mfaToken ?? '';
   const method = pending?.method;
-  const canResend = method === 'email' || method === 'sms';
+  const canResend = !recovery && (method === 'email' || method === 'sms');
   const methodLabel =
     method === 'totp'
       ? t('auth.mfaMethodTotp')
@@ -49,16 +51,30 @@ export default function MfaScreen(): React.JSX.Element {
 
   const onVerify = async (): Promise<void> => {
     if (code.trim().length === 0) {
-      setError(t('auth.codeRequired'));
+      setError(t(recovery ? 'auth.recoveryCodeRequired' : 'auth.codeRequired'));
       return;
     }
     setError(null);
     setLoading(true);
     try {
-      await verifyMfa(mfaToken, code.trim(), pending?.challengeId);
+      const typed = code.trim();
+      const left = await verifyMfa(
+        mfaToken,
+        recovery
+          ? { recoveryCode: typed }
+          : {
+              code: typed,
+              ...(pending?.challengeId != null ? { challengeId: pending.challengeId } : {}),
+            },
+      );
+      if (left != null) toast.show(t('auth.recoveryCodesLeft', { count: left }));
       // Root navigator redirects on success.
     } catch (err) {
-      setError(apiErrorMessage(err, t));
+      setError(
+        recovery && err instanceof ApiError && err.code === 'MFA_CODE_INVALID'
+          ? t('auth.recoveryCodeInvalid')
+          : apiErrorMessage(err, t),
+      );
     } finally {
       setLoading(false);
     }
@@ -88,17 +104,26 @@ export default function MfaScreen(): React.JSX.Element {
     <Screen scroll>
       <AuthHeader
         title={t('auth.mfaTitle')}
-        subtitle={t('auth.mfaSubtitle', { method: methodLabel })}
+        subtitle={
+          recovery ? t('auth.recoveryCodeSubtitle') : t('auth.mfaSubtitle', { method: methodLabel })
+        }
       />
       <View className="gap-4">
         <Field
+          // The keyboard type of a mounted field does not change on Android.
+          key={recovery ? 'recovery' : 'code'}
           labelClassName="text-base"
-          testID="mfa-code"
-          label={t('auth.mfaPrompt')}
+          testID={recovery ? 'mfa-recovery-code' : 'mfa-code'}
+          label={t(recovery ? 'auth.recoveryCodeLabel' : 'auth.mfaPrompt')}
           value={code}
           onChangeText={setCode}
-          keyboardType="number-pad"
-          maxLength={6}
+          {...(recovery
+            ? { autoCapitalize: 'none' as const, autoCorrect: false, maxLength: 32 }
+            : {
+                keyboardType: 'number-pad' as const,
+                autoComplete: 'one-time-code' as const,
+                maxLength: 6,
+              })}
           autoFocus
           error={error ?? undefined}
         />
@@ -118,6 +143,17 @@ export default function MfaScreen(): React.JSX.Element {
             onPress={() => void onResend()}
           />
         ) : null}
+        <Button
+          testID="mfa-switch"
+          title={t(recovery ? 'auth.useVerificationCode' : 'auth.useRecoveryCode')}
+          variant="ghost"
+          onPress={() => {
+            setRecovery(!recovery);
+            setCode('');
+            setError(null);
+            setResent(false);
+          }}
+        />
       </View>
       <AuthFooter />
     </Screen>

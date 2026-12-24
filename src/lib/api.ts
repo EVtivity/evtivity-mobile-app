@@ -117,6 +117,7 @@ const TEXT_VALUES: Readonly<Record<string, 'wait' | 'maxHours'>> = {
   RATE_LIMITED: 'wait',
   MFA_LOCKED: 'wait',
   MFA_RESEND_LIMITED: 'wait',
+  VERIFICATION_RESEND_LIMITED: 'wait',
   RESERVATION_TOO_LONG: 'maxHours',
 };
 
@@ -148,6 +149,12 @@ export function apiErrorMessage(err: unknown, t: Translate): string {
   if (err.portalUrl != null) return portalReasonMessage(err, t);
   if (err.isUnreachable) return t('common.offline');
   const code = err.code;
+  if (code === 'PAYMENT_FAILED') {
+    // Why the bank refused the credit card, where the driver can do something about it.
+    const details = (err.body as { details?: { reason?: unknown } }).details;
+    const text = translated(t, `cardRefused.${String(details?.reason)}`);
+    if (text != null) return text;
+  }
   // The change needs a fresh proof of who the driver is.
   if (
     code === 'VALIDATION_ERROR' &&
@@ -204,12 +211,18 @@ export function formFieldErrors(
   return shown.length > 0 ? Object.fromEntries(shown) : null;
 }
 
-// Called when a signed-in request answers 403 LEGAL_ACCEPTANCE_REQUIRED (an
-// operator published a version the driver must answer, mid-session): the auth
-// store shows the acceptance step. Set by the auth store, which imports this module.
-let onLegalRequired: (() => void) | null = null;
-export function setOnLegalRequired(cb: (() => void) | null): void {
-  onLegalRequired = cb;
+/**
+ * What the driver has to do before the API answers anything else: answer a
+ * legal document (an operator can publish a version mid-session), or confirm
+ * the email address.
+ */
+export type RequiredStep = 'LEGAL_ACCEPTANCE_REQUIRED' | 'EMAIL_NOT_VERIFIED';
+
+// Called when a signed-in request is refused for such a step: the auth store
+// shows it. Set by the auth store, which imports this module.
+let onStepRequired: ((step: RequiredStep) => void) | null = null;
+export function setOnStepRequired(cb: ((step: RequiredStep) => void) | null): void {
+  onStepRequired = cb;
 }
 
 interface RequestOptions {
@@ -357,8 +370,9 @@ async function request<T>(path: string, opts: RequestOptions = {}): Promise<T> {
     // A gateway answers for a server it cannot reach.
     if (err.isUnreachable && res.status !== 500) reportNoContact();
     else reportContact();
-    if (needsAuth && res.status === 403 && err.code === 'LEGAL_ACCEPTANCE_REQUIRED') {
-      onLegalRequired?.();
+    const { code } = err;
+    if (needsAuth && (code === 'LEGAL_ACCEPTANCE_REQUIRED' || code === 'EMAIL_NOT_VERIFIED')) {
+      onStepRequired?.(code);
     }
     throw err;
   }

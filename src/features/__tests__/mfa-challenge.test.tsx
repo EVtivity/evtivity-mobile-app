@@ -58,6 +58,7 @@ jest.mock('expo-router', () => {
   };
 });
 
+const mockToast = jest.fn();
 jest.mock('@/components/AuthHeader', () => ({ AuthHeader: () => null }));
 jest.mock('@/components/AuthFooter', () => ({ AuthFooter: () => null }));
 
@@ -74,6 +75,7 @@ jest.mock('@/components/ui', () => {
     Screen: Box,
     FormSuccess: () => null,
     useApiErrorToast: () => jest.fn(),
+    useToast: () => ({ show: mockToast }),
     Button: ({
       title,
       testID,
@@ -123,7 +125,7 @@ beforeEach(() => {
   jest.clearAllMocks();
   mockAuthState.mfaPending = null;
   mockAuthState.status = 'unauthenticated';
-  mockVerifyMfa.mockResolvedValue(undefined);
+  mockVerifyMfa.mockResolvedValue(null);
 });
 
 async function signIn(): Promise<void> {
@@ -161,14 +163,16 @@ it('sends the challenge id with an SMS code', async () => {
   mockAuthState.mfaPending = { mfaToken: 'mt', method: 'sms', challengeId: 7 };
   await render(<MfaScreen />);
   await enterCode();
-  await waitFor(() => expect(mockVerifyMfa).toHaveBeenCalledWith('mt', '123456', 7));
+  await waitFor(() =>
+    expect(mockVerifyMfa).toHaveBeenCalledWith('mt', { code: '123456', challengeId: 7 }),
+  );
 });
 
 it('sends no challenge id with a TOTP code', async () => {
   mockAuthState.mfaPending = { mfaToken: 'mt', method: 'totp' };
   await render(<MfaScreen />);
   await enterCode();
-  await waitFor(() => expect(mockVerifyMfa).toHaveBeenCalledWith('mt', '123456', undefined));
+  await waitFor(() => expect(mockVerifyMfa).toHaveBeenCalledWith('mt', { code: '123456' }));
 });
 
 it('sends the challenge id of the resent code', async () => {
@@ -187,7 +191,9 @@ it('sends the challenge id of the resent code', async () => {
     expect(mockAuthState.mfaPending).toEqual({ mfaToken: 'mt', method: 'email', challengeId: 8 }),
   );
   await enterCode();
-  await waitFor(() => expect(mockVerifyMfa).toHaveBeenCalledWith('mt', '123456', 8));
+  await waitFor(() =>
+    expect(mockVerifyMfa).toHaveBeenCalledWith('mt', { code: '123456', challengeId: 8 }),
+  );
 });
 
 it('says why a code was not sent again, with the wait of the reply', async () => {
@@ -208,4 +214,24 @@ it('says why a code was not sent again, with the wait of the reply', async () =>
   expect(
     await screen.findByText('Too many codes sent. Request another one in 9 min.'),
   ).toBeTruthy();
+});
+
+it('signs in with a recovery code, says how many are left, and names a wrong one', async () => {
+  mockAuthState.mfaPending = { mfaToken: 'mt', method: 'sms', challengeId: 7 };
+  mockVerifyMfa.mockRejectedValueOnce(new ApiError(401, { code: 'MFA_CODE_INVALID' }));
+  mockVerifyMfa.mockResolvedValueOnce(3);
+  await render(<MfaScreen />);
+  await fireEvent.press(screen.getByTestId('mfa-switch'));
+  expect(screen.queryByTestId('mfa-resend')).toBeNull();
+
+  await fireEvent.changeText(screen.getByTestId('mfa-recovery-code'), ' ABCDE-FGHIJ ');
+  await fireEvent.press(screen.getByTestId('mfa-verify'));
+  expect(await screen.findByText('Invalid or already used recovery code. Try again.')).toBeTruthy();
+  expect(mockVerifyMfa).toHaveBeenCalledWith('mt', { recoveryCode: 'ABCDE-FGHIJ' });
+
+  await fireEvent.press(screen.getByTestId('mfa-verify'));
+  await waitFor(() => expect(mockToast).toHaveBeenCalledWith('3 recovery codes left'));
+  // Back to the code of the method.
+  await fireEvent.press(screen.getByTestId('mfa-switch'));
+  expect(screen.getByTestId('mfa-code')).toBeTruthy();
 });

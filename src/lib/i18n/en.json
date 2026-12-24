@@ -35,7 +35,9 @@
     "minutes_one": "{{value}} minute",
     "minutes_other": "{{value}} minutes",
     "hours_one": "{{value}} hour",
-    "hours_other": "{{value}} hours"
+    "hours_other": "{{value}} hours",
+    "showPassword": "Show password",
+    "hidePassword": "Hide password"
   },
   "auth": {
     "signIn": "Sign In",
@@ -101,7 +103,26 @@
     "verifyEmailFailed": "This verification link is invalid or has expired.",
     "verifyEmailCheckInbox": "Check your inbox for a verification link to confirm your email.",
     "registerCheckEmailTitle": "Check Your Email",
-    "registerCheckEmail": "We sent an email to {{email}}. Open the link in it to continue, then sign in."
+    "registerCheckEmail": "We sent an email to {{email}}. Open the link in it to continue, then sign in.",
+    "verifyEmailWaiting": "We sent a verification link to {{email}}. Check your inbox and click the link to verify your account.",
+    "resendVerification": "Resend verification email",
+    "resendVerificationSuccess": "Verification email sent.",
+    "resendVerificationCooldown": "Resend in {{seconds}}s",
+    "correctEmail": "Wrong email address? Correct it",
+    "correctEmailSent": "We sent the verification link to {{email}}.",
+    "sendLink": "Send Link",
+    "sendLinkIn": "Send Link in {{seconds}} s",
+    "verifyEmailWhy": "Until you confirm it, you can neither charge nor search for chargers.",
+    "verifyEmailDone": "I Have Confirmed It",
+    "verifyEmailNotYet": "Your email address is not confirmed yet.",
+    "useRecoveryCode": "Use a Recovery Code",
+    "useVerificationCode": "Use a Verification Code",
+    "recoveryCodeSubtitle": "Enter one of your recovery codes",
+    "recoveryCodeLabel": "Recovery code",
+    "recoveryCodeInvalid": "Invalid or already used recovery code. Try again.",
+    "recoveryCodesLeft_one": "{{count}} recovery code left",
+    "recoveryCodesLeft_other": "{{count}} recovery codes left",
+    "recoveryCodeRequired": "Enter a recovery code."
   },
   "tabs": {
     "home": "Home",
@@ -328,7 +349,10 @@
     "unitMin": "min",
     "preAuthHold": "{{amount}} is held on your credit card at the start. You pay the prices shown, the rest is released.",
     "offlineNotice": "This station is offline. Charging cannot start until it reconnects.",
-    "creditCard": "Credit card"
+    "creditCard": "Credit card",
+    "startChecking": "The connection was interrupted. The app is finding out whether charging started.",
+    "startUnknown": "The app could not find out whether charging started. Look at the charger, and at Home once you are online again.",
+    "chargerNumber": "Charger {{station}}"
   },
   "activity": {
     "title": "Activity",
@@ -495,7 +519,7 @@
     "allRightsReserved": "All rights reserved, {{year}} {{company}}",
     "language": "Language",
     "theme": "Theme",
-    "biometricLock": "Require Face ID / fingerprint",
+    "biometricLock": "Lock the App",
     "mfa": "Two-factor authentication",
     "mfaEnabled": "Enabled",
     "mfaDisabled": "Disabled",
@@ -630,7 +654,12 @@
       "enrollment": "Your account needs two-factor authentication. Set it up in the driver portal, then sign in here again.",
       "factor": "Your account uses a second factor this app does not support yet. Set up an authenticator app, email or SMS codes in the driver portal, then sign in here again.",
       "method_disabled": "Your sign-in method was turned off. Set up another one in the driver portal, then sign in here again."
-    }
+    },
+    "biometricLockHint": "The app opens with your face, fingerprint or the screen lock of your phone.",
+    "biometricMissingTitle": "No Screen Lock on This Phone",
+    "biometricMissing": "Set up a fingerprint, face recognition or a PIN in the settings of your phone first. The app uses it to unlock.",
+    "biometricTurnedOff": "The app lock was turned off, because this phone has no screen lock any more.",
+    "yearRange": "Enter a year from {{from}} to {{to}}."
   },
   "payments": {
     "title": "Payment",
@@ -771,18 +800,18 @@
   },
   "connectorStatus": {
     "available": "Available",
-    "occupied": "Occupied",
+    "occupied": "Plugged In",
     "reserved": "Reserved",
     "unavailable": "Unavailable",
     "faulted": "Faulted",
     "charging": "Charging",
     "preparing": "Preparing",
-    "suspended_ev": "Suspended (EV)",
-    "suspended_evse": "Suspended (Station)",
-    "finishing": "Finishing",
+    "suspended_ev": "Paused by the Car",
+    "suspended_evse": "Paused by the Charger",
+    "finishing": "Unplug to Finish",
     "idle": "Idle",
     "discharging": "Discharging",
-    "ev_connected": "EV Connected"
+    "ev_connected": "Plugged In"
   },
   "paymentStatus": {
     "pending": "Pending",
@@ -840,9 +869,9 @@
     "STATION_TIMEOUT": "Station did not respond",
     "STATUS_CHECK_REJECTED": "Station rejected the status check",
     "STATUS_CHECK_TIMEOUT": "Status check timed out. Replug the connector and try again.",
-    "PAYMENT_FAILED": "Payment failed",
+    "PAYMENT_FAILED": "Your bank refused the credit card. Use another one.",
     "PAYMENT_PROVIDER_NOT_CONFIGURED": "Payments are not available right now. Try again later.",
-    "PAYMENT_PREAUTH_FAILED": "Payment authorization declined",
+    "PAYMENT_PREAUTH_FAILED": "Your bank refused the credit card, so charging did not start. Use another credit card.",
     "FLEET_CREDIT_LIMIT_REACHED": "The credit limit of the fleet your charging is billed to is reached. Contact your fleet manager.",
     "FLEET_USAGE_LIMIT_REACHED": "A usage limit of the fleet your charging is billed to is reached. Contact your fleet manager.",
     "FLEET_CHARGE_SCOPE_NOT_ALLOWED": "Your fleet does not allow charging at this station. Contact your fleet manager.",
@@ -965,13 +994,18 @@
     "TOTP_NOT_CONFIGURED": "The authenticator app is not set up for your account.",
     "WEBAUTHN_CHALLENGE_EXPIRED": "The passkey request expired or was already used. Try again.",
     "WEBAUTHN_VERIFICATION_FAILED": "The passkey or security key could not be verified.",
-    "unknown": "Something went wrong. Please try again."
+    "unknown": "Something went wrong. Please try again.",
+    "EMAIL_SET_BY_OPERATOR": "The operator entered this email address. Ask the operator to change it.",
+    "PASSWORD_UNCHANGED": "The new password must differ from the current one.",
+    "ALREADY_VERIFIED": "Your email address is already confirmed.",
+    "VERIFICATION_RESEND_LIMITED": "Too many confirmation emails. Wait before you request another one."
   },
   "errorsWithValues": {
     "RATE_LIMITED": "Too many requests. Try again in {{wait}}.",
     "MFA_LOCKED": "Too many wrong codes. Try again in {{wait}}.",
     "MFA_RESEND_LIMITED": "Too many codes sent. Request another one in {{wait}}.",
-    "RESERVATION_TOO_LONG": "A reservation can last at most {{maxHours}} hours. Choose a shorter time."
+    "RESERVATION_TOO_LONG": "A reservation can last at most {{maxHours}} hours. Choose a shorter time.",
+    "VERIFICATION_RESEND_LIMITED": "Too many confirmation emails. Request another one in {{wait}}."
   },
   "errorWait": {
     "seconds": "{{n}} sec",
@@ -1185,12 +1219,13 @@
       "DRIVER_HAS_UNPAID_BALANCE": "You have an unpaid invoice. Pay it first.",
       "DRIVER_HAS_UNSETTLED_CHARGES": "Some charges are not settled yet. Wait until they are paid."
     },
-    "deleted": "Your account was deleted.",
+    "deleted": "Your account and your personal data were deleted.",
     "deleteFailed": "Your account could not be deleted. Try again.",
     "loadFailed": "This information could not be loaded. Close the dialog and try again.",
     "leaveTitle": "Do Not Want to Accept?",
     "leaveDescription": "You can download your data or delete your account instead.",
-    "proofInPortal": "Your account is confirmed with a passkey, which this app cannot use. Delete your account in the driver portal."
+    "proofInPortal": "Your account is confirmed with a passkey, which this app cannot use. Delete your account in the driver portal.",
+    "deletedTitle": "Account Deleted"
   },
   "factorProof": {
     "chooseLabel": "Confirm With",
@@ -1245,5 +1280,12 @@
     },
     "refunded": "{{amount}}, {{refund}} refunded",
     "inSession": "Reservation fee, part of the session cost"
+  },
+  "cardRefused": {
+    "insufficient_funds": "There is not enough money on this credit card. Use another one.",
+    "expired_card": "This credit card has expired. Use another one.",
+    "incorrect_cvc": "The security code (CVC) is wrong. Check it and try again.",
+    "authentication_required": "Your bank asks for a confirmation that is not possible here. Use another credit card.",
+    "processing_error": "The bank could not check the credit card right now. Try again in a moment."
   }
 }

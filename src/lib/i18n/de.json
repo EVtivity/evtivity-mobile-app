@@ -35,7 +35,9 @@
     "minutes_one": "{{value}} Minute",
     "minutes_other": "{{value}} Minuten",
     "hours_one": "{{value}} Stunde",
-    "hours_other": "{{value}} Stunden"
+    "hours_other": "{{value}} Stunden",
+    "showPassword": "Passwort anzeigen",
+    "hidePassword": "Passwort verbergen"
   },
   "auth": {
     "signIn": "Anmelden",
@@ -101,7 +103,26 @@
     "verifyEmailFailed": "Dieser Bestätigungslink ist ungültig oder abgelaufen.",
     "verifyEmailCheckInbox": "Prüfe dein Postfach auf einen Bestätigungslink, um deine E-Mail-Adresse zu bestätigen.",
     "registerCheckEmailTitle": "Prüfe deine E-Mails",
-    "registerCheckEmail": "Wir haben eine E-Mail an {{email}} gesendet. Öffne den Link darin, um fortzufahren, und melde dich dann an."
+    "registerCheckEmail": "Wir haben eine E-Mail an {{email}} gesendet. Öffne den Link darin, um fortzufahren, und melde dich dann an.",
+    "verifyEmailWaiting": "Wir haben einen Bestätigungslink an {{email}} gesendet. Prüfe dein Postfach und klicke auf den Link, um dein Konto zu bestätigen.",
+    "resendVerification": "Bestätigungs-E-Mail erneut senden",
+    "resendVerificationSuccess": "Bestätigungs-E-Mail gesendet.",
+    "resendVerificationCooldown": "Erneut senden in {{seconds}}s",
+    "correctEmail": "Falsche E-Mail-Adresse? Korrigieren",
+    "correctEmailSent": "Wir haben den Bestätigungslink an {{email}} geschickt.",
+    "sendLink": "Link senden",
+    "sendLinkIn": "Link senden in {{seconds}} s",
+    "verifyEmailWhy": "Bis du sie bestätigst, kannst du weder laden noch Ladestationen suchen.",
+    "verifyEmailDone": "Ich habe sie bestätigt",
+    "verifyEmailNotYet": "Deine E-Mail-Adresse ist noch nicht bestätigt.",
+    "useRecoveryCode": "Wiederherstellungscode verwenden",
+    "useVerificationCode": "Bestätigungscode verwenden",
+    "recoveryCodeSubtitle": "Gib einen deiner Wiederherstellungscodes ein",
+    "recoveryCodeLabel": "Wiederherstellungscode",
+    "recoveryCodeInvalid": "Ungültiger oder bereits verwendeter Wiederherstellungscode. Versuche es erneut.",
+    "recoveryCodesLeft_one": "Noch {{count}} Wiederherstellungscode übrig",
+    "recoveryCodesLeft_other": "Noch {{count}} Wiederherstellungscodes übrig",
+    "recoveryCodeRequired": "Gib einen Wiederherstellungscode ein."
   },
   "tabs": {
     "home": "Start",
@@ -328,7 +349,10 @@
     "unitMin": "Min.",
     "preAuthHold": "Beim Start werden {{amount}} auf deiner Kreditkarte reserviert. Du zahlst die angezeigten Preise, der Rest wird freigegeben.",
     "offlineNotice": "Diese Station ist offline. Das Laden kann erst starten, wenn sie wieder verbunden ist.",
-    "creditCard": "Kreditkarte"
+    "creditCard": "Kreditkarte",
+    "startChecking": "Die Verbindung wurde unterbrochen. Die App prüft, ob das Laden gestartet ist.",
+    "startUnknown": "Die App konnte nicht feststellen, ob das Laden gestartet ist. Sieh an der Ladestation nach und auf der Startseite, sobald du wieder online bist.",
+    "chargerNumber": "Ladestation {{station}}"
   },
   "activity": {
     "title": "Aktivität",
@@ -495,7 +519,7 @@
     "allRightsReserved": "Alle Rechte vorbehalten, {{year}} {{company}}",
     "language": "Sprache",
     "theme": "Design",
-    "biometricLock": "Face ID / Fingerabdruck verlangen",
+    "biometricLock": "App sperren",
     "mfa": "Zwei-Faktor-Authentifizierung",
     "mfaEnabled": "Aktiviert",
     "mfaDisabled": "Deaktiviert",
@@ -630,7 +654,12 @@
       "enrollment": "Dein Konto braucht die Zwei-Faktor-Authentifizierung. Richte sie im Fahrerportal ein und melde dich dann hier erneut an.",
       "factor": "Dein Konto verwendet einen zweiten Faktor, den diese App noch nicht unterstützt. Richte im Fahrerportal eine Authenticator-App, E-Mail- oder SMS-Codes ein und melde dich dann hier erneut an.",
       "method_disabled": "Deine Anmeldemethode wurde ausgeschaltet. Richte im Fahrerportal eine andere ein und melde dich dann hier erneut an."
-    }
+    },
+    "biometricLockHint": "Die App öffnet sich mit deinem Gesicht, deinem Fingerabdruck oder der Displaysperre deines Telefons.",
+    "biometricMissingTitle": "Keine Displaysperre auf diesem Telefon",
+    "biometricMissing": "Richte zuerst einen Fingerabdruck, die Gesichtserkennung oder eine PIN in den Einstellungen deines Telefons ein. Die App entsperrt sich damit.",
+    "biometricTurnedOff": "Die App-Sperre wurde ausgeschaltet, weil dieses Telefon keine Displaysperre mehr hat.",
+    "yearRange": "Gib ein Jahr von {{from}} bis {{to}} ein."
   },
   "payments": {
     "title": "Zahlung",
@@ -771,18 +800,18 @@
   },
   "connectorStatus": {
     "available": "Verfügbar",
-    "occupied": "Belegt",
+    "occupied": "Eingesteckt",
     "reserved": "Reserviert",
     "unavailable": "Nicht verfügbar",
     "faulted": "Störung",
     "charging": "Lädt",
     "preparing": "Wird vorbereitet",
-    "suspended_ev": "Pausiert (Fahrzeug)",
-    "suspended_evse": "Pausiert (Station)",
-    "finishing": "Wird beendet",
+    "suspended_ev": "Vom Auto pausiert",
+    "suspended_evse": "Von der Ladestation pausiert",
+    "finishing": "Zum Beenden ausstecken",
     "idle": "Leerlauf",
     "discharging": "Entlädt",
-    "ev_connected": "Fahrzeug angeschlossen"
+    "ev_connected": "Eingesteckt"
   },
   "paymentStatus": {
     "pending": "Ausstehend",
@@ -840,9 +869,9 @@
     "STATION_TIMEOUT": "Station hat nicht geantwortet",
     "STATUS_CHECK_REJECTED": "Station hat die Statusabfrage abgelehnt",
     "STATUS_CHECK_TIMEOUT": "Zeitüberschreitung bei der Statusabfrage. Stecke den Anschluss neu ein und versuche es erneut.",
-    "PAYMENT_FAILED": "Zahlung fehlgeschlagen",
+    "PAYMENT_FAILED": "Deine Bank hat die Kreditkarte abgelehnt. Verwende eine andere.",
     "PAYMENT_PROVIDER_NOT_CONFIGURED": "Zahlungen sind gerade nicht verfügbar. Versuche es später erneut.",
-    "PAYMENT_PREAUTH_FAILED": "Zahlungsautorisierung abgelehnt",
+    "PAYMENT_PREAUTH_FAILED": "Deine Bank hat die Kreditkarte abgelehnt, daher ist das Laden nicht gestartet. Verwende eine andere Kreditkarte.",
     "FLEET_CREDIT_LIMIT_REACHED": "Das Kreditlimit der Flotte, über die dein Laden abgerechnet wird, ist erreicht. Wende dich an deinen Flottenverwalter.",
     "FLEET_USAGE_LIMIT_REACHED": "Ein Nutzungslimit der Flotte, über die dein Laden abgerechnet wird, ist erreicht. Wende dich an deinen Flottenverwalter.",
     "FLEET_CHARGE_SCOPE_NOT_ALLOWED": "Deine Flotte erlaubt das Laden an dieser Station nicht. Wende dich an deinen Flottenverwalter.",
@@ -965,13 +994,18 @@
     "TOTP_NOT_CONFIGURED": "Die Authenticator-App ist für dein Konto nicht eingerichtet.",
     "WEBAUTHN_CHALLENGE_EXPIRED": "Die Passkey-Anfrage ist abgelaufen oder wurde bereits verwendet. Versuche es erneut.",
     "WEBAUTHN_VERIFICATION_FAILED": "Der Passkey oder Sicherheitsschlüssel konnte nicht überprüft werden.",
-    "unknown": "Etwas ist schiefgelaufen. Bitte versuche es erneut."
+    "unknown": "Etwas ist schiefgelaufen. Bitte versuche es erneut.",
+    "EMAIL_SET_BY_OPERATOR": "Der Betreiber hat diese E-Mail-Adresse eingetragen. Bitte ihn, sie zu ändern.",
+    "PASSWORD_UNCHANGED": "Das neue Passwort muss sich vom aktuellen unterscheiden.",
+    "ALREADY_VERIFIED": "Deine E-Mail-Adresse ist bereits bestätigt.",
+    "VERIFICATION_RESEND_LIMITED": "Zu viele Bestätigungs-E-Mails. Warte, bevor du eine weitere anforderst."
   },
   "errorsWithValues": {
     "RATE_LIMITED": "Zu viele Anfragen. Versuche es in {{wait}} erneut.",
     "MFA_LOCKED": "Zu viele falsche Codes. Versuche es in {{wait}} erneut.",
     "MFA_RESEND_LIMITED": "Zu viele Codes gesendet. Fordere in {{wait}} einen weiteren an.",
-    "RESERVATION_TOO_LONG": "Eine Reservierung darf höchstens {{maxHours}} Stunden dauern. Wähle eine kürzere Zeit."
+    "RESERVATION_TOO_LONG": "Eine Reservierung darf höchstens {{maxHours}} Stunden dauern. Wähle eine kürzere Zeit.",
+    "VERIFICATION_RESEND_LIMITED": "Zu viele Bestätigungs-E-Mails. Fordere in {{wait}} eine weitere an."
   },
   "errorWait": {
     "seconds": "{{n}} Sek.",
@@ -1185,12 +1219,13 @@
       "DRIVER_HAS_UNPAID_BALANCE": "Du hast eine unbezahlte Rechnung. Bezahle sie zuerst.",
       "DRIVER_HAS_UNSETTLED_CHARGES": "Einige Gebühren sind noch nicht abgerechnet. Warte, bis sie bezahlt sind."
     },
-    "deleted": "Dein Konto wurde gelöscht.",
+    "deleted": "Dein Konto und deine persönlichen Daten wurden gelöscht.",
     "deleteFailed": "Dein Konto konnte nicht gelöscht werden. Versuche es erneut.",
     "loadFailed": "Diese Angaben konnten nicht geladen werden. Schließe den Dialog und versuche es erneut.",
     "leaveTitle": "Du möchtest nicht zustimmen?",
     "leaveDescription": "Du kannst stattdessen deine Daten herunterladen oder dein Konto löschen.",
-    "proofInPortal": "Dein Konto wird mit einem Passkey bestätigt, den diese App nicht verwenden kann. Lösche dein Konto im Fahrerportal."
+    "proofInPortal": "Dein Konto wird mit einem Passkey bestätigt, den diese App nicht verwenden kann. Lösche dein Konto im Fahrerportal.",
+    "deletedTitle": "Konto gelöscht"
   },
   "factorProof": {
     "chooseLabel": "Bestätigen mit",
@@ -1245,5 +1280,12 @@
     },
     "refunded": "{{amount}}, davon {{refund}} erstattet",
     "inSession": "Reservierungsgebühr, in den Kosten des Ladevorgangs enthalten"
+  },
+  "cardRefused": {
+    "insufficient_funds": "Auf dieser Kreditkarte ist nicht genug Geld. Verwende eine andere.",
+    "expired_card": "Diese Kreditkarte ist abgelaufen. Verwende eine andere.",
+    "incorrect_cvc": "Der Sicherheitscode (CVC) ist falsch. Prüfe ihn und versuche es erneut.",
+    "authentication_required": "Deine Bank verlangt eine Bestätigung, die hier nicht möglich ist. Verwende eine andere Kreditkarte.",
+    "processing_error": "Die Bank konnte die Kreditkarte gerade nicht prüfen. Versuche es gleich noch einmal."
   }
 }

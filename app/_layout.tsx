@@ -32,6 +32,7 @@ import { useConnectionWatch } from '@/features/connection';
 import { BiometricLock } from '@/components/BiometricLock';
 import { AnimatedSplash } from '@/components/AnimatedSplash';
 import { LegalGate } from '@/components/legal/LegalGate';
+import { VerifyEmailGate } from '@/components/VerifyEmailGate';
 import { useQrLinkStore } from '@/lib/qr-link-store';
 
 // Keep the native splash up until the animated splash overlay has drawn its
@@ -89,6 +90,7 @@ function RootNavigator(): React.JSX.Element {
   const biometricEnabled = useAuth((s) => s.biometricEnabled);
   const lock = useAuth((s) => s.lock);
   const legal = useAuth((s) => s.legal);
+  const emailUnconfirmed = useAuth((s) => s.emailUnconfirmed);
   const driverLanguage = useAuth((s) => s.driver?.language);
   const driverUiTheme = useAuth((s) => s.driver?.uiTheme);
   const router = useRouter();
@@ -151,6 +153,7 @@ function RootNavigator(): React.JSX.Element {
   // A legal document owed (or the documents not checkable) keeps the app closed
   // behind the acceptance step, after every sign-in and on app start.
   if (status === 'authenticated' && legal !== 'clear') return <LegalGate />;
+  if (status === 'authenticated' && emailUnconfirmed) return <VerifyEmailGate />;
 
   return (
     <Stack screenOptions={{ headerShown: false, contentStyle: { backgroundColor: '#0f172a' } }}>
