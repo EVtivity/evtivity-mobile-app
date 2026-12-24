@@ -58,8 +58,9 @@ import { accountBillingAt } from '@/lib/fleet-billing';
 import { connectorTileTestId } from '@/lib/test-ids';
 import { scannedEvseId, visibleEvses } from '@/lib/connector-focus';
 import { chargerEvses, chargerGroups, chargerView, unitOfEvse } from '@/lib/station-units';
-import { useSupportEnabled } from '@/features/app-info';
+import { useFeatures, useSupportEnabled } from '@/features/app-info';
 import { ApiError, apiErrorMessage } from '@/lib/api';
+import { creditCardLabel } from '@/lib/card-label';
 
 interface SelectedConnector {
   evseId: number;
@@ -102,6 +103,7 @@ export default function StationDetailScreen(): React.JSX.Element {
   const fleetName = accountBilling?.fleetName ?? null;
   const memberBilled = accountBilling?.invoicedTo === 'member';
 
+  const features = useFeatures();
   const supportEnabled = useSupportEnabled();
 
   // The driver's explicit connector tap; null until they choose one.
@@ -124,10 +126,7 @@ export default function StationDetailScreen(): React.JSX.Element {
     null;
 
   const cardLabel = (card: PaymentCard): string =>
-    [
-      `${card.cardBrand ?? t('charge.card')} ····${card.cardLast4 ?? '----'}`,
-      card.isDefault ? t('charge.cardDefault') : null,
-    ]
+    [creditCardLabel(card, t), card.isDefault ? t('charge.cardDefault') : null]
       .filter(Boolean)
       .join(' · ');
 
@@ -325,6 +324,7 @@ export default function StationDetailScreen(): React.JSX.Element {
   const data = station.data;
   const maintenanceActive = data.maintenance?.active === true;
   const starting = start.isPending || checking;
+  const portIsFree = evseIsFree(pricing.data, selected?.evseId ?? null) === true;
   const isFavorited = favorite.data?.isFavorite ?? false;
   const address = [data.siteAddress, data.siteCity, data.siteState].filter(Boolean).join(', ');
   const hasContact =
@@ -465,7 +465,12 @@ export default function StationDetailScreen(): React.JSX.Element {
       {/* Not rendered until the price display is known, so prices are not
           shown one way and then switched. */}
       {pricing.data != null && priceDisplay != null ? (
-        <PricingCard pricing={pricing.data} priceDisplay={priceDisplay} />
+        <PricingCard
+          pricing={pricing.data}
+          priceDisplay={priceDisplay}
+          showReservationFee={features.data?.reservationEnabled !== false}
+          holdCents={hasActiveSession || portIsFree ? null : pricing.data.holdCents}
+        />
       ) : null}
 
       {fleetName != null && pricing.data?.isFreeVend !== true && !hasActiveSession ? (
@@ -488,7 +493,7 @@ export default function StationDetailScreen(): React.JSX.Element {
       fleetName == null &&
       selectedCard != null &&
       !hasActiveSession &&
-      evseIsFree(pricing.data, selected?.evseId ?? null) !== true ? (
+      !portIsFree ? (
         <Card testID="station-payment-card" className="flex-row items-center gap-3">
           <CreditCard size={20} color={hsl('primary')} />
           <Text className="flex-1 text-sm text-foreground">{cardLabel(selectedCard)}</Text>

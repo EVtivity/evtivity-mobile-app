@@ -7,6 +7,7 @@ import { useScreenQuery } from '@/lib/use-screen-query';
 import type { ConnectorStatus } from '@/lib/types';
 import type { DriverBilling } from '@/lib/fleet-billing';
 import type { StationUnit } from '@/lib/station-units';
+import type { TariffRestrictions } from '@/lib/restrictions';
 
 export interface ConnectorSummary {
   connectorType: string;
@@ -89,6 +90,8 @@ export interface StationDetail {
   // The units of a station with several charger boxes, each its own charger
   // for drivers. Empty for a station without units.
   units?: StationUnit[];
+  // The time zone of the site: reservation times count there (absent from older servers).
+  timezone?: string | null;
   maintenance: { active: boolean; plannedEndAt?: string | null; message?: string | null } | null;
 }
 
@@ -117,18 +120,25 @@ export function useSearchChargers(query: string) {
 // major units of the company currency ("0.2152"), entered in `taxBasis` (net
 // or gross). taxRate is a decimal string ("0.19"). Show prices through
 // priceForDisplay (@/lib/price-display) as the driver chose.
-export interface PricingInfo {
-  currency: string;
+export interface PriceParts {
   pricePerKwh: string | null;
   pricePerMinute: string | null;
   pricePerSession: string | null;
   idleFeePricePerMinute: string | null;
+  /** The fee of a reservation per minute (absent from older servers). */
+  reservationFeePerMinute?: string | null;
   taxRate: string | null;
-  isFreeVend: boolean;
+}
+
+// Every optional field is absent from older servers: the app then shows what
+// the server sends and claims nothing about the rest.
+export interface PricingInfo extends PriceParts {
+  currency: string;
+  isFreeVend?: boolean;
   // How the tariff prices are entered: 'net' or 'gross' (company.taxBasis).
   taxBasis?: string;
   // Free or paid for this driver per EVSE, as the start decides it (a mixed
-  // EVSE counts every kind it may be priced at). Absent from older servers.
+  // EVSE counts every kind it may be priced at).
   evseFree?: { evseId: number; free: boolean }[];
   // How the driver pays a session started here: account means the fleet pays
   // and no card is needed. Null at a free vend site.
@@ -143,6 +153,23 @@ export interface PricingInfo {
   // The kind of every EVSE of the station, or null for a station with AC and
   // DC EVSEs (CSMS v0.1.53).
   chargingKind?: 'ac' | 'dc' | null;
+  // When these prices apply, and the time zone of the site it counts in.
+  restrictions?: TariffRestrictions | null;
+  timezone?: string | null;
+  // Minutes after charging ended before the idle fee starts, 0 for at once.
+  idleGraceMinutes?: number;
+  // True when the price can change while the session charges.
+  priceChangesDuringSession?: boolean;
+  // The prices of other times that differ, the most specific first.
+  otherPrices?: OtherPrice[];
+  // What the start holds on the credit card, null when nothing is held.
+  holdCents?: number | null;
+}
+
+export interface OtherPrice extends PriceParts {
+  /** Null: every time the other prices do not name. */
+  restrictions: TariffRestrictions | null;
+  chargingKind: 'ac' | 'dc' | null;
 }
 
 // Whether charging on the EVSE is free for the driver (the reply's evseFree),
@@ -155,13 +182,9 @@ export function evseIsFree(
   return pricing.evseFree?.find((e) => e.evseId === evseId)?.free ?? null;
 }
 
-export interface ChargingKindPrice {
+export interface ChargingKindPrice extends PriceParts {
   chargingKind: 'ac' | 'dc';
-  pricePerKwh: string | null;
-  pricePerMinute: string | null;
-  pricePerSession: string | null;
-  idleFeePricePerMinute: string | null;
-  taxRate: string | null;
+  restrictions?: TariffRestrictions | null;
   // The current per phase this kind gets on the tariff (AC only).
   maxCurrentA?: number | null;
 }
@@ -200,6 +223,15 @@ export function useSearchRoaming(query: string) {
   });
 }
 
+// The station once, for a screen that needs no live port states.
+export function useStationInfo(stationId: string) {
+  return useQuery({
+    queryKey: ['station', stationId],
+    queryFn: () => api.get<StationDetail>(`/v1/portal/chargers/${encodeURIComponent(stationId)}`),
+    enabled: stationId.length > 0,
+  });
+}
+
 export function useStation(stationId: string) {
   return useScreenQuery({
     queryKey: ['station', stationId],
@@ -214,6 +246,21 @@ export function useStation(stationId: string) {
     refetchInterval: (q) =>
       q.state.error instanceof ApiError && q.state.error.status === 404 ? false : 4000,
     staleTime: 0,
+  });
+}
+
+// The prices a scanned charger shows before anybody signs in, from the public
+// guest configuration of the port. Null when the server sends none.
+export function useGuestPricing(stationId: string | null, evseId: number | null) {
+  return useQuery({
+    queryKey: ['guest-pricing', stationId, evseId],
+    queryFn: () =>
+      api
+        .get<{ pricing?: PricingInfo | null }>(
+          `/v1/portal/guest/charger-config/${encodeURIComponent(stationId ?? '')}/${String(evseId)}`,
+        )
+        .then((r) => r.pricing ?? null),
+    enabled: stationId != null && evseId != null,
   });
 }
 

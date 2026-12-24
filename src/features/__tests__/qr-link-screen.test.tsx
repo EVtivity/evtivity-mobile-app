@@ -37,6 +37,18 @@ jest.mock('expo-router', () => ({
 jest.mock('expo-web-browser', () => ({
   openBrowserAsync: (...args: unknown[]) => mockOpenBrowser(...args),
 }));
+const mockPrices = jest.fn();
+jest.mock('@/features/charge', () => ({
+  useGuestPricing: (station: string | null, evse: number | null) => {
+    mockPrices(station, evse);
+    return { data: station != null ? { currency: 'EUR' } : undefined };
+  },
+}));
+jest.mock('@/features/price-display', () => ({ usePriceDisplay: () => 'gross' }));
+jest.mock('@/components/PricingCard', () => {
+  const { Text } = jest.requireActual<typeof import('react-native')>('react-native');
+  return { PricingCard: () => <Text testID="pricing">prices</Text> };
+});
 jest.mock('@/components/icons', () => new Proxy({}, { get: () => () => null }));
 jest.mock('@/components/ui', () => require('@/test-utils/ui-mock').uiMock);
 
@@ -96,6 +108,9 @@ describe('QR link screen', () => {
     mockPost.mockResolvedValue(VALID);
     await render(<QrLinkScreen />);
     await screen.findByTestId('qr-link-sign_in_or_guest');
+    // The prices of the scanned port, before the driver decides.
+    expect(mockPrices).toHaveBeenLastCalledWith('CS-1000', 2);
+    expect(screen.getByTestId('pricing')).toBeTruthy();
     expect(mockReplace).not.toHaveBeenCalled();
     await fireEvent.press(screen.getByTestId('qr-link-guest'));
     expect(mockOpenBrowser).toHaveBeenCalledWith(

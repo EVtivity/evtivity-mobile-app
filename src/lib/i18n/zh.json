@@ -31,7 +31,11 @@
     "pageNotFoundTitle": "未找到页面",
     "pageNotFoundBody": "此链接未指向应用中的任何页面。",
     "goHome": "返回首页",
-    "openSettings": "打开设置"
+    "openSettings": "打开设置",
+    "minutes_one": "{{value}} 分钟",
+    "minutes_other": "{{value}} 分钟",
+    "hours_one": "{{value}} 小时",
+    "hours_other": "{{value}} 小时"
   },
   "auth": {
     "signIn": "登录",
@@ -122,7 +126,8 @@
     "stopTitle": "停止充电？",
     "stopMessage": "此操作将结束您当前的充电会话。",
     "stopped": "充电已停止",
-    "scanQr": "扫描二维码"
+    "scanQr": "扫描二维码",
+    "idleSession": "已插入，未充电"
   },
   "homeCards": {
     "title": "主屏幕",
@@ -192,17 +197,12 @@
     "pricingFree": "免费",
     "maxCurrent": "每相最大 {{amps}} A",
     "maxCurrentAc": "交流充电每相最大 {{amps}} A",
-    "pricingPerKwh": "{{amount}}/kWh",
-    "pricingPerMinute": "{{amount}}/分钟",
-    "pricingPerSession": "{{amount}}/次",
-    "pricingIdle": "{{amount}}/分钟（占用费）",
     "chargingKindAc": "交流",
     "chargingKindDc": "直流",
     "viewLocation": "查看地点详情",
-    "card": "银行卡",
     "cardDefault": "默认",
     "changeCard": "更换",
-    "selectCard": "选择一张卡",
+    "selectCard": "选择信用卡",
     "paymentMethodRequiredTitle": "添加支付方式",
     "tabLocal": "本地",
     "tabRoaming": "漫游",
@@ -246,7 +246,9 @@
       "taxAdded": "税费（{{rate}}%）",
       "taxAddedNoRate": "税费",
       "taxContained": "其中税费（{{rate}}%）",
-      "taxContainedNoRate": "其中税费"
+      "taxContainedNoRate": "其中税费",
+      "endedByFault": "因故障结束",
+      "idleSince": "停止充电时间"
     },
     "taxIncluded": "价格含 {{rate}}% 税",
     "taxExcluded": "价格不含 {{rate}}% 税，税费计入实际扣款金额",
@@ -286,7 +288,47 @@
     "locationOn": "开启定位",
     "locationNotFoundTitle": "无法获取位置",
     "noneNearby": "50 公里内没有充电桩。",
-    "locationFinding": "正在获取位置"
+    "locationFinding": "正在获取位置",
+    "price": {
+      "title": "价格",
+      "energy": "电量",
+      "time": "充电时长",
+      "session": "启动费",
+      "idle": "闲置费",
+      "reservation": "预约费",
+      "sessionHint": "每次会话收取一次。",
+      "idleAfter_other": "充电结束 {{count}} 分钟后，如车辆仍插着电缆则开始计费。",
+      "idleAtOnce": "充电结束后，如车辆仍插着电缆则立即开始计费。",
+      "idleAndTime": "这些分钟内充电时长费用继续计算。",
+      "reservationHint": "仅限预约：从预约开始计算，直到您开始充电或预约到期。",
+      "otherTimes": "其他时段的价格",
+      "allOtherTimes": "其他所有时段",
+      "fixedAtStart": "开始时的价格适用于整个会话。",
+      "unavailable": "无法加载价格。",
+      "idleAfter_one": "充电结束 {{count}} 分钟后，如车辆仍插着电缆则开始计费。",
+      "charging": "充电"
+    },
+    "freeVendTitle": "本充电站免费充电",
+    "freeVendBody": "运营商在此不收取费用。",
+    "priceChangesDuringSession": "价格可能在会话期间变化（时段、星期或已充电量）。",
+    "restrictionTimezone": "时间以 {{timezone}} 为准",
+    "restrictionEnergyThreshold": "超过 {{kwh}} kWh",
+    "restrictionHolidays": "节假日费率",
+    "restrictionDateRange": "季节费率 {{start}} – {{end}}",
+    "restrictionAllDay": "全天",
+    "day": {
+      "sun": "周日",
+      "mon": "周一",
+      "tue": "周二",
+      "wed": "周三",
+      "thu": "周四",
+      "fri": "周五",
+      "sat": "周六"
+    },
+    "unitMin": "分钟",
+    "preAuthHold": "开始时将在您的信用卡上预授权 {{amount}}。您按显示的价格付费，其余金额将释放。",
+    "offlineNotice": "此充电桩处于离线状态。重新连接之前无法开始充电。",
+    "creditCard": "信用卡"
   },
   "activity": {
     "title": "记录",
@@ -295,7 +337,6 @@
     "distance": "里程",
     "statement": "月度账单",
     "sessions": "会话",
-    "sessionsCount": "{{count}} 个会话",
     "previousMonth": "上个月",
     "nextMonth": "下个月",
     "noSessions": "本月暂无会话",
@@ -303,7 +344,9 @@
     "co2AvoidedLine": "本月您减少了 {{kg}} kg CO₂",
     "viewStatement": "查看您的月度明细账单",
     "evseNumber": "EVSE {{id}}",
-    "connectorNumber": "连接器 {{id}}"
+    "connectorNumber": "连接器 {{id}}",
+    "sessionsCount_one": "{{count}} 次充电",
+    "sessionsCount_other": "{{count}} 次充电"
   },
   "reservations": {
     "title": "预约",
@@ -313,14 +356,14 @@
       "used": "已完成",
       "cancelled": "已取消",
       "system_cancelled": "已取消",
-      "expired": "已过期"
+      "expired": "已过期",
+      "in_use": "充电中"
     },
     "upcoming": "即将开始",
     "past": "历史",
     "new": "新建预约",
     "cancel": "取消预约",
     "cancelMessage": "此预约将被取消。",
-    "cancelFeeWarning": "现在取消将收取 {{fee}} 的取消费。",
     "cancelled": "预约已取消",
     "none": "暂无预约",
     "starts": "开始",
@@ -336,11 +379,33 @@
     "schedule": "安排",
     "date": "日期",
     "time": "时间",
-    "noSlots": "今天已无可用时段",
     "duration": "时长",
     "minutes": "{{count}} 分钟",
     "today": "今天",
-    "createSuccess": "预约已创建。"
+    "createSuccess": "预约已创建。",
+    "costsTitle": "此预约的费用",
+    "costsNone": "预约和取消均免费。",
+    "costsFee": "预约费：每分钟 {{price}}",
+    "costsFeeHint": "从预约开始计算，直到您开始充电，并计入会话费用。如果您没有到场，需支付 {{max}}。",
+    "costsCancel": "取消费：开始前不足 {{window}}取消需支付 {{fee}}",
+    "costsCancelNow": "距离开始时间已不足该时长：取消此预约均需支付该费用。",
+    "costsUnavailable": "无法加载此预约的费用。",
+    "keep": "保留预约",
+    "confirmCancelTitle": "取消此预约？",
+    "noShowFeeTitle": "预约费",
+    "noShowFeeAmount": "预约费从预约开始计算，直到您开始充电。如果您在到期前没有到场，需支付 {{fee}}。",
+    "feeInclTax": "{{amount}}（含 {{rate}}% 税）",
+    "cancellationFeeWarning": "将向您的默认支付方式收取 {{fee}} 取消费用。",
+    "cancellationPolicy": "取消政策",
+    "cancellationPolicyText": "如果您在开始前不足 {{window}}取消，将收取 {{fee}} 的取消费。",
+    "maxHoursHint": "最长预约时长为 {{hours}} 小时。",
+    "cancelFeeUnknown": "将从您的默认付款方式中扣取取消费用。",
+    "cancellationFeeWarningCard": "将从 {{card}} 扣取 {{fee}} 的取消费用。",
+    "cancelFree": "取消免费。",
+    "cancelFreeUntil": "在 {{time}} 之前取消免费。",
+    "cancelledCharged": "预约已取消。已扣取 {{fee}}。",
+    "cancelledFeeOpen": "预约已取消。取消费用未能扣取，仍待支付。",
+    "paidWith": "使用 {{card}} 支付"
   },
   "account": {
     "title": "账户",
@@ -569,7 +634,7 @@
   },
   "payments": {
     "title": "支付",
-    "addCard": "添加银行卡",
+    "addCard": "添加信用卡",
     "pay": "支付",
     "setupComplete": "银行卡已保存",
     "notConfigured": "该运营商尚未设置支付功能。",
@@ -753,7 +818,8 @@
     "sessionCount": "会话",
     "co2Row": "{{kg}} kg CO₂",
     "cost": "费用",
-    "costInclTax": "费用（含税）"
+    "costInclTax": "费用（含税）",
+    "total": "合计（含税）"
   },
   "watch": {
     "notifyWhenFree": "空闲时通知我",
@@ -1143,5 +1209,41 @@
     "sending": "发送中...",
     "totpLabel": "身份验证器应用验证码",
     "passwordLabel": "当前密码"
+  },
+  "costPart": {
+    "energy": "电量（含税）",
+    "time": "充电时长（含税）",
+    "session": "启动费（含税）",
+    "idle": "闲置费（含税）",
+    "reservation": "预约费（含税）"
+  },
+  "sessionEndReason": {
+    "driver": "您在充电桩上结束了会话。",
+    "remote": "会话已在线停止。",
+    "unplugged": "电缆已拔出。",
+    "vehicle": "您的车辆结束了充电。",
+    "vehicle_full": "电池已达到充电上限。",
+    "limit": "会话已达到上限。",
+    "payment": "无法付款，因此充电已结束。",
+    "not_plugged_in": "由于未及时插入电缆，充电未开始。",
+    "not_started": "充电桩未开始充电。",
+    "power_loss": "充电桩断电。您的车辆可能未充满。",
+    "fault": "充电桩因故障停止。您的车辆可能未充满。",
+    "emergency_stop": "已触发紧急停止。",
+    "operator": "运营商结束了会话。",
+    "charger": "充电桩结束了会话。您的车辆可能未充满。"
+  },
+  "reservationCharges": {
+    "title": "预约费用",
+    "type": {
+      "cancellation": "取消费",
+      "no_show": "预约费（未使用）"
+    },
+    "status": {
+      "pending": "正在扣款",
+      "failed": "扣款失败"
+    },
+    "refunded": "{{amount}}，已退款 {{refund}}",
+    "inSession": "预约费，已包含在会话费用中"
   }
 }

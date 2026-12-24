@@ -130,6 +130,7 @@ jest.mock('@/components/ui', () => {
 jest.mock('@/features/charge', () => ({
   useStation: () => ({ isLoading: false, isError: false, data: mockStation.current }),
   usePricing: () => ({ data: undefined }),
+  evseIsFree: () => null,
   useStartCharging: () => ({ mutate: mockStartMutate, isPending: false }),
   checkConnectorStatus: () => Promise.resolve({ connectorStatus: 'occupied' }),
   useSearchChargers: () => ({

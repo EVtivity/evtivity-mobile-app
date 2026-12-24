@@ -31,7 +31,11 @@
     "pageNotFoundTitle": "找不到頁面",
     "pageNotFoundBody": "此連結未指向應用程式中的任何頁面。",
     "goHome": "返回首頁",
-    "openSettings": "開啟設定"
+    "openSettings": "開啟設定",
+    "minutes_one": "{{value}} 分鐘",
+    "minutes_other": "{{value}} 分鐘",
+    "hours_one": "{{value}} 小時",
+    "hours_other": "{{value}} 小時"
   },
   "auth": {
     "signIn": "登入",
@@ -122,7 +126,8 @@
     "stopTitle": "停止充電？",
     "stopMessage": "這將結束您進行中的充電工作階段。",
     "stopped": "充電已停止",
-    "scanQr": "掃描 QR Code"
+    "scanQr": "掃描 QR Code",
+    "idleSession": "已插入，未充電"
   },
   "homeCards": {
     "title": "主畫面",
@@ -192,17 +197,12 @@
     "pricingFree": "免費",
     "maxCurrent": "每相最大 {{amps}} A",
     "maxCurrentAc": "交流充電每相最大 {{amps}} A",
-    "pricingPerKwh": "{{amount}}/kWh",
-    "pricingPerMinute": "{{amount}}/分鐘",
-    "pricingPerSession": "每次 {{amount}}",
-    "pricingIdle": "{{amount}}/分鐘 閒置費",
     "chargingKindAc": "交流",
     "chargingKindDc": "直流",
     "viewLocation": "查看地點詳細資料",
-    "card": "卡片",
     "cardDefault": "預設",
     "changeCard": "變更",
-    "selectCard": "選擇卡片",
+    "selectCard": "選擇信用卡",
     "paymentMethodRequiredTitle": "新增付款方式",
     "tabLocal": "本地",
     "tabRoaming": "漫遊",
@@ -246,7 +246,9 @@
       "taxAdded": "稅額（{{rate}}%）",
       "taxAddedNoRate": "稅額",
       "taxContained": "其中稅額（{{rate}}%）",
-      "taxContainedNoRate": "其中稅額"
+      "taxContainedNoRate": "其中稅額",
+      "endedByFault": "因故障結束",
+      "idleSince": "停止充電時間"
     },
     "taxIncluded": "價格含 {{rate}}% 稅",
     "taxExcluded": "價格未含 {{rate}}% 稅，稅額計入實際扣款金額",
@@ -286,7 +288,47 @@
     "locationOn": "開啟定位",
     "locationNotFoundTitle": "無法取得位置",
     "noneNearby": "50 公里內沒有充電樁。",
-    "locationFinding": "正在取得位置"
+    "locationFinding": "正在取得位置",
+    "price": {
+      "title": "價格",
+      "energy": "電量",
+      "time": "充電時長",
+      "session": "啟動費",
+      "idle": "閒置費",
+      "reservation": "預約費",
+      "sessionHint": "每次工作階段收取一次。",
+      "idleAfter_other": "充電結束 {{count}} 分鐘後，如車輛仍插著纜線則開始計費。",
+      "idleAtOnce": "充電結束後，如車輛仍插著纜線則立即開始計費。",
+      "idleAndTime": "這些分鐘內充電時長費用繼續計算。",
+      "reservationHint": "僅限預約：從預約開始計算，直到您開始充電或預約到期。",
+      "otherTimes": "其他時段的價格",
+      "allOtherTimes": "其他所有時段",
+      "fixedAtStart": "開始時的價格適用於整個工作階段。",
+      "unavailable": "無法載入價格。",
+      "idleAfter_one": "充電結束 {{count}} 分鐘後，如車輛仍插著纜線則開始計費。",
+      "charging": "充電"
+    },
+    "freeVendTitle": "本充電站免費充電",
+    "freeVendBody": "營運商在此不收取費用。",
+    "priceChangesDuringSession": "價格可能在充電工作階段中變動（時段、星期或已充電量）。",
+    "restrictionTimezone": "時間以 {{timezone}} 為準",
+    "restrictionEnergyThreshold": "超過 {{kwh}} kWh",
+    "restrictionHolidays": "節假日費率",
+    "restrictionDateRange": "季節費率 {{start}} – {{end}}",
+    "restrictionAllDay": "全天",
+    "day": {
+      "sun": "週日",
+      "mon": "週一",
+      "tue": "週二",
+      "wed": "週三",
+      "thu": "週四",
+      "fri": "週五",
+      "sat": "週六"
+    },
+    "unitMin": "分鐘",
+    "preAuthHold": "開始時將在您的信用卡上預授權 {{amount}}。您按顯示的價格付費，其餘金額將釋放。",
+    "offlineNotice": "此充電樁目前離線。重新連線之前無法開始充電。",
+    "creditCard": "信用卡"
   },
   "activity": {
     "title": "紀錄",
@@ -295,7 +337,6 @@
     "distance": "里程",
     "statement": "每月帳單",
     "sessions": "工作階段",
-    "sessionsCount": "{{count}} 個工作階段",
     "previousMonth": "上個月",
     "nextMonth": "下個月",
     "noSessions": "本月沒有工作階段",
@@ -303,7 +344,9 @@
     "co2AvoidedLine": "您本月減少了 {{kg}} kg CO₂",
     "viewStatement": "查看您的每月明細帳單",
     "evseNumber": "EVSE {{id}}",
-    "connectorNumber": "連接器 {{id}}"
+    "connectorNumber": "連接器 {{id}}",
+    "sessionsCount_one": "{{count}} 次充電",
+    "sessionsCount_other": "{{count}} 次充電"
   },
   "reservations": {
     "title": "預約",
@@ -313,14 +356,14 @@
       "used": "已完成",
       "cancelled": "已取消",
       "system_cancelled": "已取消",
-      "expired": "已過期"
+      "expired": "已過期",
+      "in_use": "充電中"
     },
     "upcoming": "即將到來",
     "past": "過去",
     "new": "新增預約",
     "cancel": "取消預約",
     "cancelMessage": "此預約將被取消。",
-    "cancelFeeWarning": "現在取消將收取 {{fee}} 取消費。",
     "cancelled": "預約已取消",
     "none": "沒有預約",
     "starts": "開始",
@@ -336,11 +379,33 @@
     "schedule": "排定",
     "date": "日期",
     "time": "時間",
-    "noSlots": "今日已無可預約時段",
     "duration": "時長",
     "minutes": "{{count}} 分鐘",
     "today": "今天",
-    "createSuccess": "預約已建立。"
+    "createSuccess": "預約已建立。",
+    "costsTitle": "此預約的費用",
+    "costsNone": "預約和取消均免費。",
+    "costsFee": "預約費：每分鐘 {{price}}",
+    "costsFeeHint": "從預約開始計算，直到您開始充電，並計入工作階段費用。如果您沒有到場，需支付 {{max}}。",
+    "costsCancel": "取消費：開始前不足 {{window}}取消需支付 {{fee}}",
+    "costsCancelNow": "距離開始時間已不足該時長：取消此預約均需支付該費用。",
+    "costsUnavailable": "無法載入此預約的費用。",
+    "keep": "保留預約",
+    "confirmCancelTitle": "取消此預約？",
+    "noShowFeeTitle": "預約費",
+    "noShowFeeAmount": "預約費從預約開始計算，直到您開始充電。如果您在到期前沒有到場，需支付 {{fee}}。",
+    "feeInclTax": "{{amount}}（含 {{rate}}% 稅）",
+    "cancellationFeeWarning": "將向您的預設支付方式收取 {{fee}} 取消費用。",
+    "cancellationPolicy": "取消政策",
+    "cancellationPolicyText": "如果您在開始前不足 {{window}}取消，將收取 {{fee}} 的取消費。",
+    "maxHoursHint": "最長預約時長為 {{hours}} 小時。",
+    "cancelFeeUnknown": "將從您的預設付款方式中扣取取消費用。",
+    "cancellationFeeWarningCard": "將從 {{card}} 扣取 {{fee}} 的取消費用。",
+    "cancelFree": "取消免費。",
+    "cancelFreeUntil": "在 {{time}} 之前取消免費。",
+    "cancelledCharged": "預約已取消。已扣取 {{fee}}。",
+    "cancelledFeeOpen": "預約已取消。取消費用未能扣取，仍待支付。",
+    "paidWith": "使用 {{card}} 支付"
   },
   "account": {
     "title": "帳戶",
@@ -569,7 +634,7 @@
   },
   "payments": {
     "title": "付款",
-    "addCard": "新增卡片",
+    "addCard": "新增信用卡",
     "pay": "付款",
     "setupComplete": "卡片已儲存",
     "notConfigured": "此營運商尚未設定付款功能。",
@@ -753,7 +818,8 @@
     "sessionCount": "工作階段",
     "co2Row": "{{kg}} kg CO₂",
     "cost": "費用",
-    "costInclTax": "費用（含稅）"
+    "costInclTax": "費用（含稅）",
+    "total": "合計（含稅）"
   },
   "watch": {
     "notifyWhenFree": "空閒時通知我",
@@ -1143,5 +1209,41 @@
     "sending": "傳送中...",
     "totpLabel": "驗證器應用程式驗證碼",
     "passwordLabel": "目前密碼"
+  },
+  "costPart": {
+    "energy": "電量（含稅）",
+    "time": "充電時長（含稅）",
+    "session": "啟動費（含稅）",
+    "idle": "閒置費（含稅）",
+    "reservation": "預約費（含稅）"
+  },
+  "sessionEndReason": {
+    "driver": "您在充電站上結束了工作階段。",
+    "remote": "工作階段已線上停止。",
+    "unplugged": "纜線已拔出。",
+    "vehicle": "您的車輛結束了充電。",
+    "vehicle_full": "電池已達到充電上限。",
+    "limit": "工作階段已達到上限。",
+    "payment": "無法付款，因此充電已結束。",
+    "not_plugged_in": "由於未及時插入纜線，充電未開始。",
+    "not_started": "充電站未開始充電。",
+    "power_loss": "充電站斷電。您的車輛可能未充滿。",
+    "fault": "充電站因故障停止。您的車輛可能未充滿。",
+    "emergency_stop": "已觸發緊急停止。",
+    "operator": "營運商結束了工作階段。",
+    "charger": "充電站結束了工作階段。您的車輛可能未充滿。"
+  },
+  "reservationCharges": {
+    "title": "預約費用",
+    "type": {
+      "cancellation": "取消費",
+      "no_show": "預約費（未使用）"
+    },
+    "status": {
+      "pending": "正在扣款",
+      "failed": "扣款失敗"
+    },
+    "refunded": "{{amount}}，已退款 {{refund}}",
+    "inSession": "預約費，已包含在工作階段費用中"
   }
 }

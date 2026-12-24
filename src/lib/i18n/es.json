@@ -31,7 +31,11 @@
     "pageNotFoundTitle": "Página no encontrada",
     "pageNotFoundBody": "Este enlace no lleva a ninguna página de la aplicación.",
     "goHome": "Ir al inicio",
-    "openSettings": "Abrir ajustes"
+    "openSettings": "Abrir ajustes",
+    "minutes_one": "{{value}} minuto",
+    "minutes_other": "{{value}} minutos",
+    "hours_one": "{{value}} hora",
+    "hours_other": "{{value}} horas"
   },
   "auth": {
     "signIn": "Iniciar sesión",
@@ -122,7 +126,8 @@
     "stopTitle": "¿Detener la carga?",
     "stopMessage": "Esto finalizará su sesión de carga activa.",
     "stopped": "Carga detenida",
-    "scanQr": "Escanear código QR"
+    "scanQr": "Escanear código QR",
+    "idleSession": "Conectado, sin cargar"
   },
   "homeCards": {
     "title": "Pantalla de inicio",
@@ -192,17 +197,12 @@
     "pricingFree": "Gratis",
     "maxCurrent": "Máx. {{amps}} A por fase",
     "maxCurrentAc": "Carga de CA con máx. {{amps}} A por fase",
-    "pricingPerKwh": "{{amount}}/kWh",
-    "pricingPerMinute": "{{amount}}/min",
-    "pricingPerSession": "{{amount}} por sesión",
-    "pricingIdle": "{{amount}}/min inactivo",
     "chargingKindAc": "CA",
     "chargingKindDc": "CC",
     "viewLocation": "Ver detalles de la ubicación",
-    "card": "Tarjeta",
     "cardDefault": "Predeterminada",
     "changeCard": "Cambiar",
-    "selectCard": "Seleccione una tarjeta",
+    "selectCard": "Seleccione una tarjeta de crédito",
     "paymentMethodRequiredTitle": "Agregar un método de pago",
     "tabLocal": "Local",
     "tabRoaming": "Itinerancia",
@@ -246,7 +246,9 @@
       "taxAdded": "Impuestos ({{rate}} %)",
       "taxAddedNoRate": "Impuestos",
       "taxContained": "Impuestos incluidos ({{rate}} %)",
-      "taxContainedNoRate": "Impuestos incluidos"
+      "taxContainedNoRate": "Impuestos incluidos",
+      "endedByFault": "Finalizada por un fallo",
+      "idleSince": "Sin cargar desde"
     },
     "taxIncluded": "Precios con impuestos del {{rate}} % incluidos",
     "taxExcluded": "Precios sin el {{rate}} % de impuestos, que se suma al importe cobrado",
@@ -286,7 +288,47 @@
     "locationOn": "Activar ubicación",
     "locationNotFoundTitle": "No se encontró tu ubicación",
     "noneNearby": "No hay ningún cargador en un radio de 50 km.",
-    "locationFinding": "Buscando tu ubicación"
+    "locationFinding": "Buscando tu ubicación",
+    "price": {
+      "title": "Precios",
+      "energy": "Energía",
+      "time": "Tiempo de carga",
+      "session": "Tarifa de inicio",
+      "idle": "Tarifa por inactividad",
+      "reservation": "Tarifa de reserva",
+      "sessionHint": "Una vez por sesión.",
+      "idleAfter_one": "Empieza {{count}} minuto después de terminar la carga si el vehículo sigue conectado.",
+      "idleAfter_other": "Empieza {{count}} minutos después de terminar la carga si el vehículo sigue conectado.",
+      "idleAtOnce": "Empieza al terminar la carga si el vehículo sigue conectado.",
+      "idleAndTime": "El precio del tiempo de carga sigue corriendo en esos minutos.",
+      "reservationHint": "Solo con reserva: desde su inicio hasta que empieza a cargar o vence.",
+      "otherTimes": "Precios en otros momentos",
+      "allOtherTimes": "El resto del tiempo",
+      "fixedAtStart": "El precio al inicio se aplica a toda la sesión.",
+      "unavailable": "No se pudieron cargar los precios.",
+      "charging": "Carga"
+    },
+    "freeVendTitle": "Carga gratuita en este sitio",
+    "freeVendBody": "El operador no cobra nada aquí.",
+    "priceChangesDuringSession": "El precio puede cambiar durante la sesión (hora del día, día o energía cargada).",
+    "restrictionTimezone": "Horas en {{timezone}}",
+    "restrictionEnergyThreshold": "Más de {{kwh}} kWh",
+    "restrictionHolidays": "Tarifa de festivos",
+    "restrictionDateRange": "Tarifa estacional {{start}} – {{end}}",
+    "restrictionAllDay": "todo el día",
+    "day": {
+      "sun": "Dom",
+      "mon": "Lun",
+      "tue": "Mar",
+      "wed": "Mié",
+      "thu": "Jue",
+      "fri": "Vie",
+      "sat": "Sáb"
+    },
+    "unitMin": "min",
+    "preAuthHold": "Al iniciar se retienen {{amount}} en su tarjeta de crédito. Paga los precios indicados y el resto se libera.",
+    "offlineNotice": "Esta estación está fuera de línea. La carga no puede iniciarse hasta que se vuelva a conectar.",
+    "creditCard": "Tarjeta de crédito"
   },
   "activity": {
     "title": "Actividad",
@@ -295,7 +337,6 @@
     "distance": "Distancia",
     "statement": "Estado de cuenta mensual",
     "sessions": "Sesiones",
-    "sessionsCount": "{{count}} sesiones",
     "previousMonth": "Mes anterior",
     "nextMonth": "Mes siguiente",
     "noSessions": "Sin sesiones este mes",
@@ -303,7 +344,9 @@
     "co2AvoidedLine": "Evitó {{kg}} kg de CO₂ este mes",
     "viewStatement": "Ver su estado de cuenta mensual detallado",
     "evseNumber": "EVSE {{id}}",
-    "connectorNumber": "Conector {{id}}"
+    "connectorNumber": "Conector {{id}}",
+    "sessionsCount_one": "{{count}} sesión",
+    "sessionsCount_other": "{{count}} sesiones"
   },
   "reservations": {
     "title": "Reservas",
@@ -313,14 +356,14 @@
       "used": "Completada",
       "cancelled": "Cancelada",
       "system_cancelled": "Cancelada",
-      "expired": "Expirada"
+      "expired": "Expirada",
+      "in_use": "Cargando"
     },
     "upcoming": "Próximas",
     "past": "Pasadas",
     "new": "Nueva reserva",
-    "cancel": "Cancelar reserva",
+    "cancel": "Cancelar la reserva",
     "cancelMessage": "Esta reserva se cancelará.",
-    "cancelFeeWarning": "Cancelar ahora conlleva una tarifa de cancelación de {{fee}}.",
     "cancelled": "Reserva cancelada",
     "none": "Sin reservas",
     "starts": "Comienza",
@@ -336,11 +379,33 @@
     "schedule": "Programar",
     "date": "Fecha",
     "time": "Hora",
-    "noSlots": "No quedan horarios hoy",
     "duration": "Duración",
     "minutes": "{{count}} min",
     "today": "Hoy",
-    "createSuccess": "Reserva creada."
+    "createSuccess": "Reserva creada.",
+    "costsTitle": "Coste de esta reserva",
+    "costsNone": "Reservar y cancelar es gratis.",
+    "costsFee": "Tarifa de reserva: {{price}} por minuto",
+    "costsFeeHint": "Corre desde el inicio de la reserva hasta que empieza a cargar y se suma al coste de la sesión. Si no viene, paga {{max}}.",
+    "costsCancel": "Tarifa de cancelación: {{fee}} si cancela menos de {{window}} antes del inicio",
+    "costsCancelNow": "El inicio ya está así de cerca: cualquier cancelación de esta reserva cuesta la tarifa.",
+    "costsUnavailable": "No se pudieron cargar los costes de esta reserva.",
+    "keep": "Mantener la reserva",
+    "confirmCancelTitle": "¿Cancelar esta reserva?",
+    "noShowFeeTitle": "Tarifa de reserva",
+    "noShowFeeAmount": "La tarifa de reserva corre desde el inicio de la reserva hasta que empieza a cargar. Si no viene antes de que venza, paga {{fee}}.",
+    "feeInclTax": "{{amount}} (impuestos del {{rate}} % incluidos)",
+    "cancellationFeeWarning": "Se cobrará una tarifa de cancelación de {{fee}} en su método de pago predeterminado.",
+    "cancellationPolicy": "Política de cancelación",
+    "cancellationPolicyText": "Si cancela menos de {{window}} antes del inicio, se cobra una tarifa de cancelación de {{fee}}.",
+    "maxHoursHint": "La duración máxima de la reserva es de {{hours}} horas.",
+    "cancelFeeUnknown": "Se cobra una tarifa de cancelación en tu método de pago predeterminado.",
+    "cancellationFeeWarningCard": "Se cobrará una tarifa de cancelación de {{fee}} en {{card}}.",
+    "cancelFree": "La cancelación es gratuita.",
+    "cancelFreeUntil": "La cancelación es gratuita hasta {{time}}.",
+    "cancelledCharged": "Reserva cancelada. Se cobraron {{fee}}.",
+    "cancelledFeeOpen": "Reserva cancelada. La tarifa de cancelación no se pudo cobrar y sigue pendiente.",
+    "paidWith": "Se paga con {{card}}"
   },
   "account": {
     "title": "Cuenta",
@@ -569,7 +634,7 @@
   },
   "payments": {
     "title": "Pago",
-    "addCard": "Agregar una tarjeta",
+    "addCard": "Añadir tarjeta de crédito",
     "pay": "Pagar",
     "setupComplete": "Tarjeta guardada",
     "notConfigured": "Los pagos no están configurados para este operador.",
@@ -753,7 +818,8 @@
     "sessionCount": "Sesiones",
     "co2Row": "{{kg}} kg de CO₂",
     "cost": "Costo",
-    "costInclTax": "Costo (impuestos incluidos)"
+    "costInclTax": "Costo (impuestos incluidos)",
+    "total": "Total (impuestos incluidos)"
   },
   "watch": {
     "notifyWhenFree": "Avisarme Cuando Esté Libre",
@@ -1143,5 +1209,41 @@
     "sending": "Enviando...",
     "totpLabel": "Código de la aplicación de autenticación",
     "passwordLabel": "Contraseña actual"
+  },
+  "costPart": {
+    "energy": "Energía (impuestos incl.)",
+    "time": "Tiempo de carga (impuestos incl.)",
+    "session": "Tarifa de inicio (impuestos incl.)",
+    "idle": "Tarifa por inactividad (impuestos incl.)",
+    "reservation": "Tarifa de reserva (impuestos incl.)"
+  },
+  "sessionEndReason": {
+    "driver": "Usted terminó la sesión en el cargador.",
+    "remote": "La sesión se detuvo en línea.",
+    "unplugged": "Se desconectó el cable.",
+    "vehicle": "Su vehículo terminó la carga.",
+    "vehicle_full": "La batería alcanzó su límite de carga.",
+    "limit": "La sesión alcanzó su límite.",
+    "payment": "El pago no fue posible, por lo que la carga terminó.",
+    "not_plugged_in": "La carga no comenzó porque el cable no se conectó a tiempo.",
+    "not_started": "El cargador no inició la carga.",
+    "power_loss": "El cargador se quedó sin energía. Es posible que su vehículo no esté totalmente cargado.",
+    "fault": "El cargador se detuvo por un fallo. Es posible que su vehículo no esté totalmente cargado.",
+    "emergency_stop": "Se utilizó la parada de emergencia.",
+    "operator": "El operador terminó la sesión.",
+    "charger": "El cargador terminó la sesión. Es posible que su vehículo no esté totalmente cargado."
+  },
+  "reservationCharges": {
+    "title": "Cargos por reservas",
+    "type": {
+      "cancellation": "Tarifa de cancelación",
+      "no_show": "Tarifa de reserva, no utilizada"
+    },
+    "status": {
+      "pending": "En proceso de cobro",
+      "failed": "No se pudo cobrar"
+    },
+    "refunded": "{{amount}}, {{refund}} reembolsados",
+    "inSession": "Tarifa de reserva, incluida en el coste de la sesión"
   }
 }

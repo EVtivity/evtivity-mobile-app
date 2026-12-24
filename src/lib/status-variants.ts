@@ -40,6 +40,7 @@ export function paymentStatusVariant(status: string): BadgeVariant {
 export function reservationStatusVariant(status: string): BadgeVariant {
   switch (status) {
     case 'active':
+    case 'in_use':
       return 'success';
     case 'scheduled':
       return 'info';

@@ -119,22 +119,44 @@ function formatInstant(value: Instant, options: Intl.DateTimeFormatOptions): str
   return new Intl.DateTimeFormat(resolveLocale(uiLocale()), options).format(d);
 }
 
+// A time zone the phone does not know falls back to the phone's own.
+function inZone(timeZone: string | null | undefined): { timeZone?: string } {
+  if (timeZone == null) return {};
+  try {
+    new Intl.DateTimeFormat('en', { timeZone });
+    return { timeZone };
+  } catch {
+    return {};
+  }
+}
+
 // "Dec 24, 2026, 2:18 AM" (en), "24. Dez. 2026, 02:18" (de), as in the portal.
-export function formatDateTime(value: Instant): string {
-  return formatInstant(value, { ...DAY, ...CLOCK });
+// With a time zone: on the clock there (a reservation counts at the site).
+export function formatDateTime(value: Instant, timeZone?: string | null): string {
+  return formatInstant(value, { ...DAY, ...CLOCK, ...inZone(timeZone) });
 }
 
-export function formatDate(value: Instant): string {
-  return formatInstant(value, DAY);
+export function formatDate(value: Instant, timeZone?: string | null): string {
+  return formatInstant(value, { ...DAY, ...inZone(timeZone) });
 }
 
-export function formatTime(value: Instant): string {
-  return formatInstant(value, CLOCK);
+export function formatTime(value: Instant, timeZone?: string | null): string {
+  return formatInstant(value, { ...CLOCK, ...inZone(timeZone) });
 }
 
 // A day to pick from a short list: "Thu 24" (en), "Do. 24." (de).
-export function formatWeekday(value: Instant): string {
-  return formatInstant(value, { weekday: 'short', day: 'numeric' });
+export function formatWeekday(value: Instant, timeZone?: string | null): string {
+  return formatInstant(value, { weekday: 'short', day: 'numeric', ...inZone(timeZone) });
+}
+
+// Tells the days of a time zone apart. Never shown.
+export function formatDayKey(value: Instant, timeZone?: string | null): string {
+  return formatDate(value, timeZone);
+}
+
+/** Whether the clock of the site shows another time than the phone now. */
+export function isOtherTimeZone(timeZone: string | null | undefined, now = Date.now()): boolean {
+  return timeZone != null && formatDateTime(now, timeZone) !== formatDateTime(now);
 }
 
 // A calendar date without a time (YYYY-MM-DD, such as an invoice period) shows

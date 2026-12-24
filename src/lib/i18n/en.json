@@ -31,7 +31,11 @@
     "pageNotFoundTitle": "Page Not Found",
     "pageNotFoundBody": "This link does not lead to a page of the app.",
     "goHome": "Go to Home",
-    "openSettings": "Open Settings"
+    "openSettings": "Open Settings",
+    "minutes_one": "{{value}} minute",
+    "minutes_other": "{{value}} minutes",
+    "hours_one": "{{value}} hour",
+    "hours_other": "{{value}} hours"
   },
   "auth": {
     "signIn": "Sign In",
@@ -122,7 +126,8 @@
     "stopTitle": "Stop charging?",
     "stopMessage": "This will end your active charging session.",
     "stopped": "Charging stopped",
-    "scanQr": "Scan QR Code"
+    "scanQr": "Scan QR Code",
+    "idleSession": "Plugged in, not charging"
   },
   "homeCards": {
     "title": "Home Screen",
@@ -192,17 +197,12 @@
     "pricingFree": "Free",
     "maxCurrent": "Max {{amps}} A per phase",
     "maxCurrentAc": "AC charging: max {{amps}} A per phase",
-    "pricingPerKwh": "{{amount}}/kWh",
-    "pricingPerMinute": "{{amount}}/min",
-    "pricingPerSession": "{{amount}} session",
-    "pricingIdle": "{{amount}}/min idle",
     "chargingKindAc": "AC",
     "chargingKindDc": "DC",
     "viewLocation": "View location details",
-    "card": "Card",
     "cardDefault": "Default",
     "changeCard": "Change",
-    "selectCard": "Select a card",
+    "selectCard": "Select a credit card",
     "paymentMethodRequiredTitle": "Add a Payment Method",
     "tabLocal": "Local",
     "tabRoaming": "Roaming",
@@ -246,7 +246,9 @@
       "taxAdded": "Tax ({{rate}}%)",
       "taxAddedNoRate": "Tax",
       "taxContained": "Tax included ({{rate}}%)",
-      "taxContainedNoRate": "Tax included"
+      "taxContainedNoRate": "Tax included",
+      "endedByFault": "Ended by a Fault",
+      "idleSince": "Not charging since"
     },
     "taxIncluded": "Prices include {{rate}}% tax",
     "taxExcluded": "Prices exclude {{rate}}% tax, which is added to the amount charged",
@@ -286,7 +288,47 @@
     "locationOn": "Turn On Position",
     "locationNotFoundTitle": "Position Not Found",
     "noneNearby": "There is no charger within 50 km.",
-    "locationFinding": "Finding your position"
+    "locationFinding": "Finding your position",
+    "price": {
+      "title": "Prices",
+      "energy": "Energy",
+      "time": "Charging time",
+      "session": "Start fee",
+      "idle": "Idle fee",
+      "reservation": "Reservation fee",
+      "sessionHint": "Once per session.",
+      "idleAfter_one": "Starts {{count}} minute after charging has ended while the car stays plugged in.",
+      "idleAfter_other": "Starts {{count}} minutes after charging has ended while the car stays plugged in.",
+      "idleAtOnce": "Starts when charging has ended while the car stays plugged in.",
+      "idleAndTime": "The price for the charging time goes on for these minutes.",
+      "reservationHint": "Only with a reservation: from its start until you start charging or it expires.",
+      "otherTimes": "Prices at Other Times",
+      "allOtherTimes": "All other times",
+      "fixedAtStart": "The price at the start applies to the whole session.",
+      "unavailable": "The prices could not be loaded.",
+      "charging": "Charging"
+    },
+    "freeVendTitle": "Free charging at this site",
+    "freeVendBody": "The operator charges nothing here.",
+    "priceChangesDuringSession": "The price can change during the session (time of day, day or energy charged).",
+    "restrictionTimezone": "Times in {{timezone}}",
+    "restrictionEnergyThreshold": "Above {{kwh}} kWh",
+    "restrictionHolidays": "Holiday rate",
+    "restrictionDateRange": "Seasonal rate {{start}} – {{end}}",
+    "restrictionAllDay": "all day",
+    "day": {
+      "sun": "Sun",
+      "mon": "Mon",
+      "tue": "Tue",
+      "wed": "Wed",
+      "thu": "Thu",
+      "fri": "Fri",
+      "sat": "Sat"
+    },
+    "unitMin": "min",
+    "preAuthHold": "{{amount}} is held on your credit card at the start. You pay the prices shown, the rest is released.",
+    "offlineNotice": "This station is offline. Charging cannot start until it reconnects.",
+    "creditCard": "Credit card"
   },
   "activity": {
     "title": "Activity",
@@ -295,7 +337,6 @@
     "distance": "Distance",
     "statement": "Monthly statement",
     "sessions": "Sessions",
-    "sessionsCount": "{{count}} sessions",
     "previousMonth": "Previous month",
     "nextMonth": "Next month",
     "noSessions": "No sessions this month",
@@ -303,7 +344,9 @@
     "co2AvoidedLine": "You avoided {{kg}} kg CO₂ this month",
     "viewStatement": "View your itemized monthly statement",
     "evseNumber": "EVSE {{id}}",
-    "connectorNumber": "Connector {{id}}"
+    "connectorNumber": "Connector {{id}}",
+    "sessionsCount_one": "{{count}} session",
+    "sessionsCount_other": "{{count}} sessions"
   },
   "reservations": {
     "title": "Reservations",
@@ -313,14 +356,14 @@
       "used": "Completed",
       "cancelled": "Cancelled",
       "system_cancelled": "Cancelled",
-      "expired": "Expired"
+      "expired": "Expired",
+      "in_use": "Charging"
     },
     "upcoming": "Upcoming",
     "past": "Past",
     "new": "New Reservation",
-    "cancel": "Cancel Reservation",
+    "cancel": "Cancel the Reservation",
     "cancelMessage": "This reservation will be cancelled.",
-    "cancelFeeWarning": "Cancelling now incurs a {{fee}} cancellation fee.",
     "cancelled": "Reservation cancelled",
     "none": "No reservations",
     "starts": "Starts",
@@ -336,11 +379,33 @@
     "schedule": "Schedule",
     "date": "Date",
     "time": "Time",
-    "noSlots": "No times left today",
     "duration": "Duration",
     "minutes": "{{count}} min",
     "today": "Today",
-    "createSuccess": "Reservation created."
+    "createSuccess": "Reservation created.",
+    "costsTitle": "What This Reservation Costs",
+    "costsNone": "Reserving and cancelling is free.",
+    "costsFee": "Reservation fee: {{price}} per minute",
+    "costsFeeHint": "It runs from the start of the reservation until you start charging, and is added to the cost of the session. If you do not come, you pay {{max}}.",
+    "costsCancel": "Cancellation fee: {{fee}} if you cancel less than {{window}} before the start",
+    "costsCancelNow": "The start is that close already: every cancellation of this reservation costs the fee.",
+    "costsUnavailable": "The costs of this reservation could not be loaded.",
+    "keep": "Keep the Reservation",
+    "confirmCancelTitle": "Cancel This Reservation?",
+    "noShowFeeTitle": "Reservation Fee",
+    "noShowFeeAmount": "The reservation fee runs from the start of the reservation until you start charging. If you do not come before it expires, you pay {{fee}}.",
+    "feeInclTax": "{{amount}} incl. {{rate}}% tax",
+    "cancellationFeeWarning": "A cancellation fee of {{fee}} will be charged to your default payment method.",
+    "cancellationPolicy": "Cancellation policy",
+    "cancellationPolicyText": "If you cancel less than {{window}} before the start, a cancellation fee of {{fee}} is charged.",
+    "maxHoursHint": "Maximum reservation duration is {{hours}} hours.",
+    "cancelFeeUnknown": "A cancellation fee is charged to your default payment method.",
+    "cancellationFeeWarningCard": "A cancellation fee of {{fee}} will be charged to {{card}}.",
+    "cancelFree": "Cancelling is free.",
+    "cancelFreeUntil": "Cancelling is free until {{time}}.",
+    "cancelledCharged": "Reservation cancelled. {{fee}} was charged.",
+    "cancelledFeeOpen": "Reservation cancelled. The cancellation fee could not be charged and is still open.",
+    "paidWith": "Paid with {{card}}"
   },
   "account": {
     "title": "Account",
@@ -569,7 +634,7 @@
   },
   "payments": {
     "title": "Payment",
-    "addCard": "Add a Card",
+    "addCard": "Add a Credit Card",
     "pay": "Pay",
     "setupComplete": "Card saved",
     "notConfigured": "Payments are not set up for this operator.",
@@ -753,7 +818,8 @@
     "sessionCount": "Sessions",
     "co2Row": "{{kg}} kg CO₂",
     "cost": "Cost",
-    "costInclTax": "Cost (incl. tax)"
+    "costInclTax": "Cost (incl. tax)",
+    "total": "Total (incl. tax)"
   },
   "watch": {
     "notifyWhenFree": "Notify Me When Free",
@@ -1143,5 +1209,41 @@
     "sending": "Sending...",
     "totpLabel": "Authenticator App Code",
     "passwordLabel": "Current Password"
+  },
+  "costPart": {
+    "energy": "Energy (incl. tax)",
+    "time": "Charging time (incl. tax)",
+    "session": "Start fee (incl. tax)",
+    "idle": "Idle fee (incl. tax)",
+    "reservation": "Reservation fee (incl. tax)"
+  },
+  "sessionEndReason": {
+    "driver": "You ended the session at the charger.",
+    "remote": "The session was stopped online.",
+    "unplugged": "The cable was unplugged.",
+    "vehicle": "Your car ended charging.",
+    "vehicle_full": "The battery reached its charge limit.",
+    "limit": "The session reached its limit.",
+    "payment": "The payment was not possible, so charging ended.",
+    "not_plugged_in": "Charging did not start because the cable was not plugged in in time.",
+    "not_started": "The charger did not start charging.",
+    "power_loss": "The charger lost power. Your car may not be fully charged.",
+    "fault": "The charger stopped because of a fault. Your car may not be fully charged.",
+    "emergency_stop": "The emergency stop was used.",
+    "operator": "The operator ended the session.",
+    "charger": "The charger ended the session. Your car may not be fully charged."
+  },
+  "reservationCharges": {
+    "title": "Reservation Charges",
+    "type": {
+      "cancellation": "Cancellation fee",
+      "no_show": "Reservation fee, not used"
+    },
+    "status": {
+      "pending": "Being charged",
+      "failed": "Could not be charged"
+    },
+    "refunded": "{{amount}}, {{refund}} refunded",
+    "inSession": "Reservation fee, part of the session cost"
   }
 }

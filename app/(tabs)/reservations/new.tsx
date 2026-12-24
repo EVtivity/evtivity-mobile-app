@@ -21,21 +21,17 @@ import {
   useApiErrorToast,
 } from '@/components/ui';
 import { hsl } from '@/lib/theme';
-import { formatTime, formatWeekday } from '@/lib/format';
+import { formatDayKey, formatTime, formatWeekday, isOtherTimeZone } from '@/lib/format';
+import { upcomingSlots } from '@/lib/reservation-slots';
+import { ReservationCosts } from '@/components/ReservationCosts';
+import { usePriceDisplay } from '@/features/price-display';
+import { useFeatures } from '@/features/app-info';
 import { useCreateReservation } from '@/features/reservations';
-import { useSearchChargers, type SearchStation } from '@/features/charge';
+import { useSearchChargers, useStationInfo, type SearchStation } from '@/features/charge';
 
 const DURATION_OPTIONS = [30, 60, 120] as const;
 const DATE_DAYS = 7; // Today plus the next six days.
-const SLOT_MINUTES = 30; // Granularity of the time-slot list.
 const MS_PER_MINUTE = 60_000;
-
-// Midnight of `day`, expressed as ms since epoch.
-function startOfDay(day: Date): number {
-  const d = new Date(day);
-  d.setHours(0, 0, 0, 0);
-  return d.getTime();
-}
 
 export default function NewReservationScreen(): React.JSX.Element {
   const { t } = useTranslation();
@@ -44,16 +40,15 @@ export default function NewReservationScreen(): React.JSX.Element {
   const showApiError = useApiErrorToast();
   const params = useLocalSearchParams<{ stationId?: string }>();
   const create = useCreateReservation();
+  const features = useFeatures().data;
 
   const locked = params.stationId != null;
   const [stationId, setStationId] = React.useState(params.stationId ?? '');
   const [search, setSearch] = React.useState('');
-  // `now` true means an immediate window (no startsAt). Otherwise the start is
-  // the selected day's midnight plus `slotMinutes`.
-  const [now, setNow] = React.useState(true);
-  const [dayOffset, setDayOffset] = React.useState(0);
-  const [slotMinutes, setSlotMinutes] = React.useState(0);
+  // Null means an immediate window (no startsAt), else the chosen start.
+  const [startMs, setStartMs] = React.useState<number | null>(null);
   const [durationMinutes, setDurationMinutes] = React.useState<number>(60);
+  const priceDisplay = usePriceDisplay();
 
   const results = useSearchChargers(search);
 
@@ -61,53 +56,31 @@ export default function NewReservationScreen(): React.JSX.Element {
   // submit button use this snapshot; onSubmit reads the live clock.
   const [openedAt] = React.useState(() => Date.now());
 
-  // The seven selectable days, anchored to local midnight.
-  const days = React.useMemo(() => {
-    const base = startOfDay(new Date());
-    return Array.from({ length: DATE_DAYS }, (_, i) => base + i * 24 * 60 * MS_PER_MINUTE);
-  }, []);
+  // The times count on the clock of the site, wherever the phone is.
+  const station = useStationInfo(stationId).data;
+  const timeZone = station?.timezone;
+  const days = React.useMemo(
+    () => upcomingSlots(openedAt, timeZone ?? undefined, DATE_DAYS),
+    [openedAt, timeZone],
+  );
+  const chosenDay = days.find((d) => startMs != null && d.slots.includes(startMs)) ?? days[0];
 
-  // 30-minute slots for the chosen day. Past slots on today are excluded.
-  const slots = React.useMemo(() => {
-    const dayMs = days[dayOffset] ?? startOfDay(new Date());
-    const result: number[] = [];
-    for (let m = 0; m < 24 * 60; m += SLOT_MINUTES) {
-      if (dayMs + m * MS_PER_MINUTE > openedAt) result.push(m);
-    }
-    return result;
-  }, [days, dayOffset, openedAt]);
-
-  const scheduledStartMs = (days[dayOffset] ?? 0) + slotMinutes * MS_PER_MINUTE;
-  const startInFuture = now || scheduledStartMs > openedAt;
-
-  const dayLabel = (dayMs: number, index: number): string => {
-    if (index === 0) return t('reservations.today');
-    return formatWeekday(dayMs);
-  };
-
-  const slotLabel = (m: number): string => {
-    const dayMs = days[dayOffset] ?? 0;
-    return formatTime(dayMs + m * MS_PER_MINUTE);
+  const window = {
+    stationId,
+    ...(startMs != null ? { startsAt: new Date(startMs).toISOString() } : {}),
+    expiresAt: new Date((startMs ?? openedAt) + durationMinutes * MS_PER_MINUTE).toISOString(),
   };
 
   const onSubmit = async (): Promise<void> => {
-    const trimmed = stationId.trim();
     const nowMs = Date.now();
-    const startMs = now ? nowMs : scheduledStartMs;
-    // Re-check against the live clock: the chosen slot may have passed while
-    // the form was open.
-    if (trimmed.length === 0 || (!now && startMs <= nowMs)) return;
-
-    const expiresMs = startMs + durationMinutes * MS_PER_MINUTE;
-
-    const input = {
-      stationId: trimmed,
-      expiresAt: new Date(expiresMs).toISOString(),
-      ...(now ? {} : { startsAt: new Date(startMs).toISOString() }),
-    };
-
+    // The chosen time may have passed while the form was open.
+    if (startMs != null && startMs <= nowMs) {
+      toast.show(t('errors.RESERVATION_STARTS_IN_PAST'), 'error');
+      return;
+    }
+    const expiresMs = (startMs ?? nowMs) + durationMinutes * MS_PER_MINUTE;
     try {
-      await create.mutateAsync(input);
+      await create.mutateAsync({ ...window, expiresAt: new Date(expiresMs).toISOString() });
       toast.show(t('reservations.createSuccess'), 'success');
       router.back();
     } catch (err) {
@@ -185,33 +158,35 @@ export default function NewReservationScreen(): React.JSX.Element {
       <View className="gap-2">
         <Text variant="label">{t('reservations.starts')}</Text>
         <View className="flex-row flex-wrap gap-2">
-          <Chip label={t('reservations.now')} active={now} onPress={() => setNow(true)} />
+          <Chip
+            label={t('reservations.now')}
+            active={startMs == null}
+            onPress={() => setStartMs(null)}
+          />
           <Chip
             label={t('reservations.schedule')}
-            active={!now}
-            onPress={() => {
-              setNow(false);
-              setSlotMinutes(slots[0] ?? 0);
-            }}
+            active={startMs != null}
+            onPress={() => setStartMs(days[0]?.slots[0] ?? null)}
           />
         </View>
       </View>
 
-      {now ? null : (
+      {startMs == null ? null : (
         <>
           <View className="gap-2">
             <Text variant="label">{t('reservations.date')}</Text>
             <ScrollView horizontal showsHorizontalScrollIndicator={false}>
               <View className="flex-row gap-2">
-                {days.map((dayMs, i) => (
+                {days.map((day, i) => (
                   <Chip
-                    key={dayMs}
-                    label={dayLabel(dayMs, i)}
-                    active={i === dayOffset}
-                    onPress={() => {
-                      setDayOffset(i);
-                      setSlotMinutes(0);
-                    }}
+                    key={day.key}
+                    label={
+                      i === 0 && day.key === formatDayKey(openedAt, timeZone)
+                        ? t('reservations.today')
+                        : formatWeekday(day.slots[0], timeZone)
+                    }
+                    active={day === chosenDay}
+                    onPress={() => setStartMs(day.slots[0] ?? null)}
                   />
                 ))}
               </View>
@@ -220,22 +195,23 @@ export default function NewReservationScreen(): React.JSX.Element {
 
           <View className="gap-2">
             <Text variant="label">{t('reservations.time')}</Text>
-            {slots.length === 0 ? (
-              <Text variant="muted">{t('reservations.noSlots')}</Text>
-            ) : (
-              <ScrollView horizontal showsHorizontalScrollIndicator={false}>
-                <View className="flex-row gap-2">
-                  {slots.map((m) => (
-                    <Chip
-                      key={m}
-                      label={slotLabel(m)}
-                      active={m === slotMinutes}
-                      onPress={() => setSlotMinutes(m)}
-                    />
-                  ))}
-                </View>
-              </ScrollView>
-            )}
+            <ScrollView horizontal showsHorizontalScrollIndicator={false}>
+              <View className="flex-row gap-2">
+                {(chosenDay?.slots ?? []).map((at) => (
+                  <Chip
+                    key={at}
+                    label={formatTime(at, timeZone)}
+                    active={at === startMs}
+                    onPress={() => setStartMs(at)}
+                  />
+                ))}
+              </View>
+            </ScrollView>
+            {isOtherTimeZone(timeZone) ? (
+              <Text testID="reservation-timezone" variant="muted">
+                {t('charge.restrictionTimezone', { timezone: timeZone })}
+              </Text>
+            ) : null}
           </View>
         </>
       )}
@@ -249,12 +225,21 @@ export default function NewReservationScreen(): React.JSX.Element {
           label: t('reservations.minutes', { count: m }),
         }))}
       />
+      {(features?.reservationMaxHours ?? 0) > 0 ? (
+        <Text variant="muted">
+          {t('reservations.maxHoursHint', { hours: features?.reservationMaxHours })}
+        </Text>
+      ) : null}
+
+      {stationId !== '' && priceDisplay != null ? (
+        <ReservationCosts window={window} priceDisplay={priceDisplay} />
+      ) : null}
 
       <Button
         testID="reservation-submit"
         title={t('common.confirm')}
         loading={create.isPending}
-        disabled={stationId.trim().length === 0 || !startInFuture}
+        disabled={stationId === ''}
         onPress={() => void onSubmit()}
         className="mt-2"
       />

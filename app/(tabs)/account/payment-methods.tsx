@@ -35,11 +35,7 @@ import {
   type PaymentCard,
 } from '@/features/payments';
 import { useDriverBilling } from '@/features/account';
-
-function formatBrand(brand: string | null): string | null {
-  if (brand == null || brand.length === 0) return null;
-  return brand.charAt(0).toUpperCase() + brand.slice(1);
-}
+import { creditCardLabel } from '@/lib/card-label';
 
 function CardList({
   module,
@@ -126,7 +122,7 @@ function CardList({
             <ListItemCard
               key={pm.id}
               left={<CreditCard size={20} color={hsl('foreground')} />}
-              title={`${formatBrand(pm.cardBrand) ?? t('charge.card')} •••• ${pm.cardLast4 ?? '----'}`}
+              title={creditCardLabel(pm, t)}
               right={
                 pm.isDefault ? <Badge label={t('payments.default')} variant="success" /> : undefined
               }

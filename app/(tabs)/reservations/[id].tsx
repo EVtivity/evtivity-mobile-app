@@ -15,20 +15,25 @@ import {
   Spinner,
   EmptyState,
   BackButton,
-  useToast,
-  useApiErrorToast,
   LoadError,
 } from '@/components/ui';
 import { hsl } from '@/lib/theme';
-import { formatDateTime } from '@/lib/format';
+import { formatCurrency, formatDateTime } from '@/lib/format';
+import {
+  formatWindow,
+  freeCancelUntil,
+  inCancellationWindow,
+  reservationFeeLabel,
+} from '@/lib/reservation-fee';
+import { ReservationChargeRows } from '@/components/ReservationCharges';
+import { useFeatures } from '@/features/app-info';
 import { reservationStatusVariant } from '@/lib/status-variants';
 import {
   useReservation,
-  useCancelReservation,
-  UPCOMING_RESERVATION_STATUSES,
+  CANCELLABLE_RESERVATION_STATUSES,
   type ReservationDetail,
 } from '@/features/reservations';
-import { useConfirmCancelReservation } from '@/features/useReservationCancel';
+import { useReservationCancel } from '@/features/useReservationCancel';
 
 // Joins the non-empty site address parts into a single readable line.
 function addressLine(d: ReservationDetail): string | null {
@@ -54,27 +59,20 @@ function Row({ label, value }: { label: string; value: string }): React.JSX.Elem
 export default function ReservationDetailScreen(): React.JSX.Element {
   const { t } = useTranslation();
   const router = useRouter();
-  const toast = useToast();
-  const showApiError = useApiErrorToast();
   const { id } = useLocalSearchParams<{ id: string }>();
 
   const reservation = useReservation(id ?? '');
-  const cancel = useCancelReservation();
-  const confirmCancel = useConfirmCancelReservation();
+  const { cancel, cancellingId } = useReservationCancel();
 
   const data = reservation.data;
+  const charges = data?.charges ?? [];
+
+  const features = useFeatures().data;
+  const windowMinutes = features?.reservationCancellationWindowMinutes ?? 0;
+  const cancellable = data != null && CANCELLABLE_RESERVATION_STATUSES.has(data.status);
 
   const onCancel = async (): Promise<void> => {
-    if (data == null) return;
-    const ok = await confirmCancel(data.startsAt);
-    if (!ok) return;
-    try {
-      await cancel.mutateAsync(data.id);
-      toast.show(t('reservations.cancelled'), 'success');
-      router.back();
-    } catch (err) {
-      showApiError(err);
-    }
+    if (data != null && (await cancel(data))) router.back();
   };
 
   return (
@@ -124,14 +122,74 @@ export default function ReservationDetailScreen(): React.JSX.Element {
           <Card flat className="gap-2">
             <Row
               label={t('reservations.starts')}
-              value={formatDateTime(data.startsAt ?? data.createdAt)}
+              value={formatDateTime(data.startsAt ?? data.createdAt, data.siteTimezone)}
             />
-            <Row label={t('reservations.expires')} value={formatDateTime(data.expiresAt)} />
+            <Row
+              label={t('reservations.expires')}
+              value={formatDateTime(data.expiresAt, data.siteTimezone)}
+            />
             <Row label={t('reservations.created')} value={formatDateTime(data.createdAt)} />
             {data.evseId != null ? (
               <Row label={t('reservations.evse')} value={String(data.evseId)} />
             ) : null}
           </Card>
+
+          {/* What it can still cost, on the terms it was made with. */}
+          {features != null && cancellable && data.cancellationFee !== undefined ? (
+            <Card flat testID="reservation-cancellation-policy" className="gap-1">
+              <Text variant="title">{t('reservations.cancellationPolicy')}</Text>
+              {data.cancellationFee == null || windowMinutes <= 0 ? (
+                <Text className="text-sm">{t('reservations.cancelFree')}</Text>
+              ) : (
+                <>
+                  <Text className="text-sm">
+                    {t('reservations.cancellationPolicyText', {
+                      fee: reservationFeeLabel(t, data.cancellationFee, features.currency),
+                      window: formatWindow(t, windowMinutes),
+                    })}
+                  </Text>
+                  {inCancellationWindow(data, windowMinutes) ? null : (
+                    <Text className="text-sm">
+                      {t('reservations.cancelFreeUntil', {
+                        time: formatDateTime(
+                          freeCancelUntil(data, windowMinutes),
+                          data.siteTimezone,
+                        ),
+                      })}
+                    </Text>
+                  )}
+                </>
+              )}
+            </Card>
+          ) : null}
+
+          {features != null && data.noShowFee != null ? (
+            <Card flat testID="reservation-no-show" className="gap-1">
+              <Text variant="title">{t('reservations.noShowFeeTitle')}</Text>
+              <Text className="text-sm">
+                {t('reservations.noShowFeeAmount', {
+                  fee: reservationFeeLabel(t, data.noShowFee, features.currency),
+                })}
+              </Text>
+            </Card>
+          ) : null}
+
+          {charges.length > 0 || data.sessionFeeCents != null ? (
+            <Card flat testID="reservation-charges">
+              <Text variant="title">{t('reservationCharges.title')}</Text>
+              <ReservationChargeRows charges={charges} />
+              {data.sessionFeeCents != null && data.sessionCurrency != null ? (
+                <View className="flex-row justify-between gap-3 py-3">
+                  <Text variant="label" className="flex-1">
+                    {t('reservationCharges.inSession')}
+                  </Text>
+                  <Text variant="label" tabular>
+                    {formatCurrency(data.sessionFeeCents, data.sessionCurrency)}
+                  </Text>
+                </View>
+              ) : null}
+            </Card>
+          ) : null}
 
           {data.sessionId != null ? (
             <Card
@@ -147,11 +205,11 @@ export default function ReservationDetailScreen(): React.JSX.Element {
             </Card>
           ) : null}
 
-          {UPCOMING_RESERVATION_STATUSES.has(data.status) ? (
+          {cancellable ? (
             <Button
               title={t('reservations.cancel')}
               variant="outline"
-              loading={cancel.isPending}
+              loading={cancellingId != null}
               onPress={() => void onCancel()}
             />
           ) : null}

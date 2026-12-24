@@ -31,7 +31,11 @@
     "pageNotFoundTitle": "Seite nicht gefunden",
     "pageNotFoundBody": "Dieser Link führt zu keiner Seite der App.",
     "goHome": "Zur Startseite",
-    "openSettings": "Einstellungen öffnen"
+    "openSettings": "Einstellungen öffnen",
+    "minutes_one": "{{value}} Minute",
+    "minutes_other": "{{value}} Minuten",
+    "hours_one": "{{value}} Stunde",
+    "hours_other": "{{value}} Stunden"
   },
   "auth": {
     "signIn": "Anmelden",
@@ -122,7 +126,8 @@
     "stopTitle": "Ladevorgang beenden?",
     "stopMessage": "Dies beendet deinen aktiven Ladevorgang.",
     "stopped": "Ladevorgang beendet",
-    "scanQr": "QR-Code scannen"
+    "scanQr": "QR-Code scannen",
+    "idleSession": "Eingesteckt, lädt nicht"
   },
   "homeCards": {
     "title": "Startbildschirm",
@@ -192,17 +197,12 @@
     "pricingFree": "Kostenlos",
     "maxCurrent": "Max. {{amps}} A pro Phase",
     "maxCurrentAc": "AC-Laden mit max. {{amps}} A pro Phase",
-    "pricingPerKwh": "{{amount}}/kWh",
-    "pricingPerMinute": "{{amount}}/Min.",
-    "pricingPerSession": "{{amount}} pro Ladevorgang",
-    "pricingIdle": "{{amount}}/Min. Leerlauf",
     "chargingKindAc": "AC",
     "chargingKindDc": "DC",
     "viewLocation": "Standortdetails anzeigen",
-    "card": "Karte",
     "cardDefault": "Standard",
     "changeCard": "Ändern",
-    "selectCard": "Karte auswählen",
+    "selectCard": "Kreditkarte auswählen",
     "paymentMethodRequiredTitle": "Zahlungsmethode hinzufügen",
     "tabLocal": "Lokal",
     "tabRoaming": "Roaming",
@@ -246,7 +246,9 @@
       "taxAdded": "Steuer ({{rate}} %)",
       "taxAddedNoRate": "Steuer",
       "taxContained": "Enthaltene Steuer ({{rate}} %)",
-      "taxContainedNoRate": "Enthaltene Steuer"
+      "taxContainedNoRate": "Enthaltene Steuer",
+      "endedByFault": "Durch Störung beendet",
+      "idleSince": "Lädt nicht mehr seit"
     },
     "taxIncluded": "Preise inkl. {{rate}} % Steuer",
     "taxExcluded": "Preise zzgl. {{rate}} % Steuer, die zum abgerechneten Betrag hinzukommt",
@@ -286,7 +288,47 @@
     "locationOn": "Standort einschalten",
     "locationNotFoundTitle": "Standort nicht gefunden",
     "noneNearby": "Im Umkreis von 50 km gibt es keine Ladestation.",
-    "locationFinding": "Standort wird ermittelt"
+    "locationFinding": "Standort wird ermittelt",
+    "price": {
+      "title": "Preise",
+      "energy": "Energie",
+      "time": "Ladezeit",
+      "session": "Startgebühr",
+      "idle": "Standgebühr",
+      "reservation": "Reservierungsgebühr",
+      "sessionHint": "Einmal pro Ladevorgang.",
+      "idleAfter_one": "Beginnt {{count}} Minute nach Ladeende, solange das Auto eingesteckt bleibt.",
+      "idleAfter_other": "Beginnt {{count}} Minuten nach Ladeende, solange das Auto eingesteckt bleibt.",
+      "idleAtOnce": "Beginnt mit dem Ladeende, solange das Auto eingesteckt bleibt.",
+      "idleAndTime": "Der Preis für die Ladezeit läuft in diesen Minuten weiter.",
+      "reservationHint": "Nur mit Reservierung: von ihrem Beginn, bis du lädst oder sie abläuft.",
+      "otherTimes": "Preise zu anderen Zeiten",
+      "allOtherTimes": "Alle anderen Zeiten",
+      "fixedAtStart": "Der Preis beim Start gilt für den ganzen Ladevorgang.",
+      "unavailable": "Die Preise konnten nicht geladen werden.",
+      "charging": "Laden"
+    },
+    "freeVendTitle": "Kostenloses Laden an diesem Standort",
+    "freeVendBody": "Der Betreiber berechnet hier nichts.",
+    "priceChangesDuringSession": "Der Preis kann sich während des Ladevorgangs ändern (Tageszeit, Wochentag oder geladene Energie).",
+    "restrictionTimezone": "Zeiten in {{timezone}}",
+    "restrictionEnergyThreshold": "Über {{kwh}} kWh",
+    "restrictionHolidays": "Feiertagstarif",
+    "restrictionDateRange": "Saisontarif {{start}} – {{end}}",
+    "restrictionAllDay": "ganztägig",
+    "day": {
+      "sun": "So",
+      "mon": "Mo",
+      "tue": "Di",
+      "wed": "Mi",
+      "thu": "Do",
+      "fri": "Fr",
+      "sat": "Sa"
+    },
+    "unitMin": "Min.",
+    "preAuthHold": "Beim Start werden {{amount}} auf deiner Kreditkarte reserviert. Du zahlst die angezeigten Preise, der Rest wird freigegeben.",
+    "offlineNotice": "Diese Station ist offline. Das Laden kann erst starten, wenn sie wieder verbunden ist.",
+    "creditCard": "Kreditkarte"
   },
   "activity": {
     "title": "Aktivität",
@@ -295,7 +337,6 @@
     "distance": "Entfernung",
     "statement": "Monatsabrechnung",
     "sessions": "Ladevorgänge",
-    "sessionsCount": "{{count}} Ladevorgänge",
     "previousMonth": "Vorheriger Monat",
     "nextMonth": "Nächster Monat",
     "noSessions": "Keine Ladevorgänge in diesem Monat",
@@ -303,7 +344,9 @@
     "co2AvoidedLine": "Du hast diesen Monat {{kg}} kg CO₂ vermieden",
     "viewStatement": "Detaillierte Monatsabrechnung anzeigen",
     "evseNumber": "EVSE {{id}}",
-    "connectorNumber": "Anschluss {{id}}"
+    "connectorNumber": "Anschluss {{id}}",
+    "sessionsCount_one": "{{count}} Ladevorgang",
+    "sessionsCount_other": "{{count}} Ladevorgänge"
   },
   "reservations": {
     "title": "Reservierungen",
@@ -313,14 +356,14 @@
       "used": "Abgeschlossen",
       "cancelled": "Storniert",
       "system_cancelled": "Storniert",
-      "expired": "Abgelaufen"
+      "expired": "Abgelaufen",
+      "in_use": "Lädt"
     },
     "upcoming": "Anstehend",
     "past": "Vergangen",
     "new": "Neue Reservierung",
     "cancel": "Reservierung stornieren",
     "cancelMessage": "Diese Reservierung wird storniert.",
-    "cancelFeeWarning": "Eine Stornierung jetzt verursacht eine Stornogebühr von {{fee}}.",
     "cancelled": "Reservierung storniert",
     "none": "Keine Reservierungen",
     "starts": "Beginnt",
@@ -336,11 +379,33 @@
     "schedule": "Planen",
     "date": "Datum",
     "time": "Uhrzeit",
-    "noSlots": "Heute keine Zeiten mehr",
     "duration": "Dauer",
     "minutes": "{{count}} Min.",
     "today": "Heute",
-    "createSuccess": "Reservierung erstellt."
+    "createSuccess": "Reservierung erstellt.",
+    "costsTitle": "Was diese Reservierung kostet",
+    "costsNone": "Reservieren und Stornieren ist kostenlos.",
+    "costsFee": "Reservierungsgebühr: {{price}} pro Minute",
+    "costsFeeHint": "Sie läuft vom Beginn der Reservierung, bis du mit dem Laden beginnst, und kommt zu den Kosten des Ladevorgangs dazu. Kommst du nicht, zahlst du {{max}}.",
+    "costsCancel": "Stornogebühr: {{fee}}, wenn du weniger als {{window}} vor dem Beginn stornierst",
+    "costsCancelNow": "Der Beginn ist bereits so nah: Jede Stornierung dieser Reservierung kostet die Gebühr.",
+    "costsUnavailable": "Die Kosten dieser Reservierung konnten nicht geladen werden.",
+    "keep": "Reservierung behalten",
+    "confirmCancelTitle": "Diese Reservierung stornieren?",
+    "noShowFeeTitle": "Reservierungsgebühr",
+    "noShowFeeAmount": "Die Reservierungsgebühr läuft vom Beginn der Reservierung, bis du mit dem Laden beginnst. Kommst du nicht, bevor sie abläuft, zahlst du {{fee}}.",
+    "feeInclTax": "{{amount}} inkl. {{rate}} % Steuer",
+    "cancellationFeeWarning": "Eine Stornogebühr von {{fee}} wird deiner Standard-Zahlungsmethode belastet.",
+    "cancellationPolicy": "Stornierungsbedingungen",
+    "cancellationPolicyText": "Wenn du weniger als {{window}} vor dem Beginn stornierst, wird eine Stornogebühr von {{fee}} berechnet.",
+    "maxHoursHint": "Die maximale Reservierungsdauer beträgt {{hours}} Stunden.",
+    "cancelFeeUnknown": "Eine Stornogebühr wird deiner Standard-Zahlungsmethode belastet.",
+    "cancellationFeeWarningCard": "Eine Stornogebühr von {{fee}} wird {{card}} belastet.",
+    "cancelFree": "Das Stornieren ist kostenlos.",
+    "cancelFreeUntil": "Das Stornieren ist bis {{time}} kostenlos.",
+    "cancelledCharged": "Reservierung storniert. {{fee}} wurden berechnet.",
+    "cancelledFeeOpen": "Reservierung storniert. Die Stornogebühr konnte nicht abgebucht werden und ist noch offen.",
+    "paidWith": "Bezahlt mit {{card}}"
   },
   "account": {
     "title": "Konto",
@@ -569,7 +634,7 @@
   },
   "payments": {
     "title": "Zahlung",
-    "addCard": "Karte hinzufügen",
+    "addCard": "Kreditkarte hinzufügen",
     "pay": "Bezahlen",
     "setupComplete": "Karte gespeichert",
     "notConfigured": "Für diesen Betreiber sind keine Zahlungen eingerichtet.",
@@ -753,7 +818,8 @@
     "sessionCount": "Ladevorgänge",
     "co2Row": "{{kg}} kg CO₂",
     "cost": "Kosten",
-    "costInclTax": "Kosten (inkl. Steuer)"
+    "costInclTax": "Kosten (inkl. Steuer)",
+    "total": "Summe (inkl. Steuer)"
   },
   "watch": {
     "notifyWhenFree": "Benachrichtigen, wenn frei",
@@ -1143,5 +1209,41 @@
     "sending": "Wird gesendet...",
     "totpLabel": "Code der Authenticator-App",
     "passwordLabel": "Aktuelles Passwort"
+  },
+  "costPart": {
+    "energy": "Energie (inkl. Steuer)",
+    "time": "Ladezeit (inkl. Steuer)",
+    "session": "Startgebühr (inkl. Steuer)",
+    "idle": "Standgebühr (inkl. Steuer)",
+    "reservation": "Reservierungsgebühr (inkl. Steuer)"
+  },
+  "sessionEndReason": {
+    "driver": "Du hast den Ladevorgang an der Ladestation beendet.",
+    "remote": "Der Ladevorgang wurde online beendet.",
+    "unplugged": "Das Kabel wurde abgezogen.",
+    "vehicle": "Dein Auto hat das Laden beendet.",
+    "vehicle_full": "Die Batterie hat ihr Ladelimit erreicht.",
+    "limit": "Der Ladevorgang hat sein Limit erreicht.",
+    "payment": "Die Zahlung war nicht möglich, daher wurde das Laden beendet.",
+    "not_plugged_in": "Das Laden ist nicht gestartet, weil das Kabel nicht rechtzeitig eingesteckt wurde.",
+    "not_started": "Die Ladestation hat das Laden nicht gestartet.",
+    "power_loss": "Die Ladestation hatte einen Stromausfall. Dein Auto ist vielleicht nicht voll geladen.",
+    "fault": "Die Ladestation hat wegen einer Störung gestoppt. Dein Auto ist vielleicht nicht voll geladen.",
+    "emergency_stop": "Der Not-Aus wurde betätigt.",
+    "operator": "Der Betreiber hat den Ladevorgang beendet.",
+    "charger": "Die Ladestation hat den Ladevorgang beendet. Dein Auto ist vielleicht nicht voll geladen."
+  },
+  "reservationCharges": {
+    "title": "Kosten für Reservierungen",
+    "type": {
+      "cancellation": "Stornogebühr",
+      "no_show": "Reservierungsgebühr, nicht genutzt"
+    },
+    "status": {
+      "pending": "Wird abgebucht",
+      "failed": "Konnte nicht abgebucht werden"
+    },
+    "refunded": "{{amount}}, davon {{refund}} erstattet",
+    "inSession": "Reservierungsgebühr, in den Kosten des Ladevorgangs enthalten"
   }
 }

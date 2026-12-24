@@ -17,20 +17,18 @@ import {
   Spinner,
   EmptyState,
   LoadError,
-  useToast,
-  useApiErrorToast,
 } from '@/components/ui';
 import { AppHeader } from '@/components/AppHeader';
 import { hsl } from '@/lib/theme';
 import { formatDateTime } from '@/lib/format';
+import { reservationChargeAmount } from '@/lib/reservation-fee';
 import { reservationStatusVariant } from '@/lib/status-variants';
 import {
   useReservations,
-  useCancelReservation,
+  CANCELLABLE_RESERVATION_STATUSES,
   UPCOMING_RESERVATION_STATUSES,
-  type ReservationItem,
 } from '@/features/reservations';
-import { useConfirmCancelReservation } from '@/features/useReservationCancel';
+import { useReservationCancel } from '@/features/useReservationCancel';
 import { usePullToRefresh } from '@/lib/use-pull-to-refresh';
 
 type Tab = 'upcoming' | 'past';
@@ -38,18 +36,12 @@ type Tab = 'upcoming' | 'past';
 export default function ReservationsScreen(): React.JSX.Element {
   const { t } = useTranslation();
   const router = useRouter();
-  const toast = useToast();
-  const showApiError = useApiErrorToast();
 
   const reservations = useReservations();
   const { refreshing, onRefresh } = usePullToRefresh(() => reservations.refetch());
-  const cancel = useCancelReservation();
-  const confirmCancel = useConfirmCancelReservation();
+  const { cancel, cancellingId } = useReservationCancel();
 
   const [tab, setTab] = React.useState<Tab>('upcoming');
-  // Track which reservation is cancelling so only its button spins, not every
-  // row's (the shared mutation isPending applies to the whole list otherwise).
-  const [cancellingId, setCancellingId] = React.useState<string | null>(null);
 
   const all = reservations.data ?? [];
   const items = all.filter((r) =>
@@ -57,20 +49,6 @@ export default function ReservationsScreen(): React.JSX.Element {
       ? UPCOMING_RESERVATION_STATUSES.has(r.status)
       : !UPCOMING_RESERVATION_STATUSES.has(r.status),
   );
-
-  const onCancel = async (r: ReservationItem): Promise<void> => {
-    const ok = await confirmCancel(r.startsAt);
-    if (!ok) return;
-    setCancellingId(r.id);
-    try {
-      await cancel.mutateAsync(r.id);
-      toast.show(t('reservations.cancelled'), 'success');
-    } catch (err) {
-      showApiError(err);
-    } finally {
-      setCancellingId(null);
-    }
-  };
 
   return (
     <Screen scroll refreshing={refreshing} onRefresh={onRefresh}>
@@ -116,20 +94,27 @@ export default function ReservationsScreen(): React.JSX.Element {
               </View>
               <View className="gap-0.5">
                 <Text className="text-sm text-muted-foreground">
-                  {t('reservations.starts')}: {formatDateTime(r.startsAt ?? r.createdAt)}
+                  {t('reservations.starts')}:{' '}
+                  {formatDateTime(r.startsAt ?? r.createdAt, r.siteTimezone)}
                 </Text>
                 <Text className="text-sm text-muted-foreground">
-                  {t('reservations.expires')}: {formatDateTime(r.expiresAt)}
+                  {t('reservations.expires')}: {formatDateTime(r.expiresAt, r.siteTimezone)}
                 </Text>
               </View>
-              {tab === 'upcoming' ? (
+              {(r.charges ?? []).map((charge) => (
+                <Text key={charge.id} weight="medium" className="text-sm">
+                  {t(`reservationCharges.type.${charge.type}`)}:{' '}
+                  {reservationChargeAmount(charge, t)}
+                </Text>
+              ))}
+              {CANCELLABLE_RESERVATION_STATUSES.has(r.status) ? (
                 <Button
                   title={t('reservations.cancel')}
                   variant="outline"
                   size="sm"
-                  loading={cancel.isPending && cancellingId === r.id}
-                  disabled={cancel.isPending && cancellingId !== r.id}
-                  onPress={() => void onCancel(r)}
+                  loading={cancellingId === r.id}
+                  disabled={cancellingId != null && cancellingId !== r.id}
+                  onPress={() => void cancel(r)}
                   className="mt-1"
                 />
               ) : null}

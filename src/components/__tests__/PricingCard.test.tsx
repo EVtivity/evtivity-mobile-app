@@ -3,13 +3,14 @@
 
 // The ui barrel pulls in reanimated (no native worklets under jest). Load only
 // the primitives this component renders.
+jest.mock('@/components/icons', () => ({ Clock: () => null }));
 jest.mock('@/components/ui', () => ({
   Card: jest.requireActual('@/components/ui/Card').Card,
   Text: jest.requireActual('@/components/ui/Text').Text,
 }));
 
 import React from 'react';
-import { render } from '@testing-library/react-native';
+import { render, screen } from '@testing-library/react-native';
 import { initTestI18n } from '@/test-utils/i18n';
 import { PricingCard } from '@/components/PricingCard';
 import type { PricingInfo } from '@/features/charge';
@@ -28,16 +29,120 @@ beforeAll(async () => {
   await initTestI18n();
 });
 
+const NO_PRICE = {
+  pricePerKwh: null,
+  pricePerMinute: null,
+  pricePerSession: null,
+  idleFeePricePerMinute: null,
+};
+
+/** The amount shown for a part, null when the part is not named. */
+const price = (part: string): string | null =>
+  (screen.queryByTestId(`price-${part}`)?.props.children as string | undefined) ?? null;
+
 describe('PricingCard', () => {
+  it('names every part of the tariff, the prices of other times, the time zone and the hold', async () => {
+    await render(
+      <PricingCard
+        pricing={{
+          ...PRICING,
+          pricePerMinute: '0.05',
+          idleFeePricePerMinute: '0.10',
+          reservationFeePerMinute: '0.02',
+          idleGraceMinutes: 30,
+          priceChangesDuringSession: false,
+          timezone: 'Europe/Berlin',
+          restrictions: { timeRange: { startTime: '01:45', endTime: '05:00' } },
+          otherPrices: [
+            {
+              ...PRICING,
+              pricePerKwh: '0.40',
+              pricePerSession: null,
+              idleFeePricePerMinute: '0.10',
+              restrictions: { daysOfWeek: [6, 0] },
+              chargingKind: 'dc',
+            },
+            { ...PRICING, pricePerKwh: '0.30', restrictions: null, chargingKind: null },
+          ],
+        }}
+        priceDisplay="net"
+        showReservationFee
+        holdCents={5000}
+      />,
+    );
+    const texts = [
+      'Prices',
+      '01:45–05:00',
+      'Energy',
+      '€0.2152/kWh',
+      'Charging time',
+      '€0.05/min',
+      'Start fee',
+      '€0.10/min',
+      'Reservation fee',
+      '€0.02/min',
+      'Prices at Other Times',
+      'DC, Sat, Sun all day',
+      'All other times',
+      'The price at the start applies to the whole session.',
+      'Times in Europe/Berlin',
+      '€50.00 is held on your credit card at the start. You pay the prices shown, the rest is released.',
+    ];
+    for (const text of texts) expect(screen.getAllByText(text).length).toBeGreaterThan(0);
+    // Each explanation stands once, under the first price it explains.
+    expect(
+      screen.getAllByText(
+        'Starts 30 minutes after charging has ended while the car stays plugged in. The price for the charging time goes on for these minutes.',
+      ),
+    ).toHaveLength(1);
+    expect(screen.getAllByText('Once per session.')).toHaveLength(1);
+  });
+
+  it('says that the price can change while the session charges', async () => {
+    await render(
+      <PricingCard pricing={{ ...PRICING, priceChangesDuringSession: true }} priceDisplay="net" />,
+    );
+    expect(screen.getByTestId('pricing-changes')).toBeTruthy();
+    expect(screen.queryByTestId('pricing-fixed')).toBeNull();
+  });
+
+  it('claims nothing an older server does not send', async () => {
+    await render(
+      <PricingCard
+        pricing={{ ...PRICING, idleFeePricePerMinute: '0.10' }}
+        priceDisplay="net"
+        showReservationFee
+      />,
+    );
+    expect(price('idle')).toBe('€0.10/min');
+    expect(screen.queryByText(/while the car stays plugged in/)).toBeNull();
+    for (const id of ['pricing-fixed', 'pricing-changes', 'pricing-hold', 'pricing-other-times']) {
+      expect(screen.queryByTestId(id)).toBeNull();
+    }
+    expect(price('reservation')).toBeNull();
+  });
+
+  it('says that charging is free when only fees around it cost money', async () => {
+    await render(
+      <PricingCard
+        pricing={{ ...PRICING, ...NO_PRICE, reservationFeePerMinute: '0.02' }}
+        priceDisplay="net"
+        showReservationFee
+      />,
+    );
+    expect(price('charging')).toBe('Free');
+    expect(price('reservation')).toBe('€0.02/min');
+  });
+
   it('shows net prices and says tax is added on top', async () => {
     const { getByText } = await render(<PricingCard pricing={PRICING} priceDisplay="net" />);
-    expect(getByText('€0.2152/kWh · €1.00 session')).toBeTruthy();
+    expect([price('energy'), price('session')]).toEqual(['€0.2152/kWh', '€1.00']);
     expect(getByText('Prices exclude 19% tax, which is added to the amount charged')).toBeTruthy();
   });
 
   it('shows gross prices with the tax rate added', async () => {
     const { getByText } = await render(<PricingCard pricing={PRICING} priceDisplay="gross" />);
-    expect(getByText('€0.2561/kWh · €1.19 session')).toBeTruthy();
+    expect([price('energy'), price('session')]).toEqual(['€0.2561/kWh', '€1.19']);
     expect(getByText('Prices include 19% tax')).toBeTruthy();
   });
 
@@ -45,7 +150,7 @@ describe('PricingCard', () => {
     const { getByText, queryByTestId } = await render(
       <PricingCard pricing={{ ...PRICING, taxRate: null }} priceDisplay="gross" />,
     );
-    expect(getByText('€0.2152/kWh · €1.00 session')).toBeTruthy();
+    expect([price('energy'), price('session')]).toEqual(['€0.2152/kWh', '€1.00']);
     expect(queryByTestId('pricing-tax-note')).toBeNull();
   });
 
@@ -60,7 +165,7 @@ describe('PricingCard', () => {
     const { getByText, queryByTestId } = await render(
       <PricingCard pricing={{ ...PRICING, isFreeVend: true }} priceDisplay="net" />,
     );
-    expect(getByText('Free')).toBeTruthy();
+    expect(getByText('Free charging at this site')).toBeTruthy();
     expect(queryByTestId('pricing-tax-note')).toBeNull();
   });
 
@@ -108,8 +213,8 @@ describe('PricingCard', () => {
         priceDisplay="net"
       />,
     );
-    expect(getByTestId('pricing-kind-ac').props.children).toContain('AC');
-    expect(getByTestId('pricing-kind-dc').props.children).toContain('DC');
+    expect(getByTestId('pricing-ac')).toHaveTextContent(/^AC.*€0\.30\/kWh/);
+    expect(getByTestId('pricing-dc')).toHaveTextContent(/^DC.*€0\.60\/kWh/);
   });
 
   it('shows a gross price net by taking the tax out (tax basis gross)', async () => {
@@ -149,15 +254,15 @@ describe('PricingCard', () => {
         priceDisplay="net"
       />,
     );
-    expect(getByTestId('pricing-kind-ac').props.children).toBe('AC: €0.30/kWh · €1.00 session');
-    expect(getByTestId('pricing-kind-dc').props.children).toBe('DC: €0.60/kWh · €0.10/min idle');
-    expect(getByTestId('pricing-kind-tax-note-ac')).toBeTruthy();
-    expect(getByTestId('pricing-kind-tax-note-dc')).toBeTruthy();
+    expect(getByTestId('pricing-ac')).toHaveTextContent(/€0\.30\/kWh.*€1\.00/);
+    expect(getByTestId('pricing-dc')).toHaveTextContent(/€0\.60\/kWh.*€0\.10\/min/);
+    expect(getByTestId('pricing-tax-note-ac')).toBeTruthy();
+    expect(getByTestId('pricing-tax-note-dc')).toBeTruthy();
     expect(queryByTestId('pricing-tax-note')).toBeNull();
   });
 
   it('is not free when only the Both tariff is free and a kind charges', async () => {
-    const { queryByText, getByTestId } = await render(
+    const { getByTestId } = await render(
       <PricingCard
         pricing={{
           ...PRICING,
@@ -185,8 +290,8 @@ describe('PricingCard', () => {
         priceDisplay="net"
       />,
     );
-    expect(queryByText('Free')).toBeNull();
-    expect(getByTestId('pricing-kind-dc').props.children).toBe('DC: €0.60/kWh');
+    expect(getByTestId('pricing-ac')).toHaveTextContent(/Free/);
+    expect(getByTestId('pricing-dc')).toHaveTextContent(/€0\.60\/kWh/);
   });
 
   it('shows the current limit of an AC station and names AC at a mixed one', async () => {

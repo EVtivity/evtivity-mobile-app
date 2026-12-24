@@ -10,6 +10,9 @@ import { Text, Button, Card, Screen, Spinner } from '@/components/ui';
 import { useAuth } from '@/lib/auth';
 import { BRAND } from '@/lib/config';
 import { useBranding, useRegistrationStatus } from '@/features/app-info';
+import { useGuestPricing } from '@/features/charge';
+import { usePriceDisplay } from '@/features/price-display';
+import { PricingCard } from '@/components/PricingCard';
 import { checkQrLink } from '@/features/qr-link';
 import {
   allowedHosts,
@@ -77,6 +80,12 @@ export default function QrLinkScreen(): React.JSX.Element {
   const hostPending =
     link != null && !allowed.includes(link.host) && branding.isPending && pending != null;
   const step = pending == null || hostPending ? 'checking' : qrLinkStep(input);
+  // Known before the driver signs in or pays as a guest.
+  const guestPricing = useGuestPricing(
+    step === 'sign_in_or_guest' ? (link?.stationId ?? null) : null,
+    link?.evseId != null ? Number(link.evseId) : null,
+  );
+  const priceDisplay = usePriceDisplay();
   const check = shouldCheck(input) && !hostPending;
   const url = pending?.url;
 
@@ -135,6 +144,11 @@ export default function QrLinkScreen(): React.JSX.Element {
       </Screen>
     );
   }
+
+  const prices =
+    step === 'sign_in_or_guest' && guestPricing.data != null && priceDisplay != null ? (
+      <PricingCard pricing={guestPricing.data} priceDisplay={priceDisplay} />
+    ) : null;
 
   const label =
     link == null
@@ -214,7 +228,8 @@ export default function QrLinkScreen(): React.JSX.Element {
   })();
 
   return (
-    <Screen edges={['top', 'bottom']} className="justify-center">
+    <Screen scroll edges={['top', 'bottom']} className="grow justify-center">
+      {prices}
       <Card testID={`qr-link-${step}`} className="items-center gap-4">
         <Text variant="h3" className="text-center">
           {body.title}
