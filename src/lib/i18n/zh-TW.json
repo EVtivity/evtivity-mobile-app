@@ -335,7 +335,7 @@
     "freeVendTitle": "本充電站免費充電",
     "freeVendBody": "營運商在此不收取費用。",
     "priceChangesDuringSession": "價格可能在充電工作階段中變動（時段、星期或已充電量）。",
-    "restrictionTimezone": "時間以 {{timezone}} 為準",
+    "restrictionTimezone": "時間為{{place}}當地時間",
     "restrictionEnergyThreshold": "超過 {{kwh}} kWh",
     "restrictionHolidays": "節假日費率",
     "restrictionDateRange": "季節費率 {{start}} – {{end}}",
@@ -355,7 +355,8 @@
     "creditCard": "信用卡",
     "startChecking": "連線已中斷。應用程式正在確認是否已開始充電。",
     "startUnknown": "應用程式無法確認是否已開始充電。請查看充電樁，並在恢復連線後查看首頁。",
-    "chargerNumber": "充電樁 {{station}}"
+    "chargerNumber": "充電樁 {{station}}",
+    "restrictionTimezoneUtc": "時間為 {{timezone}}"
   },
   "activity": {
     "title": "紀錄",

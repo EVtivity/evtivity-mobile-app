@@ -6,6 +6,7 @@ import { View } from 'react-native';
 import { useLocalSearchParams, useRouter } from 'expo-router';
 import { useTranslation } from 'react-i18next';
 import { MapPin, Zap } from '@/components/icons';
+import { SiteTimeNote } from '@/components/SiteTimeNote';
 import {
   Screen,
   Text,
@@ -116,7 +117,11 @@ export default function ReservationDetailScreen(): React.JSX.Element {
               label={t('reservations.expires')}
               value={formatDateTime(data.expiresAt, data.siteTimezone)}
             />
-            <Row label={t('reservations.created')} value={formatDateTime(data.createdAt)} />
+            <Row
+              label={t('reservations.created')}
+              value={formatDateTime(data.createdAt, data.siteTimezone)}
+            />
+            <SiteTimeNote timeZone={data.siteTimezone} />
             {data.evseId != null ? (
               <Row label={t('reservations.evse')} value={String(data.evseId)} />
             ) : null}

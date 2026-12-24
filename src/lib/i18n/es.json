@@ -335,7 +335,7 @@
     "freeVendTitle": "Carga gratuita en este sitio",
     "freeVendBody": "El operador no cobra nada aquí.",
     "priceChangesDuringSession": "El precio puede cambiar durante la sesión (hora del día, día o energía cargada).",
-    "restrictionTimezone": "Horas en {{timezone}}",
+    "restrictionTimezone": "Las horas son la hora local de {{place}}",
     "restrictionEnergyThreshold": "Más de {{kwh}} kWh",
     "restrictionHolidays": "Tarifa de festivos",
     "restrictionDateRange": "Tarifa estacional {{start}} – {{end}}",
@@ -355,7 +355,8 @@
     "creditCard": "Tarjeta de crédito",
     "startChecking": "Se interrumpió la conexión. La aplicación está comprobando si comenzó la carga.",
     "startUnknown": "La aplicación no pudo averiguar si comenzó la carga. Mire el cargador y la página de inicio cuando vuelva a tener conexión.",
-    "chargerNumber": "Cargador {{station}}"
+    "chargerNumber": "Cargador {{station}}",
+    "restrictionTimezoneUtc": "Las horas están en {{timezone}}"
   },
   "activity": {
     "title": "Actividad",

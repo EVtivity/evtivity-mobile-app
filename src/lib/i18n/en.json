@@ -335,7 +335,7 @@
     "freeVendTitle": "Free charging at this site",
     "freeVendBody": "The operator charges nothing here.",
     "priceChangesDuringSession": "The price can change during the session (time of day, day or energy charged).",
-    "restrictionTimezone": "Times in {{timezone}}",
+    "restrictionTimezone": "Times are local time in {{place}}",
     "restrictionEnergyThreshold": "Above {{kwh}} kWh",
     "restrictionHolidays": "Holiday rate",
     "restrictionDateRange": "Seasonal rate {{start}} – {{end}}",
@@ -355,7 +355,8 @@
     "creditCard": "Credit card",
     "startChecking": "The connection was interrupted. The app is finding out whether charging started.",
     "startUnknown": "The app could not find out whether charging started. Look at the charger, and at Home once you are online again.",
-    "chargerNumber": "Charger {{station}}"
+    "chargerNumber": "Charger {{station}}",
+    "restrictionTimezoneUtc": "Times are in {{timezone}}"
   },
   "activity": {
     "title": "Activity",

@@ -124,3 +124,13 @@ it('keeps the last five, and works in memory without a keychain', async () => {
     'r5',
   ]);
 });
+
+it('says a waiting goodbye once when the connection and the start both send it', async () => {
+  const { goodbye, offline } = start();
+  mockPost.mockRejectedValueOnce(offline);
+  await goodbye.sayGoodbye('r', null, KNOWN);
+  mockRenew.mockResolvedValue(KNOWN);
+  mockPost.mockClear();
+  await Promise.all([goodbye.sendWaitingGoodbyes(), goodbye.sendWaitingGoodbyes()]);
+  expect(mockPost).toHaveBeenCalledTimes(1);
+});

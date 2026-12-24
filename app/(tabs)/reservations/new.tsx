@@ -22,8 +22,9 @@ import {
   useConfirm,
 } from '@/components/ui';
 import { hsl } from '@/lib/theme';
-import { formatDayKey, formatTime, formatWeekday, isOtherTimeZone } from '@/lib/format';
+import { formatDayKey, formatTime, formatWeekday } from '@/lib/format';
 import { upcomingSlots } from '@/lib/reservation-slots';
+import { SiteTimeNote } from '@/components/SiteTimeNote';
 import { ReservationCosts } from '@/components/ReservationCosts';
 import { usePriceDisplay } from '@/features/price-display';
 import { useFeatures } from '@/features/app-info';
@@ -289,11 +290,7 @@ export default function NewReservationScreen(): React.JSX.Element {
                 ))}
               </View>
             </ScrollView>
-            {isOtherTimeZone(timeZone) ? (
-              <Text testID="reservation-timezone" variant="muted">
-                {t('charge.restrictionTimezone', { timezone: timeZone })}
-              </Text>
-            ) : null}
+            <SiteTimeNote timeZone={timeZone} />
           </View>
         </>
       )}

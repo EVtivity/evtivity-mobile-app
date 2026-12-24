@@ -85,7 +85,7 @@ describe('PricingCard', () => {
       'DC, Sat, Sun all day',
       'All other times',
       'The price at the start applies to the whole session.',
-      'Times in Europe/Berlin',
+      'Times are local time in Berlin',
       '€50.00 is held on your credit card at the start. You pay the prices shown, the rest is released.',
     ];
     for (const text of texts) expect(screen.getAllByText(text).length).toBeGreaterThan(0);

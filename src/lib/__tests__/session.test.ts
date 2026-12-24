@@ -423,4 +423,23 @@ describe('a keychain that fails', () => {
     await session.setSession({ token: 'b', refreshToken: 'rb', expiresIn: 900 });
     expect(flag()).toBeUndefined();
   });
+
+  it('signs out in memory when no storage works at all', async () => {
+    const { session, store } = load();
+    await session.setSession({ token: 'a', refreshToken: 'r', expiresIn: 900 });
+    store.deleteItemAsync.mockImplementation(broken);
+    const set = jest.spyOn(mockStorage, 'set').mockImplementation(() => {
+      throw new Error('storage');
+    });
+    await session.clearSession();
+    expect(session.hasSession()).toBe(false);
+    set.mockRestore();
+    // A sign-in does not depend on it either.
+    const remove = jest.spyOn(mockStorage, 'delete').mockImplementation(() => {
+      throw new Error('storage');
+    });
+    await session.setSession({ token: 'b', refreshToken: 'rb', expiresIn: 900 });
+    expect(session.getAccessToken()).toBe('b');
+    remove.mockRestore();
+  });
 });

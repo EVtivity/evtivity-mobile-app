@@ -179,7 +179,7 @@ it('counts on the clock of the site', async () => {
   await open();
   // 18:10 UTC is 11:40 PM at the site: its first start time is midnight there.
   await fireEvent.press(screen.getByText('Schedule'));
-  expect(screen.getByText('Times in Asia/Kolkata')).toBeTruthy();
+  expect(screen.getByText('Times are local time in Kolkata')).toBeTruthy();
   await fireEvent.press(screen.getByText(/^12:30\sAM$/));
   await wait(10);
   await confirm();

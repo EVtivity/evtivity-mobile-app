@@ -278,3 +278,8 @@ it('says why the server refused', async () => {
   await confirm();
   expect(mockMessages).toEqual(['This reservation is no longer active.']);
 });
+
+it('says whose clock the times are on when the site has another one', async () => {
+  await ask({ siteTimezone: 'Asia/Kolkata' });
+  expect(screen.getByText('Times are local time in Kolkata')).toBeTruthy();
+});

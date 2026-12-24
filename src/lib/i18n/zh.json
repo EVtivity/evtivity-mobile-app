@@ -335,7 +335,7 @@
     "freeVendTitle": "本充电站免费充电",
     "freeVendBody": "运营商在此不收取费用。",
     "priceChangesDuringSession": "价格可能在会话期间变化（时段、星期或已充电量）。",
-    "restrictionTimezone": "时间以 {{timezone}} 为准",
+    "restrictionTimezone": "时间为{{place}}当地时间",
     "restrictionEnergyThreshold": "超过 {{kwh}} kWh",
     "restrictionHolidays": "节假日费率",
     "restrictionDateRange": "季节费率 {{start}} – {{end}}",
@@ -355,7 +355,8 @@
     "creditCard": "信用卡",
     "startChecking": "连接已中断。应用正在确认是否已开始充电。",
     "startUnknown": "应用无法确认是否已开始充电。请查看充电桩，并在恢复联网后查看首页。",
-    "chargerNumber": "充电桩 {{station}}"
+    "chargerNumber": "充电桩 {{station}}",
+    "restrictionTimezoneUtc": "时间为 {{timezone}}"
   },
   "activity": {
     "title": "记录",

@@ -16,6 +16,7 @@ import {
   type PriceDisplay,
   type TaxBasis,
 } from '@/lib/price-display';
+import { localTimeText } from '@/lib/local-time-text';
 import { isTimeRestriction, restrictionLabel } from '@/lib/restrictions';
 import type { PriceParts, PricingInfo } from '@/features/charge';
 
@@ -325,7 +326,7 @@ export function PricingCard({
           <Note testID="pricing-fixed" text={t('charge.price.fixedAtStart')} />
         ) : null}
         {timed && pricing.timezone != null ? (
-          <Note text={t('charge.restrictionTimezone', { timezone: pricing.timezone })} />
+          <Note text={localTimeText(pricing.timezone, t)} />
         ) : null}
         {holdCents != null && holdCents > 0 ? (
           <Note

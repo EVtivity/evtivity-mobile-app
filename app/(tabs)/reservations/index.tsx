@@ -6,6 +6,7 @@ import { View } from 'react-native';
 import { useRouter } from 'expo-router';
 import { useTranslation } from 'react-i18next';
 import { CalendarClock } from '@/components/icons';
+import { SiteTimeNote } from '@/components/SiteTimeNote';
 import {
   Screen,
   Text,
@@ -100,6 +101,7 @@ export default function ReservationsScreen(): React.JSX.Element {
                 <Text className="text-sm text-muted-foreground">
                   {t('reservations.expires')}: {formatDateTime(r.expiresAt, r.siteTimezone)}
                 </Text>
+                <SiteTimeNote timeZone={r.siteTimezone} />
               </View>
               {(r.charges ?? []).map((charge) => (
                 <Text key={charge.id} weight="medium" className="text-sm">

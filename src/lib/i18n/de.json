@@ -335,7 +335,7 @@
     "freeVendTitle": "Kostenloses Laden an diesem Standort",
     "freeVendBody": "Der Betreiber berechnet hier nichts.",
     "priceChangesDuringSession": "Der Preis kann sich während des Ladevorgangs ändern (Tageszeit, Wochentag oder geladene Energie).",
-    "restrictionTimezone": "Zeiten in {{timezone}}",
+    "restrictionTimezone": "Zeiten sind Ortszeit in {{place}}",
     "restrictionEnergyThreshold": "Über {{kwh}} kWh",
     "restrictionHolidays": "Feiertagstarif",
     "restrictionDateRange": "Saisontarif {{start}} – {{end}}",
@@ -355,7 +355,8 @@
     "creditCard": "Kreditkarte",
     "startChecking": "Die Verbindung wurde unterbrochen. Die App prüft, ob das Laden gestartet ist.",
     "startUnknown": "Die App konnte nicht feststellen, ob das Laden gestartet ist. Sieh an der Ladestation nach und auf der Startseite, sobald du wieder online bist.",
-    "chargerNumber": "Ladestation {{station}}"
+    "chargerNumber": "Ladestation {{station}}",
+    "restrictionTimezoneUtc": "Zeiten sind in {{timezone}} angegeben"
   },
   "activity": {
     "title": "Aktivität",
