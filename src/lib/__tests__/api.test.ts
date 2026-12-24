@@ -570,6 +570,13 @@ describe('connection', () => {
     expect(useConnection.getState().lastContactAt).not.toBeNull();
   });
 
+  it('stays lost while nothing answers', async () => {
+    (global.fetch as jest.Mock).mockRejectedValue(new Error('offline'));
+    await expect(api.get('/x')).rejects.toMatchObject({ status: 0 });
+    await expect(api.get('/x')).rejects.toMatchObject({ status: 0 });
+    expect(offline()).toBe(true);
+  });
+
   it('is lost when a gateway answers, not on an error of the server itself', async () => {
     (global.fetch as jest.Mock).mockResolvedValueOnce(resp(502, '<html>'));
     await expect(api.get('/x')).rejects.toMatchObject({ status: 502 });

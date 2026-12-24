@@ -237,6 +237,16 @@ describe('formatStationDistance', () => {
   });
 });
 
+describe('before the language is ready', () => {
+  it('writes English words', () => {
+    jest.isolateModules(() => {
+      const early = require('@/lib/format') as typeof import('@/lib/format');
+      expect(early.formatDuration('2026-01-01T00:00:00Z', '2026-01-01T02:30:00Z')).toBe('2h 30m');
+      expect(early.formatDate(null)).toBe('n/a');
+    });
+  });
+});
+
 describe('formatMonth', () => {
   // eslint-disable-next-line import/no-named-as-default-member -- as above.
   beforeAll(() => i18next.changeLanguage('en'));

@@ -241,8 +241,9 @@ export async function farewellTokens(): Promise<Pick<
   'token' | 'refreshToken'
 > | null> {
   if (refreshToken == null) return null;
-  const renewing = renewal ?? (isAccessTokenStale() ? renewTokens(refreshToken) : null);
-  if (renewing == null) return { token: accessToken ?? '', refreshToken };
-  const renewed = await renewing;
+  if (renewal == null && accessToken != null && !isAccessTokenStale()) {
+    return { token: accessToken, refreshToken };
+  }
+  const renewed = await (renewal ?? renewTokens(refreshToken));
   return renewed === 'refused' ? null : renewed;
 }

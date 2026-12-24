@@ -74,6 +74,14 @@ beforeEach(async () => {
     });
 });
 
+// No request of a test is left waiting for its time limit.
+afterEach(async () => {
+  for (let i = 0; i < 4; i += 1) {
+    calls.forEach((c) => c.answer(503, {}));
+    await tick();
+  }
+});
+
 const signInA = (expiresIn = 900): Promise<void> =>
   setSession({ token: 'A', refreshToken: 'rA', expiresIn });
 

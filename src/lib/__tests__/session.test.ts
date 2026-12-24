@@ -306,3 +306,44 @@ describe('a renewal still under way at a sign-out', () => {
     expect(session.getRefreshToken()).toBe('rb');
   });
 });
+
+describe('tokens for one session only', () => {
+  it('stores replaced tokens only for the session that asked', async () => {
+    const { session } = load();
+    await session.setSession({ token: 'a', refreshToken: 'r', expiresIn: 900 });
+    const asked = session.sessionEpoch();
+    await expect(
+      session.replaceTokens({ token: 'a2', refreshToken: 'r2', expiresIn: 900 }, asked),
+    ).resolves.toBe(true);
+    await session.clearSession();
+    await expect(
+      session.replaceTokens({ token: 'a3', refreshToken: 'r3', expiresIn: 900 }, asked),
+    ).resolves.toBe(false);
+    expect(session.hasSession()).toBe(false);
+  });
+
+  it('hands a sign-out the tokens the server still takes', async () => {
+    const { session } = load();
+    await expect(session.farewellTokens()).resolves.toBeNull();
+    await session.setSession({ token: 'a', refreshToken: 'r', expiresIn: 900 });
+    await expect(session.farewellTokens()).resolves.toEqual({ token: 'a', refreshToken: 'r' });
+    await session.setSession({ token: 'a', refreshToken: 'r', expiresIn: 0 });
+    (global.fetch as jest.Mock).mockResolvedValueOnce({ ok: false, status: 401 } as Response);
+    await expect(session.farewellTokens()).resolves.toBeNull();
+    (global.fetch as jest.Mock).mockRejectedValueOnce(new Error('offline'));
+    await expect(session.farewellTokens()).resolves.toBeNull();
+  });
+
+  it('ends a session that was restored without its access token', async () => {
+    const { session, store } = load();
+    const future = String(Date.now() + 900_000);
+    store.getItemAsync.mockImplementation(async (key: string) =>
+      key === 'ev_expires_at' ? future : key === 'ev_refresh_token' ? 'r' : null,
+    );
+    await session.loadSession();
+    (global.fetch as jest.Mock).mockResolvedValueOnce(
+      okJson({ token: 'a2', refreshToken: 'r2', expiresIn: 900 }),
+    );
+    await expect(session.farewellTokens()).resolves.toMatchObject({ refreshToken: 'r2' });
+  });
+});
