@@ -429,7 +429,8 @@
     "cancelFreeUntil": "在 {{time}} 之前取消免費。",
     "cancelledCharged": "預約已取消。已扣取 {{fee}}。",
     "cancelledFeeOpen": "預約已取消。取消費用未能扣取，仍待支付。",
-    "paidWith": "使用 {{card}} 支付"
+    "paidWith": "使用 {{card}} 支付",
+    "choosePort": "請選擇您要預約的連接埠。"
   },
   "account": {
     "title": "帳戶",
@@ -838,7 +839,8 @@
       "fri": "週五",
       "sat": "週六",
       "sun": "週日"
-    }
+    },
+    "hoursOfOperation": "營業時間"
   },
   "statement": {
     "title": "帳單",

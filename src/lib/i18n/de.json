@@ -429,7 +429,8 @@
     "cancelFreeUntil": "Das Stornieren ist bis {{time}} kostenlos.",
     "cancelledCharged": "Reservierung storniert. {{fee}} wurden berechnet.",
     "cancelledFeeOpen": "Reservierung storniert. Die Stornogebühr konnte nicht abgebucht werden und ist noch offen.",
-    "paidWith": "Bezahlt mit {{card}}"
+    "paidWith": "Bezahlt mit {{card}}",
+    "choosePort": "Wähle den Anschluss, den du reservieren möchtest."
   },
   "account": {
     "title": "Konto",
@@ -838,7 +839,8 @@
       "fri": "Fr",
       "sat": "Sa",
       "sun": "So"
-    }
+    },
+    "hoursOfOperation": "Öffnungszeiten"
   },
   "statement": {
     "title": "Abrechnung",

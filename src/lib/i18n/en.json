@@ -429,7 +429,8 @@
     "cancelFreeUntil": "Cancelling is free until {{time}}.",
     "cancelledCharged": "Reservation cancelled. {{fee}} was charged.",
     "cancelledFeeOpen": "Reservation cancelled. The cancellation fee could not be charged and is still open.",
-    "paidWith": "Paid with {{card}}"
+    "paidWith": "Paid with {{card}}",
+    "choosePort": "Choose the port you want to reserve."
   },
   "account": {
     "title": "Account",
@@ -838,7 +839,8 @@
       "fri": "Fri",
       "sat": "Sat",
       "sun": "Sun"
-    }
+    },
+    "hoursOfOperation": "Hours of Operation"
   },
   "statement": {
     "title": "Statement",

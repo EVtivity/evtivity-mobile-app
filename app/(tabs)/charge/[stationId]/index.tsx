@@ -7,6 +7,7 @@ import { useLocalSearchParams, useRouter } from 'expo-router';
 import { useTranslation } from 'react-i18next';
 import {
   MapPin,
+  Clock,
   AlertTriangle,
   CreditCard,
   Building,
@@ -430,6 +431,16 @@ export default function StationDetailScreen(): React.JSX.Element {
             <Text className="flex-1 text-sm text-muted-foreground">{address}</Text>
           </View>
         )
+      ) : null}
+
+      {data.hoursOfOperation != null && data.hoursOfOperation !== '' ? (
+        <View testID="station-hours" accessible className="flex-row items-start gap-2">
+          <Clock size={16} color={hsl('mutedForeground')} />
+          <View className="flex-1">
+            <Text className="text-sm text-muted-foreground">{t('location.hoursOfOperation')}</Text>
+            <Text className="text-sm text-muted-foreground">{data.hoursOfOperation}</Text>
+          </View>
+        </View>
       ) : null}
 
       {qrChecked != null ? <QrCheckedCard limits={qrChecked.limits} /> : null}

@@ -10,6 +10,14 @@ const mockToast = jest.fn();
 const mockShowApiError = jest.fn();
 const mockMutateAsync = jest.fn();
 
+const evse = (evseId: number, reserved = false): unknown => ({
+  evseId,
+  reserved,
+  reservedByMe: false,
+  connectors: [{ connectorId: 1, status: 'available' }],
+});
+const mockEvses: { current: unknown[] } = { current: [] };
+
 jest.mock('expo-router', () => ({
   useRouter: () => ({ back: mockBack }),
   useLocalSearchParams: () => ({ stationId: 'STATION-1' }),
@@ -27,6 +35,29 @@ jest.mock('@/components/ReservationCosts', () => ({
     return null;
   },
 }));
+jest.mock('@/components/ConnectorTile', () => {
+  const RN = jest.requireActual<typeof import('react-native')>('react-native');
+  return {
+    ConnectorTile: ({
+      port,
+      disabled,
+      selected,
+      onPress,
+    }: {
+      port: number;
+      disabled: boolean;
+      selected: boolean;
+      onPress: () => void;
+    }) => (
+      <RN.Pressable
+        testID={`port-${String(port)}`}
+        accessibilityState={{ disabled, selected }}
+        disabled={disabled}
+        onPress={onPress}
+      />
+    ),
+  };
+});
 jest.mock('@/features/price-display', () => ({ usePriceDisplay: () => 'gross' }));
 jest.mock('@/features/app-info', () => ({
   useFeatures: () => ({ data: { currency: 'USD', reservationMaxHours: 2 } }),
@@ -34,7 +65,14 @@ jest.mock('@/features/app-info', () => ({
 
 jest.mock('@/features/charge', () => ({
   useSearchChargers: () => ({ data: [], isFetching: false }),
-  useStationInfo: () => ({ data: { timezone: 'Asia/Kolkata' } }),
+  useStationInfo: () => ({
+    data: {
+      timezone: 'Asia/Kolkata',
+      isOnline: true,
+      maintenance: null,
+      evses: mockEvses.current,
+    },
+  }),
 }));
 
 // The ui barrel pulls in reanimated (no native worklets under jest): light
@@ -91,6 +129,7 @@ beforeAll(async () => {
 
 beforeEach(() => {
   jest.clearAllMocks();
+  mockEvses.current = [evse(1)];
 });
 
 it(
@@ -124,6 +163,7 @@ it('prices the chosen window, on the clock of the site, before it is booked', as
   const screen = await render(<NewReservationScreen />);
   expect(mockWindow).toHaveBeenLastCalledWith({
     stationId: 'STATION-1',
+    evseId: 1,
     expiresAt: '2026-12-24T19:10:00.000Z',
   });
   expect(screen.getByText('Maximum reservation duration is 2 hours.')).toBeTruthy();
@@ -134,6 +174,7 @@ it('prices the chosen window, on the clock of the site, before it is booked', as
   await fireEvent.press(screen.getByText(/^12:30\sAM$/));
   const window = {
     stationId: 'STATION-1',
+    evseId: 1,
     startsAt: '2026-12-24T19:00:00.000Z',
     expiresAt: '2026-12-24T20:00:00.000Z',
   };
@@ -141,4 +182,18 @@ it('prices the chosen window, on the clock of the site, before it is booked', as
   await fireEvent.press(screen.getByTestId('reservation-submit'));
   await waitFor(() => expect(mockMutateAsync).toHaveBeenCalledWith(window));
   jest.restoreAllMocks();
+});
+
+it('asks which port to reserve, and offers none that is reserved', async () => {
+  mockEvses.current = [evse(1), evse(2, true), evse(3)];
+  mockMutateAsync.mockResolvedValue({ id: 'r1' });
+  const screen = await render(<NewReservationScreen />);
+  await fireEvent.press(screen.getByTestId('reservation-submit'));
+  expect(mockMutateAsync).not.toHaveBeenCalled();
+  expect(screen.getByTestId('port-2')).toBeDisabled();
+  await fireEvent.press(screen.getByTestId('port-3'));
+  await fireEvent.press(screen.getByTestId('reservation-submit'));
+  await waitFor(() =>
+    expect(mockMutateAsync).toHaveBeenCalledWith(expect.objectContaining({ evseId: 3 })),
+  );
 });

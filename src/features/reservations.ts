@@ -97,15 +97,17 @@ export function useCreateReservation() {
 
 export interface QuoteWindow {
   stationId: string;
+  evseId?: number;
   /** ISO times. Without a start the reservation starts now. */
   startsAt?: string;
   expiresAt: string;
 }
 
 /** What a reservation for the window would cost (404 on an older server). */
-export function useReservationQuote({ stationId, startsAt, expiresAt }: QuoteWindow) {
+export function useReservationQuote({ stationId, evseId, startsAt, expiresAt }: QuoteWindow) {
   const query = [
     `expiresAt=${encodeURIComponent(expiresAt)}`,
+    ...(evseId != null ? [`evseId=${String(evseId)}`] : []),
     ...(startsAt != null ? [`startsAt=${encodeURIComponent(startsAt)}`] : []),
   ].join('&');
   return useQuery({

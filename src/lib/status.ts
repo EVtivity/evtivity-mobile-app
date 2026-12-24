@@ -55,6 +55,15 @@ export function isEvseSelectable(
   return !reservedByOther && (isStartable(connectorStatus) || evse.reservedByMe);
 }
 
+// Whether the driver can reserve an EVSE: the charger is online and nobody
+// holds the EVSE. A car on it now may be gone by then.
+export function isEvseReservable(
+  evse: SelectableEvse,
+  opts: { isOnline: boolean; maintenanceActive: boolean },
+): boolean {
+  return opts.isOnline && !opts.maintenanceActive && !evse.reserved;
+}
+
 // Statuses that mean a cable is physically connected. The pre-start flow uses
 // this to detect whether the driver has plugged in (mirrors the portal).
 const CABLE_DETECTED = new Set<ConnectorStatus>([

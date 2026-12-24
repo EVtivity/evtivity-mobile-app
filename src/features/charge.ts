@@ -92,6 +92,8 @@ export interface StationDetail {
   units?: StationUnit[];
   // The time zone of the site: reservation times count there (absent from older servers).
   timezone?: string | null;
+  // Opening hours in the operator's own words (absent from older servers).
+  hoursOfOperation?: string | null;
   maintenance: { active: boolean; plannedEndAt?: string | null; message?: string | null } | null;
 }
 

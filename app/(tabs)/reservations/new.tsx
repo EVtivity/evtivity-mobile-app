@@ -27,7 +27,15 @@ import { ReservationCosts } from '@/components/ReservationCosts';
 import { usePriceDisplay } from '@/features/price-display';
 import { useFeatures } from '@/features/app-info';
 import { useCreateReservation } from '@/features/reservations';
-import { useSearchChargers, useStationInfo, type SearchStation } from '@/features/charge';
+import {
+  useSearchChargers,
+  useStationInfo,
+  type SearchStation,
+  type StationEvse,
+} from '@/features/charge';
+import { ConnectorTile } from '@/components/ConnectorTile';
+import { isEvseReservable, portDisplayStatus } from '@/lib/status';
+import { connectorTileTestId } from '@/lib/test-ids';
 
 const DURATION_OPTIONS = [30, 60, 120] as const;
 const DATE_DAYS = 7; // Today plus the next six days.
@@ -48,6 +56,7 @@ export default function NewReservationScreen(): React.JSX.Element {
   // Null means an immediate window (no startsAt), else the chosen start.
   const [startMs, setStartMs] = React.useState<number | null>(null);
   const [durationMinutes, setDurationMinutes] = React.useState<number>(60);
+  const [pickedPort, setPickedPort] = React.useState<number | null>(null);
   const priceDisplay = usePriceDisplay();
 
   const results = useSearchChargers(search);
@@ -65,8 +74,20 @@ export default function NewReservationScreen(): React.JSX.Element {
   );
   const chosenDay = days.find((d) => startMs != null && d.slots.includes(startMs)) ?? days[0];
 
+  // The driver chooses the port, or the only one that can be reserved is taken.
+  const canReserve = (evse: StationEvse): boolean =>
+    station != null &&
+    isEvseReservable(evse, {
+      isOnline: station.isOnline,
+      maintenanceActive: station.maintenance?.active === true,
+    });
+  const ports = (station?.evses ?? []).filter(canReserve);
+  const chosenPort =
+    ports.find((e) => e.evseId === pickedPort) ?? (ports.length === 1 ? ports[0] : undefined);
+
   const window = {
     stationId,
+    ...(chosenPort != null ? { evseId: chosenPort.evseId } : {}),
     ...(startMs != null ? { startsAt: new Date(startMs).toISOString() } : {}),
     expiresAt: new Date((startMs ?? openedAt) + durationMinutes * MS_PER_MINUTE).toISOString(),
   };
@@ -155,6 +176,29 @@ export default function NewReservationScreen(): React.JSX.Element {
         </View>
       )}
 
+      {station != null ? (
+        <View testID="reservation-ports" className="gap-2">
+          <Text variant="label">{t('reservations.choosePort')}</Text>
+          <View className="flex-row flex-wrap gap-3">
+            {station.evses.map((evse) => {
+              const status = evse.connectors[0]?.status ?? 'unavailable';
+              return (
+                <ConnectorTile
+                  key={evse.evseId}
+                  testID={connectorTileTestId(evse.evseId)}
+                  connectors={evse.connectors}
+                  status={portDisplayStatus(status, canReserve(evse))}
+                  port={evse.evseId}
+                  selected={evse.evseId === chosenPort?.evseId}
+                  disabled={!canReserve(evse)}
+                  onPress={() => setPickedPort(evse.evseId)}
+                />
+              );
+            })}
+          </View>
+        </View>
+      ) : null}
+
       <View className="gap-2">
         <Text variant="label">{t('reservations.starts')}</Text>
         <View className="flex-row flex-wrap gap-2">
@@ -239,7 +283,7 @@ export default function NewReservationScreen(): React.JSX.Element {
         testID="reservation-submit"
         title={t('common.confirm')}
         loading={create.isPending}
-        disabled={stationId === ''}
+        disabled={chosenPort == null}
         onPress={() => void onSubmit()}
         className="mt-2"
       />

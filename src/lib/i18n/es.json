@@ -429,7 +429,8 @@
     "cancelFreeUntil": "La cancelación es gratuita hasta {{time}}.",
     "cancelledCharged": "Reserva cancelada. Se cobraron {{fee}}.",
     "cancelledFeeOpen": "Reserva cancelada. La tarifa de cancelación no se pudo cobrar y sigue pendiente.",
-    "paidWith": "Se paga con {{card}}"
+    "paidWith": "Se paga con {{card}}",
+    "choosePort": "Elija el puerto que quiere reservar."
   },
   "account": {
     "title": "Cuenta",
@@ -838,7 +839,8 @@
       "fri": "Vie",
       "sat": "Sáb",
       "sun": "Dom"
-    }
+    },
+    "hoursOfOperation": "Horario de operación"
   },
   "statement": {
     "title": "Estado de cuenta",
