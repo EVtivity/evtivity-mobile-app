@@ -115,7 +115,7 @@ describe('ConnectorTile', () => {
 });
 
 it('shows why a port cannot be picked, readable and to a screen reader', async () => {
-  await render(
+  const screen = await render(
     <ConnectorTile
       testID="tile"
       connectors={[]}
