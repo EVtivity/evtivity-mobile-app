@@ -131,4 +131,31 @@ describe('SessionCostRows', () => {
     expect(getByText('Cost (incl. tax)')).toBeTruthy();
     expect(queryByTestId('session-tax')).toBeNull();
   });
+
+  it('names what the cost is made of, but not a cost of energy alone', async () => {
+    const props = {
+      costCents: 767,
+      currency: 'USD',
+      isActive: false,
+      netCents: null,
+      taxCents: null,
+      taxRate: null,
+      priceDisplay: 'gross',
+    } as const;
+    const { getByText, getByTestId, queryByTestId, rerender } = await render(
+      <SessionCostRows
+        {...props}
+        costLines={[
+          { part: 'energy', grossCents: 408 },
+          { part: 'reservation', grossCents: 8 },
+        ]}
+      />,
+    );
+    expect(getByText('Energy (incl. tax)')).toBeTruthy();
+    expect(getByTestId('session-cost-reservation-value')).toHaveTextContent('$0.08');
+    await rerender(
+      <SessionCostRows {...props} costLines={[{ part: 'energy', grossCents: 767 }]} />,
+    );
+    expect(queryByTestId('session-cost-energy')).toBeNull();
+  });
 });

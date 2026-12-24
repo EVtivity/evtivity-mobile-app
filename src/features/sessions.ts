@@ -8,6 +8,7 @@ import { useScreenQuery } from '@/lib/use-screen-query';
 import { createSettleTracker, isSessionSettled, sessionListStateKey } from '@/lib/session-refresh';
 import type { ChargingSession } from '@/lib/types';
 import type { SessionAccountBilling } from '@/lib/fleet-billing';
+import type { ReservationCharge } from '@/lib/reservation-fee';
 import type { VehicleCapture } from '@/lib/vehicle-id';
 
 interface ActiveSession {
@@ -27,6 +28,10 @@ export interface MonthlySummary {
   totalCo2AvoidedKg: number;
   sessionCount: number;
   currency: string;
+  // Sessions and reservation charges, refunds taken off: what the driver pays
+  // for the month. Absent from older servers, like the charges.
+  totalChargedCents?: number;
+  reservationCharges?: ReservationCharge[];
 }
 
 interface StopSessionResult {
@@ -105,6 +110,12 @@ export interface SessionPayment {
   failureReason: string | null;
 }
 
+/** A billed part of a session with its tax, from the API. */
+export interface SessionCostLine {
+  part: 'energy' | 'time' | 'session' | 'idle' | 'reservation';
+  grossCents: number;
+}
+
 export interface SessionVehicle {
   id: string;
   make: string | null;
@@ -151,6 +162,9 @@ export interface SessionDetail {
   updatedAt: string | null;
   currentPowerW: number | null;
   payment: SessionPayment | null;
+  // What the cost is made of, tax included: the lines add up to it. Null when
+  // only the total is known, absent from older servers.
+  costLines?: SessionCostLine[] | null;
   // Set when the session is billed to a fleet (charge on account).
   accountBilling?: SessionAccountBilling | null;
   token: { idToken: string; tokenType: string } | null;
@@ -256,7 +270,11 @@ export interface MonthlyStatement {
     totalEnergyWh: number;
     totalCo2AvoidedKg: number;
     sessionCount: number;
+    // The reservation charges, and both together (absent from older servers).
+    reservationFeeCents?: number;
+    totalChargedCents?: number;
   };
+  reservationCharges?: ReservationCharge[];
 }
 
 export function useMonthlyStatement(month: string) {

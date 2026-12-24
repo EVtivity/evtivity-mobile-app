@@ -24,6 +24,7 @@ jest.mock('@/features/sessions', () => {
   return {
     useActiveSessions: () => idle,
     useRecentSessions: () => idle,
+    useSession: () => ({ data: undefined }),
     useStopSession: () => ({ mutate: jest.fn(), isPending: false }),
   };
 });

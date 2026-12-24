@@ -54,6 +54,7 @@ import { sessionStateTestId, paymentStatusTestId, fleetBillingStateTestId } from
 import { useAuth } from '@/lib/auth';
 import { hsl } from '@/lib/theme';
 import { sessionStatusTone, sessionStatusLabelKey, SESSION_TONE_COLOR } from '@/lib/status';
+import { endedByFault, sessionEndReason } from '@/lib/session-end-reason';
 import { paymentStatusVariant } from '@/lib/status-variants';
 import {
   formatCurrency,
@@ -260,12 +261,19 @@ export default function SessionScreen(): React.JSX.Element {
       data.connectorStatus === 'suspended_ev' ||
       data.connectorStatus === 'suspended_evse' ||
       data.idleStartedAt != null);
-  const isFaulted = data.status === 'failed' || (data.status as string) === 'faulted';
+  const endReason = isActive ? null : sessionEndReason(data.stoppedReason);
+  // The server also calls a charge completed that a fault ended.
+  const isFaulted =
+    data.status === 'failed' || (data.status as string) === 'faulted' || endedByFault(endReason);
   // Big status pill, colored from the shared tone so it matches the sessions list.
-  const pillTone: PillTone = sessionStatusTone(data.status, chargingIdle === true);
+  const pillTone: PillTone = isFaulted
+    ? 'destructive'
+    : sessionStatusTone(data.status, chargingIdle === true);
   const pillLabel = chargingIdle
     ? t('status.idle')
-    : t(sessionStatusLabelKey(data.status), { defaultValue: data.status });
+    : data.status === 'completed' && isFaulted
+      ? t('charge.detail.endedByFault')
+      : t(sessionStatusLabelKey(data.status), { defaultValue: data.status });
   const pillIcon = chargingIdle ? (
     <Pause size={24} color="#ffffff" />
   ) : isActive ? (
@@ -430,6 +438,13 @@ export default function SessionScreen(): React.JSX.Element {
           {t('charge.detail.details')}
         </Text>
         <Row label={t('charge.detail.started')} value={formatDateTime(data.startedAt)} />
+        {chargingIdle && data.idleStartedAt != null ? (
+          <Row
+            testID="session-idle-since"
+            label={t('charge.detail.idleSince')}
+            value={formatDateTime(data.idleStartedAt)}
+          />
+        ) : null}
         {data.endedAt != null ? (
           <Row label={t('charge.detail.ended')} value={formatDateTime(data.endedAt)} />
         ) : null}
@@ -445,9 +460,14 @@ export default function SessionScreen(): React.JSX.Element {
           taxCents={data.taxCents}
           taxRate={data.taxRate}
           priceDisplay={priceDisplay}
+          costLines={data.costLines}
         />
-        {data.stoppedReason != null ? (
-          <Row label={t('charge.detail.stopReason')} value={data.stoppedReason} />
+        {endReason != null ? (
+          <Row
+            testID="session-end-reason"
+            label={t('charge.detail.stopReason')}
+            value={t(`sessionEndReason.${endReason}`)}
+          />
         ) : null}
         {data.token != null ? (
           <Row label={t('charge.detail.rfid')} value={data.token.idToken} />

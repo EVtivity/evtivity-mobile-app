@@ -8,6 +8,11 @@ jest.mock('@/components/ui', () => ({
   StatusBadge: jest.requireActual('@/components/ui/StatusBadge').StatusBadge,
 }));
 
+const mockLive: { current: unknown } = { current: undefined };
+jest.mock('@/features/sessions', () => ({
+  useSession: (id: string) => ({ data: id !== '' ? mockLive.current : undefined }),
+}));
+
 import React from 'react';
 import { render } from '@testing-library/react-native';
 import { initTestI18n } from '@/test-utils/i18n';
@@ -130,5 +135,24 @@ describe('SessionRow', () => {
   it('shows no fleet line for a card session', async () => {
     const { queryByTestId } = await render(<SessionRow session={SESSION} />);
     expect(queryByTestId('session-row-fleet-ses_1')).toBeNull();
+  });
+
+  it('shows the running cost, and that the car stopped charging', async () => {
+    const running = {
+      ...SESSION,
+      status: 'active' as const,
+      finalCostCents: undefined,
+      taxCents: null,
+    };
+    const { getByTestId, getByText, rerender } = await render(<SessionRow session={running} />);
+    expect(getByText('Charging')).toBeTruthy();
+    mockLive.current = {
+      currentCostCents: 329,
+      taxCents: 25,
+      idleStartedAt: '2026-01-02T10:40:00Z',
+    };
+    await rerender(<SessionRow session={{ ...running }} />);
+    expect(getByTestId('session-row-cost-ses_1')).toHaveTextContent('€3.29 incl. tax');
+    expect(getByText('Idle')).toBeTruthy();
   });
 });

@@ -17,6 +17,7 @@ import {
   LoadError,
 } from '@/components/ui';
 import { AppHeader } from '@/components/AppHeader';
+import { ReservationChargeRows } from '@/components/ReservationCharges';
 import { SessionRow } from '@/components/SessionRow';
 import { hsl, useSurfaceTextVars } from '@/lib/theme';
 import { cn } from '@/lib/cn';
@@ -60,6 +61,11 @@ function monthAbbrev(month: string): string {
 
 const CHART_HEIGHT = 110;
 
+// Sessions and reservation charges. An older server knows only the sessions.
+function paidCents(s: MonthlySummary): number {
+  return s.totalChargedCents ?? s.totalCostCents;
+}
+
 export default function ActivityScreen(): React.JSX.Element {
   const surfaceVars = useSurfaceTextVars();
   const { t } = useTranslation();
@@ -87,14 +93,14 @@ export default function ActivityScreen(): React.JSX.Element {
 
   const metricValue = (s: MonthlySummary | undefined): number => {
     if (s == null) return 0;
-    if (metric === 'cost') return s.totalCostCents;
+    if (metric === 'cost') return paidCents(s);
     return s.totalEnergyWh; // energy and distance scale together
   };
 
   const summaryValue = (): string => {
     const s = summary.data;
     if (s == null) return t('common.na');
-    if (metric === 'cost') return formatCurrency(s.totalCostCents, s.currency);
+    if (metric === 'cost') return formatCurrency(paidCents(s), s.currency);
     if (metric === 'energy') return formatEnergyWh(s.totalEnergyWh);
     return formatDistance(s.totalEnergyWh, distanceUnit);
   };
@@ -104,6 +110,7 @@ export default function ActivityScreen(): React.JSX.Element {
   const trendLoading = trend.some((q) => q.isLoading);
 
   const list = sessions.data ?? [];
+  const charges = summary.data?.reservationCharges ?? [];
 
   // Sessions render as one continuous divided list (a standardized list control),
   // not per-item cards: contiguous rows on a single card surface, rounded on the
@@ -148,7 +155,7 @@ export default function ActivityScreen(): React.JSX.Element {
           hitSlop={12}
           className="h-10 w-10 items-center justify-center rounded-full active:opacity-70"
         >
-          <ChevronLeft size={22} color={hsl('foreground')} />
+          <ChevronLeft size={22} color="#ffffff" />
         </Pressable>
         <Text variant="h3">{monthLabel(month)}</Text>
         <Pressable
@@ -159,10 +166,7 @@ export default function ActivityScreen(): React.JSX.Element {
           hitSlop={12}
           className="h-10 w-10 items-center justify-center rounded-full active:opacity-70"
         >
-          <ChevronRight
-            size={22}
-            color={isCurrentMonth ? hsl('mutedForeground') : hsl('foreground')}
-          />
+          <ChevronRight size={22} color={isCurrentMonth ? 'rgba(255, 255, 255, 0.3)' : '#ffffff'} />
         </Pressable>
       </View>
 
@@ -245,6 +249,18 @@ export default function ActivityScreen(): React.JSX.Element {
         </View>
         <ChevronRight size={22} color={hsl('mutedForeground')} />
       </Card>
+
+      {charges.length > 0 ? (
+        <View testID="activity-reservation-charges" className="gap-3">
+          <Text variant="h3">{t('reservationCharges.title')}</Text>
+          <Card className="py-0">
+            <ReservationChargeRows
+              charges={charges}
+              onPress={(id) => router.push({ pathname: '/reservations/[id]', params: { id } })}
+            />
+          </Card>
+        </View>
+      ) : null}
 
       <Text variant="h3" className="mb-1">
         {t('activity.sessions')}

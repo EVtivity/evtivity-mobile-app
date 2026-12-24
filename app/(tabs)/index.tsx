@@ -24,9 +24,15 @@ import { useAuth } from '@/lib/auth';
 import { useHomeCards } from '@/lib/home-cards-store';
 import { HOME_CARDS, type HomeCardId } from '@/lib/home-cards';
 import { usePullToRefresh } from '@/lib/use-pull-to-refresh';
-import { formatEnergyWh } from '@/lib/format';
+import { cn } from '@/lib/cn';
+import { formatCurrency, formatEnergyWh } from '@/lib/format';
 import { notifyError } from '@/lib/haptics';
-import { useActiveSessions, useRecentSessions, useStopSession } from '@/features/sessions';
+import {
+  useActiveSessions,
+  useRecentSessions,
+  useSession,
+  useStopSession,
+} from '@/features/sessions';
 import { useFleetInvitations } from '@/features/fleet-invitations';
 import { apiErrorMessage } from '@/lib/api';
 
@@ -45,7 +51,7 @@ function QuickAction({
       <View className="h-[72px] w-[72px] items-center justify-center rounded-2xl bg-primary/12">
         <Icon size={42} color={hsl('primary')} weight="duotone" />
       </View>
-      <Text variant="label" className="text-center" numberOfLines={1}>
+      <Text variant="label" className="text-center">
         {label}
       </Text>
     </Card>
@@ -94,6 +100,9 @@ export default function HomeScreen(): React.JSX.Element {
     Promise.all([active.refetch(), recent.refetch()]),
   );
   const activeSession = active.data?.[0];
+  // The running cost, and that the car stopped charging while it is plugged in.
+  const live = useSession(activeSession?.id ?? '').data;
+  const idle = live?.idleStartedAt != null;
   // Id of the session a stop was requested for. The stop completes after the
   // OCPP roundtrip, so the button stays in its stopping state while that session
   // is still the active one; it clears once the session leaves the active list.
@@ -133,11 +142,13 @@ export default function HomeScreen(): React.JSX.Element {
 
       <View className="mb-1 mt-1 gap-0.5">
         <Text variant="display" className="text-white">
-          {t('home.greeting', { name: firstName })}
+          {firstName !== '' ? t('home.greeting', { name: firstName }) : t('home.readyToCharge')}
         </Text>
-        <Text variant="muted" className="text-white/70">
-          {t('home.readyToCharge')}
-        </Text>
+        {firstName !== '' ? (
+          <Text variant="muted" className="text-white/70">
+            {t('home.readyToCharge')}
+          </Text>
+        ) : null}
       </View>
 
       {invitationCount > 0 ? (
@@ -157,27 +168,48 @@ export default function HomeScreen(): React.JSX.Element {
       ) : null}
 
       {activeSession != null ? (
-        <Card className="gap-3 border border-success/30">
+        <Card className={cn('gap-3 border', idle ? 'border-warning/50' : 'border-success/30')}>
           <Pressable
             className="flex-row items-center gap-3 active:opacity-70"
             onPress={() =>
               router.push({ pathname: '/session/[id]', params: { id: activeSession.id } })
             }
           >
-            <View className="h-11 w-11 items-center justify-center rounded-2xl bg-success/14">
-              <Zap size={22} color={hsl('success')} />
+            <View
+              className={cn(
+                'h-11 w-11 items-center justify-center rounded-2xl',
+                idle ? 'bg-warning/14' : 'bg-success/14',
+              )}
+            >
+              {idle ? (
+                <Pause size={22} color={hsl('warningText')} />
+              ) : (
+                <Zap size={22} color={hsl('success')} />
+              )}
             </View>
             <View className="flex-1">
-              <Text weight="semibold" className="text-sm text-success">
-                {t('home.activeSession')}
+              <Text
+                testID="home-session-state"
+                weight="semibold"
+                className={cn('text-sm', idle ? 'text-warning-text' : 'text-success')}
+              >
+                {t(idle ? 'home.idleSession' : 'home.activeSession')}
               </Text>
               <Text variant="muted" numberOfLines={1}>
                 {activeSession.stationName ?? activeSession.stationId ?? ''}
               </Text>
             </View>
-            <Text variant="label" tabular>
-              {formatEnergyWh(activeSession.energyDeliveredWh)}
-            </Text>
+            <View className="items-end">
+              <Text testID="home-session-cost" variant="label" tabular>
+                {formatCurrency(
+                  live?.currentCostCents ?? activeSession.currentCostCents,
+                  activeSession.currency,
+                )}
+              </Text>
+              <Text variant="muted" tabular>
+                {formatEnergyWh(live?.energyDeliveredWh ?? activeSession.energyDeliveredWh)}
+              </Text>
+            </View>
             <ChevronRight size={20} color={hsl('mutedForeground')} />
           </Pressable>
           <Button

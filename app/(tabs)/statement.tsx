@@ -3,7 +3,7 @@
 
 import React from 'react';
 import { View, ScrollView, RefreshControl } from 'react-native';
-import { useLocalSearchParams } from 'expo-router';
+import { useLocalSearchParams, useRouter } from 'expo-router';
 import { useTranslation } from 'react-i18next';
 import { Leaf } from '@/components/icons';
 import {
@@ -24,6 +24,7 @@ import {
   formatMonth,
   formatNumber,
 } from '@/lib/format';
+import { ReservationChargeRows } from '@/components/ReservationCharges';
 import { useMonthlyStatement } from '@/features/sessions';
 import { StatementCostHeader, statementCostLabelKey } from '@/components/StatementCostHeader';
 import { usePullToRefresh } from '@/lib/use-pull-to-refresh';
@@ -43,11 +44,14 @@ export default function StatementScreen(): React.JSX.Element {
   const { t } = useTranslation();
   const params = useLocalSearchParams<{ month?: string }>();
   const month = params.month ?? '';
+  const router = useRouter();
 
   const statement = useMonthlyStatement(month);
   const { refreshing, onRefresh } = usePullToRefresh(() => statement.refetch());
   const data = statement.data;
   const sessions = data?.sessions ?? [];
+  const charges = data?.reservationCharges ?? [];
+  const totals = data?.totals;
 
   return (
     <ScreenBackground>
@@ -72,48 +76,65 @@ export default function StatementScreen(): React.JSX.Element {
             <Spinner />
           ) : statement.data == null ? (
             <LoadError error={statement.error} onRetry={() => void statement.refetch()} />
-          ) : sessions.length === 0 ? (
+          ) : sessions.length === 0 && charges.length === 0 ? (
             <EmptyState title={t('statement.empty')} />
           ) : (
             <>
               {/* Sessions as a standardized divided list, not per-item cards. */}
-              <Card className="p-0 px-5">
-                <StatementCostHeader sessions={sessions} />
-                {sessions.map((s, i) => {
-                  const location =
-                    [s.siteName, s.siteCity].filter((v) => v != null).join(', ') || t('common.na');
-                  return (
-                    <View
-                      key={String(s.id)}
-                      testID={`statement-row-${String(s.id)}`}
-                      className={cn('py-4', i > 0 && 'border-t border-muted-foreground/30')}
-                    >
-                      <View className="flex-row items-start justify-between gap-3">
-                        <View className="flex-1">
-                          <Text variant="label">{formatDate(s.startedAt)}</Text>
-                          <Text variant="muted">{location}</Text>
+              {sessions.length > 0 ? (
+                <Card className="p-0 px-5">
+                  <StatementCostHeader sessions={sessions} />
+                  {sessions.map((s, i) => {
+                    const location =
+                      [s.siteName, s.siteCity].filter((v) => v != null).join(', ') ||
+                      t('common.na');
+                    return (
+                      <View
+                        key={String(s.id)}
+                        testID={`statement-row-${String(s.id)}`}
+                        className={cn('py-4', i > 0 && 'border-t border-muted-foreground/30')}
+                      >
+                        <View className="flex-row items-start justify-between gap-3">
+                          <View className="flex-1">
+                            <Text variant="label">{formatDate(s.startedAt)}</Text>
+                            <Text variant="muted">{location}</Text>
+                          </View>
+                          <View className="items-end">
+                            <Text variant="label" tabular>
+                              {formatCurrency(s.finalCostCents, s.currency)}
+                            </Text>
+                            <Text variant="muted" tabular>
+                              {formatEnergyWh(s.energyDeliveredWh)}
+                            </Text>
+                          </View>
                         </View>
-                        <View className="items-end">
-                          <Text variant="label" tabular>
-                            {formatCurrency(s.finalCostCents, s.currency)}
-                          </Text>
-                          <Text variant="muted" tabular>
-                            {formatEnergyWh(s.energyDeliveredWh)}
-                          </Text>
-                        </View>
+                        {(s.co2AvoidedKg ?? 0) > 0 && (
+                          <View className="mt-1 flex-row items-center gap-1.5">
+                            <Leaf size={14} color={hsl('primary')} />
+                            <Text variant="muted">
+                              {t('statement.co2Row', { kg: formatNumber(s.co2AvoidedKg ?? 0, 1) })}
+                            </Text>
+                          </View>
+                        )}
                       </View>
-                      {(s.co2AvoidedKg ?? 0) > 0 && (
-                        <View className="mt-1 flex-row items-center gap-1.5">
-                          <Leaf size={14} color={hsl('primary')} />
-                          <Text variant="muted">
-                            {t('statement.co2Row', { kg: formatNumber(s.co2AvoidedKg ?? 0, 1) })}
-                          </Text>
-                        </View>
-                      )}
-                    </View>
-                  );
-                })}
-              </Card>
+                    );
+                  })}
+                </Card>
+              ) : null}
+
+              {charges.length > 0 ? (
+                <View testID="statement-reservation-charges" className="gap-3">
+                  <Text variant="h3">{t('reservationCharges.title')}</Text>
+                  <Card className="py-0">
+                    <ReservationChargeRows
+                      charges={charges}
+                      onPress={(id) =>
+                        router.push({ pathname: '/reservations/[id]', params: { id } })
+                      }
+                    />
+                  </Card>
+                </View>
+              ) : null}
 
               <Card className="gap-2">
                 <Text variant="h3">{t('statement.totals')}</Text>
@@ -133,6 +154,18 @@ export default function StatementScreen(): React.JSX.Element {
                       : t('common.na')
                   }
                 />
+                {(totals?.reservationFeeCents ?? 0) > 0 && totals?.totalChargedCents != null ? (
+                  <>
+                    <TotalRow
+                      label={t('reservationCharges.title')}
+                      value={formatCurrency(totals.reservationFeeCents, totals.currency)}
+                    />
+                    <TotalRow
+                      label={t('statement.total')}
+                      value={formatCurrency(totals.totalChargedCents, totals.currency)}
+                    />
+                  </>
+                ) : null}
                 <TotalRow
                   label={t('activity.co2Avoided')}
                   value={t('statement.co2Row', {

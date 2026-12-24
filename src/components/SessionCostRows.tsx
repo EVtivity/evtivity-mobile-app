@@ -6,6 +6,7 @@ import { View } from 'react-native';
 import { useTranslation } from 'react-i18next';
 import { Text } from '@/components/ui';
 import { formatCurrency } from '@/lib/format';
+import type { SessionCostLine } from '@/features/sessions';
 import { formatTaxRatePercent, type PriceDisplay } from '@/lib/price-display';
 
 // Label and value on one line, as in the session detail card. With a testID,
@@ -50,6 +51,7 @@ export function SessionCostRows({
   taxCents,
   taxRate,
   priceDisplay,
+  costLines,
 }: {
   costCents: number | null | undefined;
   currency: string;
@@ -58,6 +60,8 @@ export function SessionCostRows({
   taxCents: number | null;
   taxRate: string | null;
   priceDisplay: PriceDisplay | null;
+  /** What the cost is made of, tax included. One energy part needs no list. */
+  costLines?: SessionCostLine[] | null;
 }): React.JSX.Element {
   const { t } = useTranslation();
   const hasTaxSplit = netCents != null && taxCents != null;
@@ -68,6 +72,16 @@ export function SessionCostRows({
 
   return (
     <>
+      {costLines != null && !(costLines.length === 1 && costLines[0]?.part === 'energy')
+        ? costLines.map((line) => (
+            <DetailRow
+              key={line.part}
+              testID={`session-cost-${line.part}`}
+              label={t(`costPart.${line.part}`)}
+              value={formatCurrency(line.grossCents, currency)}
+            />
+          ))
+        : null}
       {hasTaxSplit && priceDisplay === 'net' ? (
         <>
           <DetailRow
