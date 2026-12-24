@@ -67,8 +67,8 @@ describe('exact words', () => {
     en: /(?<!RFID |[Cc]redit )\bcards?\b/,
     de: /(?<!RFID-)\bKarten?\b|\bKartennummer/,
     es: /\btarjetas?\b(?! RFID| de crédito)/,
-    zh: /(?<!RFID )(?<!信用)(?<!皮)卡/,
-    'zh-TW': /(?<!RFID )(?<!信用)(?<!皮)卡/,
+    zh: /(?<!RFID )(?<!信用)(?<!皮)卡(?!车)/,
+    'zh-TW': /(?<!RFID )(?<!信用)(?<!皮)卡(?!車)/,
   };
 
   it.each(Object.keys(BARE))('names every card in full in %s', (lang) => {
