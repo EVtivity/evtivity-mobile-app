@@ -48,6 +48,14 @@ export default function RegisterScreen(): React.JSX.Element {
   // Set once the API accepted the request: the screen then asks to check the inbox.
   const [submittedEmail, setSubmittedEmail] = React.useState<string | null>(null);
 
+  // A message about a field goes as soon as the driver changes the field.
+  const edit =
+    (field: string, set: (value: string) => void) =>
+    (value: string): void => {
+      set(value);
+      setFieldErrors(({ [field]: _done, ...rest }) => rest);
+    };
+
   const onSubmit = async (): Promise<void> => {
     const trimmedEmail = email.trim();
     const errs: Record<string, string> = {};
@@ -186,7 +194,7 @@ export default function RegisterScreen(): React.JSX.Element {
           testID="register-firstName"
           label={t('auth.firstName')}
           value={firstName}
-          onChangeText={setFirstName}
+          onChangeText={edit('firstName', setFirstName)}
           autoCapitalize="words"
           error={fieldErrors.firstName}
         />
@@ -195,7 +203,7 @@ export default function RegisterScreen(): React.JSX.Element {
           testID="register-lastName"
           label={t('auth.lastName')}
           value={lastName}
-          onChangeText={setLastName}
+          onChangeText={edit('lastName', setLastName)}
           autoCapitalize="words"
           error={fieldErrors.lastName}
         />
@@ -204,7 +212,7 @@ export default function RegisterScreen(): React.JSX.Element {
           testID="register-email"
           label={t('auth.email')}
           value={email}
-          onChangeText={setEmail}
+          onChangeText={edit('email', setEmail)}
           autoCapitalize="none"
           keyboardType="email-address"
           autoComplete="email"
@@ -216,7 +224,7 @@ export default function RegisterScreen(): React.JSX.Element {
           label={t('auth.password')}
           value={password}
           onChangeText={(value) => {
-            setPassword(value);
+            edit('password', setPassword)(value);
             setServerMissing(null);
           }}
           secureTextEntry
@@ -241,6 +249,7 @@ export default function RegisterScreen(): React.JSX.Element {
                   if (value) next.add(doc.versionId);
                   else next.delete(doc.versionId);
                   setLegalChecked(next);
+                  setFieldErrors(({ [`legal.${doc.key}`]: _done, ...rest }) => rest);
                 }}
                 label={
                   doc.requirement === 'accept'

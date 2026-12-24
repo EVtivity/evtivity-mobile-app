@@ -2,12 +2,12 @@
 // SPDX-License-Identifier: BUSL-1.1
 
 import React from 'react';
-import { ScrollView, View } from 'react-native';
+import { View } from 'react-native';
 import { useQuery } from '@tanstack/react-query';
 import { useTranslation } from 'react-i18next';
 import * as WebBrowser from 'expo-web-browser';
 import { Download, Trash2 } from '@/components/icons';
-import { Button, Sheet, Spinner, Text, useToast } from '@/components/ui';
+import { Button, Sheet, Spinner, Text, useConfirm, useToast } from '@/components/ui';
 import { ApiError, apiErrorMessage, portalPageUrl } from '@/lib/api';
 import { useAuth } from '@/lib/auth';
 import { formatCurrency } from '@/lib/format';
@@ -38,6 +38,7 @@ const NO_PROOF_KINDS: string[] = [];
 export function AccountDataActions(): React.JSX.Element {
   const { t } = useTranslation();
   const toast = useToast();
+  const confirm = useConfirm();
   const endLocalSession = useAuth((s) => s.endLocalSession);
   const branding = useBranding();
   const [downloading, setDownloading] = React.useState(false);
@@ -104,14 +105,21 @@ export function AccountDataActions(): React.JSX.Element {
       // A missing or wrong kind of proof lists the kinds now accepted: read them again.
       if (blocker != null || refusedProofKinds(err) != null) void status.refetch();
       proofState.reject(err instanceof ApiError ? (err.code ?? null) : null);
+      // The message says what was wrong: the used-up proof is not "missing".
+      setSubmitted(false);
       setDeleting(false);
       return;
     }
     setDeleting(false);
     close();
-    toast.show(t('accountData.deleted'), 'success');
     // The API ended every session: clear the stored tokens; the app goes to sign-in.
     await endLocalSession();
+    void confirm({
+      title: t('accountData.deletedTitle'),
+      message: t('accountData.deleted'),
+      confirmText: t('common.ok'),
+      notice: true,
+    });
   };
 
   return (
@@ -154,88 +162,86 @@ export function AccountDataActions(): React.JSX.Element {
         ) : null}
       </View>
       <Sheet visible={open} onClose={close} title={t('accountData.deleteTitle')}>
-        <ScrollView keyboardShouldPersistTaps="handled" contentContainerClassName="gap-4">
-          <Text weight="semibold">{t('accountData.deleteIrreversible')}</Text>
-          <Text className="text-sm">{t('accountData.deleteConsequences')}</Text>
-          {status.isLoading ? <Spinner /> : null}
-          {status.isError ? (
-            <View className="gap-2">
-              <Text className="text-sm text-destructive">
-                {status.error instanceof ApiError
-                  ? apiErrorMessage(status.error, t)
-                  : t('accountData.loadFailed')}
-              </Text>
-              <Button
-                testID="account-delete-status-retry"
-                variant="outline"
-                title={t('common.retry')}
-                onPress={() => void status.refetch()}
-              />
-            </View>
-          ) : null}
-          {blockers.length > 0 ? (
-            <View testID="account-delete-blockers" className="gap-1">
-              <Text weight="semibold" className="text-sm text-destructive">
-                {t('accountData.deleteBlocked')}
-              </Text>
-              {blockers.map((b) => (
-                <Text key={b} className="text-sm text-destructive">
-                  {`• ${t(`accountData.blockers.${b}`)}`}
-                </Text>
-              ))}
-            </View>
-          ) : null}
-          {prepaid != null ? (
-            <Text
-              testID="account-delete-prepaid"
-              weight="semibold"
-              className="text-sm text-destructive"
-            >
-              {t('accountData.prepaidBalanceLost', {
-                amount: formatCurrency(prepaid.cents, prepaid.currency),
-              })}
-            </Text>
-          ) : null}
-          {status.data != null && blockers.length === 0 && portalOnly ? (
-            <View testID="account-delete-portal" className="gap-2">
-              <Text className="text-sm">{t('accountData.proofInPortal')}</Text>
-              {portalUrl != null ? (
-                <Button
-                  testID="account-delete-open-portal"
-                  variant="outline"
-                  title={t('account.openPortal')}
-                  onPress={() => void WebBrowser.openBrowserAsync(portalUrl)}
-                />
-              ) : null}
-            </View>
-          ) : null}
-          {status.data != null && blockers.length === 0 && !portalOnly ? (
-            <View className="gap-2">
-              <Text variant="label">{t('accountData.deleteProof')}</Text>
-              <DeletionProofField
-                state={proofState}
-                codeMethod={status.data.codeMethod}
-                showMissing={submitted}
-              />
-            </View>
-          ) : null}
-          {error !== '' ? (
-            <Text testID="account-delete-error" className="text-sm text-destructive">
-              {error}
-            </Text>
-          ) : null}
+        <Text weight="semibold">{t('accountData.deleteIrreversible')}</Text>
+        <Text className="text-sm">{t('accountData.deleteConsequences')}</Text>
+        {status.isLoading ? <Spinner /> : null}
+        {status.isError ? (
           <View className="gap-2">
+            <Text className="text-sm text-destructive">
+              {status.error instanceof ApiError
+                ? apiErrorMessage(status.error, t)
+                : t('accountData.loadFailed')}
+            </Text>
             <Button
-              testID="account-delete-confirm"
-              variant="destructive"
-              title={t('accountData.deleteConfirm')}
-              loading={deleting}
-              disabled={status.data == null || blockers.length > 0 || portalOnly}
-              onPress={() => void confirmDelete()}
+              testID="account-delete-status-retry"
+              variant="outline"
+              title={t('common.retry')}
+              onPress={() => void status.refetch()}
             />
-            <Button variant="outline" title={t('common.cancel')} onPress={close} />
           </View>
-        </ScrollView>
+        ) : null}
+        {blockers.length > 0 ? (
+          <View testID="account-delete-blockers" className="gap-1">
+            <Text weight="semibold" className="text-sm text-destructive">
+              {t('accountData.deleteBlocked')}
+            </Text>
+            {blockers.map((b) => (
+              <Text key={b} className="text-sm text-destructive">
+                {`• ${t(`accountData.blockers.${b}`)}`}
+              </Text>
+            ))}
+          </View>
+        ) : null}
+        {prepaid != null ? (
+          <Text
+            testID="account-delete-prepaid"
+            weight="semibold"
+            className="text-sm text-destructive"
+          >
+            {t('accountData.prepaidBalanceLost', {
+              amount: formatCurrency(prepaid.cents, prepaid.currency),
+            })}
+          </Text>
+        ) : null}
+        {status.data != null && blockers.length === 0 && portalOnly ? (
+          <View testID="account-delete-portal" className="gap-2">
+            <Text className="text-sm">{t('accountData.proofInPortal')}</Text>
+            {portalUrl != null ? (
+              <Button
+                testID="account-delete-open-portal"
+                variant="outline"
+                title={t('account.openPortal')}
+                onPress={() => void WebBrowser.openBrowserAsync(portalUrl)}
+              />
+            ) : null}
+          </View>
+        ) : null}
+        {status.data != null && blockers.length === 0 && !portalOnly ? (
+          <View className="gap-2">
+            <Text variant="label">{t('accountData.deleteProof')}</Text>
+            <DeletionProofField
+              state={proofState}
+              codeMethod={status.data.codeMethod}
+              showMissing={submitted}
+            />
+          </View>
+        ) : null}
+        {error !== '' ? (
+          <Text testID="account-delete-error" className="text-sm text-destructive">
+            {error}
+          </Text>
+        ) : null}
+        <View className="gap-2">
+          <Button
+            testID="account-delete-confirm"
+            variant="destructive"
+            title={t('accountData.deleteConfirm')}
+            loading={deleting}
+            disabled={status.data == null || blockers.length > 0 || portalOnly}
+            onPress={() => void confirmDelete()}
+          />
+          <Button variant="outline" title={t('common.cancel')} onPress={close} />
+        </View>
       </Sheet>
     </View>
   );

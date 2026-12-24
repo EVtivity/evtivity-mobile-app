@@ -28,6 +28,14 @@ export default function LoginScreen(): React.JSX.Element {
   const [fieldErrors, setFieldErrors] = React.useState<Record<string, string>>({});
   const [loading, setLoading] = React.useState(false);
 
+  // A message about a field goes as soon as the driver changes the field.
+  const edit =
+    (field: string, set: (value: string) => void) =>
+    (value: string): void => {
+      set(value);
+      setFieldErrors(({ [field]: _done, ...rest }) => rest);
+    };
+
   const onSubmit = async (): Promise<void> => {
     const trimmedEmail = email.trim();
     const errs: Record<string, string> = {};
@@ -77,7 +85,7 @@ export default function LoginScreen(): React.JSX.Element {
           testID="login-email"
           label={t('auth.email')}
           value={email}
-          onChangeText={setEmail}
+          onChangeText={edit('email', setEmail)}
           autoCapitalize="none"
           keyboardType="email-address"
           autoComplete="email"
@@ -88,7 +96,7 @@ export default function LoginScreen(): React.JSX.Element {
           testID="login-password"
           label={t('auth.password')}
           value={password}
-          onChangeText={setPassword}
+          onChangeText={edit('password', setPassword)}
           secureTextEntry
           autoComplete="current-password"
           error={fieldErrors.password}

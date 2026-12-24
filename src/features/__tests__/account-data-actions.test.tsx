@@ -39,7 +39,7 @@ import React from 'react';
 import { fireEvent, render, screen, waitFor } from '@testing-library/react-native';
 import { QueryClient, QueryClientProvider } from '@tanstack/react-query';
 import { initTestI18n } from '@/test-utils/i18n';
-import { toastShow } from '@/test-utils/ui-mock';
+import { confirmAsk, toastShow } from '@/test-utils/ui-mock';
 import { ApiError } from '@/lib/api';
 import type { AccountDeletionStatus } from '@/lib/account-data';
 import { AccountDataActions } from '@/components/account/AccountDataActions';
@@ -234,7 +234,9 @@ describe('Delete Account', () => {
     await fireEvent.press(screen.getByTestId('account-delete-confirm'));
     await waitFor(() => expect(mockEndLocalSession).toHaveBeenCalled());
     expect(mockPost).toHaveBeenCalledWith(DELETE, { proof: { kind: 'password', password: 'pw' } });
-    expect(toastShow).toHaveBeenCalledWith('Your account was deleted.', 'success');
+    expect(confirmAsk).toHaveBeenCalledWith(
+      expect.objectContaining({ title: 'Account Deleted', notice: true }),
+    );
     expect(screen.queryByText('Delete Your Account?')).toBeNull();
   });
 
