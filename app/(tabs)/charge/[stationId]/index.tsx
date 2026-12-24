@@ -501,6 +501,25 @@ export default function StationDetailScreen(): React.JSX.Element {
           showReservationFee={features.data?.reservationEnabled !== false}
           holdCents={hasActiveSession || portIsFree ? null : pricing.data.holdCents}
         />
+      ) : pricing.data == null &&
+        pricing.error != null &&
+        // A charger without any price answers 404 and charges nothing.
+        !(pricing.error instanceof ApiError && pricing.error.status === 404) ? (
+        <Card testID="pricing-unavailable" className="gap-3">
+          <Text weight="semibold" className="text-sm">
+            {t('charge.price.unavailable')}
+          </Text>
+          {data.paymentEnabled ? (
+            <Text className="text-sm">{t('charge.price.holdUnavailable')}</Text>
+          ) : null}
+          <Button
+            testID="pricing-retry"
+            size="sm"
+            variant="outline"
+            title={t('common.retry')}
+            onPress={() => void pricing.refetch()}
+          />
+        </Card>
       ) : null}
 
       {fleetName != null && pricing.data?.isFreeVend !== true && !hasActiveSession ? (

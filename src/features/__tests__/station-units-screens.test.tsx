@@ -13,6 +13,7 @@ const mockLocation: { current: unknown } = { current: null };
 const mockSearch: { current: unknown[] } = { current: [] };
 const mockSearchError: { current: boolean } = { current: false };
 const mockSearchRefetch = jest.fn();
+const mockPricing: { current: unknown } = { current: { data: undefined, error: null } };
 const mockIsFavorite = jest.fn();
 const mockIsWatching = jest.fn();
 const mockFavoriteMutate = jest.fn();
@@ -129,7 +130,7 @@ jest.mock('@/components/ui', () => {
 
 jest.mock('@/features/charge', () => ({
   useStation: () => ({ isLoading: false, isError: false, data: mockStation.current }),
-  usePricing: () => ({ data: undefined }),
+  usePricing: () => mockPricing.current,
   evseIsFree: () => null,
   useStartCharging: () => ({ mutate: mockStartMutate, isPending: false }),
   checkConnectorStatus: () => Promise.resolve({ connectorStatus: 'occupied' }),
@@ -171,6 +172,7 @@ jest.mock('@/lib/use-debounced-value', () => ({ useDebouncedValue: (v: string) =
 
 import React from 'react';
 import { fireEvent, render, screen } from '@testing-library/react-native';
+import { ApiError } from '@/lib/api';
 import { initTestI18n } from '@/test-utils/i18n';
 import { FIRST_RENDER_TIMEOUT_MS } from '@/test-utils/timeouts';
 import StationDetailScreen from '../../../app/(tabs)/charge/[stationId]/index';
@@ -589,5 +591,41 @@ describe('charge search states', () => {
     expect(screen.queryByText('No chargers found')).toBeNull();
     await fireEvent.press(screen.getByTestId('charge-search-retry'));
     expect(mockSearchRefetch).toHaveBeenCalledTimes(1);
+  });
+});
+
+describe('prices that could not be loaded', () => {
+  const refetch = jest.fn();
+  afterEach(() => {
+    mockPricing.current = { data: undefined, error: null };
+  });
+
+  async function open(error: unknown): Promise<void> {
+    await initTestI18n();
+    mockPricing.current = { data: undefined, error, refetch };
+    mockParams.current = { stationId: 'CS-1' };
+    mockStation.current = {
+      stationId: 'CS-1',
+      isOnline: true,
+      paymentEnabled: true,
+      evses: [],
+      maintenance: null,
+    };
+    await render(<StationDetailScreen />);
+  }
+
+  it('says so, names the amount held as unknown too, and asks again', async () => {
+    await open(new ApiError(503, null));
+    expect(screen.getByText('The prices could not be loaded.')).toBeTruthy();
+    expect(
+      screen.getByText('The amount held on your credit card at the start is not known either.'),
+    ).toBeTruthy();
+    await fireEvent.press(screen.getByTestId('pricing-retry'));
+    expect(refetch).toHaveBeenCalledTimes(1);
+  });
+
+  it('says nothing about a charger without any price', async () => {
+    await open(new ApiError(404, { code: 'PRICING_NOT_FOUND' }));
+    expect(screen.queryByTestId('pricing-unavailable')).toBeNull();
   });
 });
