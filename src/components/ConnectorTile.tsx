@@ -65,6 +65,9 @@ export function ConnectorTile({
   const { t } = useTranslation();
   const surfaceVars = useSurfaceTextVars();
   const disabled = disabledProp ?? !isStartable(status);
+  // The sentence that says why a port cannot be picked stays readable.
+  const dimAll = disabled && note == null;
+  const dimmed = disabled && !dimAll ? 'opacity-50' : '';
   const isCharging = CHARGING.includes(status);
   const isIdle = IDLE.includes(status);
 
@@ -93,15 +96,15 @@ export function ConnectorTile({
         'grow basis-[47%] gap-2 rounded-lg border-2 bg-card p-3',
         selected ? 'border-primary' : 'border-border',
         isCharging ? 'border-blue-500' : isIdle ? 'border-yellow-500' : '',
-        disabled ? 'opacity-50' : 'active:opacity-80',
+        dimAll ? 'opacity-50' : disabled ? '' : 'active:opacity-80',
       )}
     >
-      <View className="flex-row items-center justify-between">
+      <View className={cn('flex-row items-center justify-between', dimmed)}>
         <StatusBadge status={status} />
         {selected ? <Zap size={16} color={hsl('primary')} /> : null}
       </View>
       {note != null ? <Text className="text-xs">{note}</Text> : null}
-      <View className="gap-1.5">
+      <View className={cn('gap-1.5', dimmed)}>
         {lines.length === 0 ? <Text variant="label">{typeLabel(null)}</Text> : null}
         {lines.map((c, index) => {
           const spec = specOf(c);

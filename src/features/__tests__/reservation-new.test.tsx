@@ -231,6 +231,15 @@ it('asks which port to reserve; a busy one only stands in the way until it is fr
   expect(mockPost).toHaveBeenCalledTimes(1);
 });
 
+it('follows the port while the form is open', async () => {
+  await open();
+  evses = [evse(1, true)];
+  await wait(4_100);
+  expect(screen.getByTestId('port-1')).toBeDisabled();
+  await confirm();
+  expect(mockPost).not.toHaveBeenCalled();
+});
+
 describe('the price before it is confirmed', () => {
   it('confirms only with the quote of the chosen port and time', async () => {
     let answer: (q: unknown) => void = () => undefined;

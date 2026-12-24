@@ -113,3 +113,21 @@ describe('ConnectorTile', () => {
     });
   });
 });
+
+it('shows why a port cannot be picked, readable and to a screen reader', async () => {
+  await render(
+    <ConnectorTile
+      testID="tile"
+      connectors={[]}
+      status="reserved"
+      port={1}
+      selected={false}
+      disabled
+      note="Busy right now."
+      onPress={jest.fn()}
+    />,
+  );
+  expect(screen.getByText('Busy right now.')).toBeTruthy();
+  expect(screen.getByTestId('tile').props.accessibilityLabel).toContain('Busy right now.');
+  expect(screen.getByTestId('tile').props.className).not.toContain('opacity-50');
+});

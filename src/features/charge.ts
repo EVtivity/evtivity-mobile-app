@@ -237,15 +237,6 @@ export function useSearchRoaming(query: string) {
   });
 }
 
-// The station once, for a screen that needs no live port states.
-export function useStationInfo(stationId: string) {
-  return useQuery({
-    queryKey: ['station', stationId],
-    queryFn: () => api.get<StationDetail>(`/v1/portal/chargers/${encodeURIComponent(stationId)}`),
-    enabled: stationId.length > 0,
-  });
-}
-
 export function useStation(stationId: string) {
   return useScreenQuery({
     queryKey: ['station', stationId],

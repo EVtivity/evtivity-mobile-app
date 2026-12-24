@@ -37,7 +37,7 @@ import {
 } from '@/features/reservations';
 import {
   useSearchChargers,
-  useStationInfo,
+  useStation,
   type SearchStation,
   type StationEvse,
 } from '@/features/charge';
@@ -83,7 +83,7 @@ export default function NewReservationScreen(): React.JSX.Element {
   }, [focused]);
 
   // The times count on the clock of the site, wherever the phone is.
-  const station = useStationInfo(stationId).data;
+  const station = useStation(stationId).data;
   const timeZone = station?.timezone;
   const days = React.useMemo(
     () => upcomingSlots(openedAt, timeZone ?? undefined, DATE_DAYS),
