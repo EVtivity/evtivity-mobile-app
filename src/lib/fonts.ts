@@ -27,7 +27,9 @@ export const FONT_MAP = {
 };
 
 // Returns true once Inter is ready, or after a short safety timeout so a
-// slow/failed font load can never hang the splash.
+// slow/failed font load can never hang the splash. No screen may mount before:
+// a text measured in the system font keeps that width when Inter arrives, and
+// its last letter is cut off ("EVtivit") until the app restarts.
 export function useAppFonts(): boolean {
   const [loaded] = useFonts(FONT_MAP);
   const [timedOut, setTimedOut] = React.useState(false);

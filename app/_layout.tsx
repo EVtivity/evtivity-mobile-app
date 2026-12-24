@@ -4,7 +4,7 @@
 import '../global.css';
 
 import React from 'react';
-import { AppState } from 'react-native';
+import { AppState, View } from 'react-native';
 import { GestureHandlerRootView } from 'react-native-gesture-handler';
 import { SafeAreaProvider } from 'react-native-safe-area-context';
 import { QueryClientProvider } from '@tanstack/react-query';
@@ -17,7 +17,13 @@ import * as SplashScreen from 'expo-splash-screen';
 import { queryClient } from '@/lib/query';
 import { ThemeProvider } from '@/lib/theme';
 import { applyDriverUiTheme, useUiTheme } from '@/lib/ui-theme';
-import { ToastProvider, ConfirmProvider, PortalHost, Spinner } from '@/components/ui';
+import {
+  ToastProvider,
+  ConfirmProvider,
+  PortalHost,
+  Spinner,
+  useOverlayOpen,
+} from '@/components/ui';
 import { useAuth } from '@/lib/auth';
 import { bootstrapLanguage, applyDriverLanguage } from '@/lib/i18n';
 import { registerPushToken } from '@/lib/push';
@@ -78,7 +84,6 @@ function usePendingQrLink(ready: boolean): void {
 }
 
 function RootNavigator(): React.JSX.Element {
-  const hydrate = useAuth((s) => s.hydrate);
   const status = useAuth((s) => s.status);
   const locked = useAuth((s) => s.locked);
   const biometricEnabled = useAuth((s) => s.biometricEnabled);
@@ -87,10 +92,6 @@ function RootNavigator(): React.JSX.Element {
   const driverLanguage = useAuth((s) => s.driver?.language);
   const driverUiTheme = useAuth((s) => s.driver?.uiTheme);
   const router = useRouter();
-
-  React.useEffect(() => {
-    void hydrate();
-  }, [hydrate]);
 
   // Re-arm the biometric gate whenever the app leaves the foreground, so a
   // resume always re-prompts instead of exposing the session from the switcher.
@@ -160,12 +161,26 @@ function RootNavigator(): React.JSX.Element {
   );
 }
 
+// What a sheet or dialog covers is no longer read out (Android; iOS knows it
+// from accessibilityViewIsModal).
+function Screens({ children }: { children: React.ReactNode }): React.JSX.Element {
+  const covered = useOverlayOpen();
+  return (
+    <View style={{ flex: 1 }} importantForAccessibility={covered ? 'no-hide-descendants' : 'auto'}>
+      {children}
+    </View>
+  );
+}
+
 export default function RootLayout(): React.JSX.Element {
   const [animDone, setAnimDone] = React.useState(false);
-  // Keep the splash up until Inter is ready. Referencing fontsReady here
-  // re-renders the tree the moment fonts finish, so text that mounted before the
-  // font loaded repaints instead of staying blank.
+  // The splash stays up and no screen mounts until Inter is ready (see fonts.ts).
   const fontsReady = useAppFonts();
+  // The session is restored meanwhile.
+  const hydrate = useAuth((s) => s.hydrate);
+  React.useEffect(() => {
+    void hydrate();
+  }, [hydrate]);
   // Stable identity so AnimatedSplash's effect doesn't restart its animations on
   // every root re-render.
   const onSplashFinish = React.useCallback(() => setAnimDone(true), []);
@@ -185,7 +200,7 @@ export default function RootLayout(): React.JSX.Element {
             <ToastProvider>
               <ConfirmProvider>
                 <StatusBar style="light" />
-                <RootNavigator />
+                <Screens>{fontsReady ? <RootNavigator /> : null}</Screens>
                 <PortalHost />
               </ConfirmProvider>
             </ToastProvider>
