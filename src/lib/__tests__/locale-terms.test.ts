@@ -31,3 +31,20 @@ describe('locale terms', () => {
     expect(value(zhTW, 'ai.dataNotice.body')).toContain('駕駛員');
   });
 });
+
+describe('every text', () => {
+  const flat = (node: unknown, prefix = ''): [string, string][] =>
+    typeof node === 'string'
+      ? [[prefix, node]]
+      : Object.entries(node as object).flatMap(([k, v]) => flat(v, prefix ? `${prefix}.${k}` : k));
+  const values = (text: string): string => (text.match(/\{\{\w+\}\}/g) ?? []).sort().join();
+
+  it.each(Object.keys(LOCALES))('is there in %s, with the values it names', (lang) => {
+    const own = new Map(flat(LOCALES[lang]));
+    const wrong = flat(en).filter(
+      ([key, text]) => !own.get(key) || values(own.get(key) ?? '') !== values(text),
+    );
+    expect(wrong.map(([key]) => key)).toEqual([]);
+    expect(own.size).toBe(flat(en).length);
+  });
+});

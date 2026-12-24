@@ -30,6 +30,7 @@ export function uiLocale(): string {
 
 // A short text of the app language. The fallback serves before i18next is ready.
 function words(key: string, fallback: string, values: Record<string, number> = {}): string {
+  // eslint-disable-next-line import/no-named-as-default-member -- t of the instance the app initializes.
   if (i18next.isInitialized) return i18next.t(key, { defaultValue: fallback, ...values });
   return fallback.replace(/\{\{(\w+)\}\}/g, (_match, name: string) => String(values[name]));
 }

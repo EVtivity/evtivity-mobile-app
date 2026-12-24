@@ -147,7 +147,7 @@ describe('PricingCard', () => {
   });
 
   it('shows no tax note without a tax rate', async () => {
-    const { getByText, queryByTestId } = await render(
+    const { queryByTestId } = await render(
       <PricingCard pricing={{ ...PRICING, taxRate: null }} priceDisplay="gross" />,
     );
     expect([price('energy'), price('session')]).toEqual(['€0.2152/kWh', '€1.00']);

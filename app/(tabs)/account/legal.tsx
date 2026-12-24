@@ -8,7 +8,6 @@ import { ChevronDown, ChevronRight, Scale } from '@/components/icons';
 import {
   BackButton,
   Badge,
-  Button,
   Card,
   EmptyState,
   Screen,
@@ -17,7 +16,6 @@ import {
   LoadError,
 } from '@/components/ui';
 import { LegalText } from '@/components/legal/LegalText';
-import { ApiError, apiErrorMessage } from '@/lib/api';
 import { formatDate } from '@/lib/format';
 import { currentAppLanguage } from '@/lib/i18n';
 import type { DriverLegalDocument } from '@/lib/legal';

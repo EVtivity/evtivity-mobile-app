@@ -21,7 +21,6 @@ import {
 } from '@/components/ui';
 import { DetailRow as Row } from '@/components/SessionCostRows';
 import { hsl } from '@/lib/theme';
-import { ApiError } from '@/lib/api';
 import { formatCurrency, formatDate, formatDay, formatEnergyWh } from '@/lib/format';
 import { formatTaxRatePercent } from '@/lib/price-display';
 import { billToLines, invoiceStatusVariant, type PortalInvoiceLine } from '@/lib/invoices';

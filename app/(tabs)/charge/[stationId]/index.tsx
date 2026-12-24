@@ -12,7 +12,6 @@ import {
   CreditCard,
   Building,
   Star,
-  Check,
   User,
   Mail,
   Phone,

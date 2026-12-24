@@ -5,7 +5,7 @@ import React from 'react';
 import { View, Pressable } from 'react-native';
 import { useLocalSearchParams, useRouter } from 'expo-router';
 import { useTranslation } from 'react-i18next';
-import { Check, ChevronDown } from '@/components/icons';
+import { ChevronDown } from '@/components/icons';
 import { AiConsentStep } from '@/components/support/AiConsentStep';
 import {
   Screen,
@@ -22,7 +22,6 @@ import {
   OptionRow,
 } from '@/components/ui';
 import { hsl, useSurfaceTextVars } from '@/lib/theme';
-import { cn } from '@/lib/cn';
 import { ApiError } from '@/lib/api';
 import { resolveLegalUrls } from '@/lib/config';
 import { useBranding } from '@/features/app-info';
