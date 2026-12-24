@@ -131,6 +131,8 @@ if (flag === '--apk') {
       bundle,
       'base/manifest/AndroidManifest.xml',
       'base/resources.pb',
+      // The resource table names them, and aapt2 looks for each.
+      'base/res/*',
       '-d',
       dir,
     ]);
@@ -140,6 +142,7 @@ if (flag === '--apk') {
       path.join(dir, 'base/manifest/AndroidManifest.xml'),
       path.join(app, 'AndroidManifest.xml'),
     );
+    renameSync(path.join(dir, 'base/res'), path.join(app, 'res'));
     renameSync(path.join(dir, 'base/resources.pb'), path.join(app, 'resources.pb'));
     execFileSync('zip', ['-qr', '../proto.apk', '.'], { cwd: app });
     const apk = path.join(dir, 'app.apk');
