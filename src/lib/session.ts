@@ -1,6 +1,7 @@
 // Copyright (c) 2024-2027 EVtivity. All rights reserved.
 // SPDX-License-Identifier: BUSL-1.1
 
+import AsyncStorage from '@react-native-async-storage/async-storage';
 import * as SecureStore from 'expo-secure-store';
 import { API_BASE_URL } from './config';
 import { deviceHeaders, SECURE_STORE_OPTS } from './device';
@@ -65,13 +66,52 @@ async function jsonOf(res: Response): Promise<unknown> {
   }
 }
 
-// The keychain is written in the order of the changes, so a renewal that is
-// still being stored never lands after the sign-out that removes it.
-let writes: Promise<unknown> = Promise.resolve();
+// The keychain follows the memory: every change writes what the memory holds
+// then, one write after the other, so a renewal that is still being stored never
+// lands after the sign-out that removes it. A write that fails (iOS refuses the
+// keychain while the phone is locked) is tried again until it works, and the
+// session goes on in memory meanwhile.
+const RETRY_MS = [1_000, 5_000, 15_000, 60_000] as const;
+// In the ordinary storage, which works while the keychain does not: tokens of a
+// signed-out session are still in the keychain. The next start removes them
+// instead of signing in with them.
+const SIGNED_OUT_KEY = 'ev_signed_out';
 
-function write(change: () => Promise<unknown>): Promise<unknown> {
-  writes = writes.then(change, change);
+let writes: Promise<void> = Promise.resolve();
+let retry: ReturnType<typeof setTimeout> | undefined;
+
+function persist(failures = 0): Promise<void> {
+  clearTimeout(retry);
+  writes = writes.then(async () => {
+    try {
+      await writeTokens();
+      await AsyncStorage.removeItem(SIGNED_OUT_KEY).catch(() => undefined);
+    } catch {
+      if (refreshToken == null) {
+        await AsyncStorage.setItem(SIGNED_OUT_KEY, '1').catch(() => undefined);
+      }
+      const wait = RETRY_MS[Math.min(failures, RETRY_MS.length - 1)];
+      clearTimeout(retry);
+      retry = setTimeout(() => void persist(failures + 1), wait);
+    }
+  });
   return writes;
+}
+
+async function writeTokens(): Promise<void> {
+  if (refreshToken == null || accessToken == null) {
+    await Promise.all([
+      SecureStore.deleteItemAsync(ACCESS_KEY),
+      SecureStore.deleteItemAsync(REFRESH_KEY),
+      SecureStore.deleteItemAsync(EXPIRES_KEY),
+    ]);
+    return;
+  }
+  await Promise.all([
+    SecureStore.setItemAsync(ACCESS_KEY, accessToken, SECURE_STORE_OPTS),
+    SecureStore.setItemAsync(REFRESH_KEY, refreshToken, SECURE_STORE_OPTS),
+    SecureStore.setItemAsync(EXPIRES_KEY, String(expiresAt), SECURE_STORE_OPTS),
+  ]);
 }
 
 /** Changes with every sign-in and sign-out. */
@@ -79,32 +119,37 @@ export function sessionEpoch(): number {
   return epoch;
 }
 
+/** Restores the session of the last start. False leads to the sign-in. */
 export async function loadSession(): Promise<boolean> {
   const mine = epoch;
-  const [a, r, e] = await Promise.all([
-    SecureStore.getItemAsync(ACCESS_KEY),
-    SecureStore.getItemAsync(REFRESH_KEY),
-    SecureStore.getItemAsync(EXPIRES_KEY),
-  ]);
-  if (epoch !== mine) return refreshToken != null;
-  accessToken = a;
-  refreshToken = r;
-  expiresAt = e != null ? Number(e) : 0;
-  return refreshToken != null;
+  let stored: (string | null)[];
+  try {
+    if ((await AsyncStorage.getItem(SIGNED_OUT_KEY)) != null) {
+      await clearSession();
+      return false;
+    }
+    stored = await Promise.all([
+      SecureStore.getItemAsync(ACCESS_KEY),
+      SecureStore.getItemAsync(REFRESH_KEY),
+      SecureStore.getItemAsync(EXPIRES_KEY),
+    ]);
+  } catch {
+    // An unreadable keychain restores nothing. What it holds stays for the next start.
+    return hasSession();
+  }
+  if (epoch !== mine) return hasSession();
+  const [a, r, e] = stored;
+  accessToken = a ?? null;
+  refreshToken = r ?? null;
+  expiresAt = Number(e ?? 0);
+  return hasSession();
 }
 
 async function store(s: SessionTokens): Promise<void> {
   accessToken = s.token;
   refreshToken = s.refreshToken;
   expiresAt = Date.now() + s.expiresIn * 1000;
-  const expires = String(expiresAt);
-  await write(() =>
-    Promise.all([
-      SecureStore.setItemAsync(ACCESS_KEY, s.token, SECURE_STORE_OPTS),
-      SecureStore.setItemAsync(REFRESH_KEY, s.refreshToken, SECURE_STORE_OPTS),
-      SecureStore.setItemAsync(EXPIRES_KEY, expires, SECURE_STORE_OPTS),
-    ]),
-  );
+  await persist();
 }
 
 /**
@@ -135,13 +180,7 @@ export async function clearSession(): Promise<void> {
   accessToken = null;
   refreshToken = null;
   expiresAt = 0;
-  await write(() =>
-    Promise.all([
-      SecureStore.deleteItemAsync(ACCESS_KEY),
-      SecureStore.deleteItemAsync(REFRESH_KEY),
-      SecureStore.deleteItemAsync(EXPIRES_KEY),
-    ]),
-  );
+  await persist();
 }
 
 export function getAccessToken(): string | null {
@@ -183,7 +222,7 @@ export function refreshSession(): Promise<boolean> {
  * Trades a refresh token for new tokens and stores nothing: 'refused' when the
  * server ended the session, null when it gave no answer.
  */
-async function renewTokens(token: string): Promise<Renewal> {
+export async function renewTokens(token: string): Promise<Renewal> {
   try {
     const headers = { ...(await deviceHeaders()), 'Content-Type': 'application/json' };
     const { ok, status, body } = await fetchWithTimeout(
@@ -232,18 +271,14 @@ async function doRefresh(): Promise<boolean> {
 
 /**
  * The tokens a sign-out ends the session with on the server, read before the
- * phone forgets them. With a renewal under way, or an expired access token,
- * they are the renewed ones: the server no longer takes the old ones, and the
- * renewed session must not live on. Null when there is no session to end.
+ * phone forgets them. With a renewal under way they are the renewed ones: the
+ * renewed session must not live on. Null when they have to be renewed first.
  */
-export async function farewellTokens(): Promise<Pick<
-  SessionTokens,
-  'token' | 'refreshToken'
-> | null> {
-  if (refreshToken == null) return null;
-  if (renewal == null && accessToken != null && !isAccessTokenStale()) {
-    return { token: accessToken, refreshToken };
+export async function farewellTokens(): Promise<SessionTokens | null> {
+  if (renewal != null) {
+    const renewed = await renewal;
+    return renewed === 'refused' ? null : renewed;
   }
-  const renewed = await (renewal ?? renewTokens(refreshToken));
-  return renewed === 'refused' ? null : renewed;
+  if (refreshToken == null || accessToken == null || isAccessTokenStale()) return null;
+  return { token: accessToken, refreshToken, expiresIn: 0 };
 }

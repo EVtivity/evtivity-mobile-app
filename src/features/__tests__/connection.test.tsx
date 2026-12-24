@@ -9,6 +9,8 @@ jest.mock('@/lib/api', () => ({
   ...jest.requireActual<typeof import('@/lib/api')>('@/lib/api'),
   api: { get: (...args: unknown[]) => mockGet(...args) },
 }));
+const mockGoodbyes = jest.fn(async () => undefined);
+jest.mock('@/lib/goodbye', () => ({ sendWaitingGoodbyes: () => mockGoodbyes() }));
 jest.mock('@/lib/auth', () => ({
   useAuth: (select: (s: unknown) => unknown) =>
     select({ ...mockAuth, loadProfile: mockLoadProfile }),
@@ -57,7 +59,7 @@ it('shows from when the values are, not for a single lost request', async () => 
   await act(async () => reportNoContact());
   expect(screen.queryByTestId('connection-notice')).toBeNull();
   await act(() => jest.advanceTimersByTimeAsync(OFFLINE_NOTICE_DELAY_MS));
-  expect(screen.getByText(/Offline. Updated at 2:15\sPM./)).toBeTruthy();
+  expect(screen.getByText(/Offline. Last connected at 2:15\sPM./)).toBeTruthy();
 
   await fireEvent.press(screen.getByTestId('connection-retry'));
   expect(refetch).toHaveBeenCalledWith({ type: 'active' });
@@ -80,6 +82,8 @@ it('asks the server again by itself, and reads what failed when it is back', asy
   expect(refetch).not.toHaveBeenCalled();
 
   await act(async () => reportContact());
+  // And tells the server about the sign-outs it missed.
+  expect(mockGoodbyes).toHaveBeenCalledTimes(1);
   expect(refetch).toHaveBeenCalledTimes(1);
   const { predicate } = refetch.mock.calls[0]?.[0] as {
     predicate: (q: { state: { status: string; fetchFailureCount: number } }) => boolean;

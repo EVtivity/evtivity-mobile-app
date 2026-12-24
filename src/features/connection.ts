@@ -6,6 +6,7 @@ import { AppState } from 'react-native';
 import { api } from '@/lib/api';
 import { useAuth } from '@/lib/auth';
 import { useConnection } from '@/lib/connection';
+import { sendWaitingGoodbyes } from '@/lib/goodbye';
 import { queryClient } from '@/lib/query';
 
 export const PROBE_INTERVAL_MS = 5_000;
@@ -41,6 +42,7 @@ export function useConnectionWatch(): void {
   const wasOffline = React.useRef(offline);
   React.useEffect(() => {
     if (wasOffline.current && !offline) {
+      void sendWaitingGoodbyes();
       void queryClient.refetchQueries({
         type: 'active',
         predicate: (q) => q.state.status === 'error' || q.state.fetchFailureCount > 0,

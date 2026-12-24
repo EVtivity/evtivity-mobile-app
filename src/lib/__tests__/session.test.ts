@@ -3,6 +3,15 @@
 
 export {};
 
+const mockStorage = new Map<string, string>();
+jest.mock('@react-native-async-storage/async-storage', () => ({
+  __esModule: true,
+  default: {
+    getItem: async (key: string) => mockStorage.get(key) ?? null,
+    setItem: async (key: string, value: string) => void mockStorage.set(key, value),
+    removeItem: async (key: string) => void mockStorage.delete(key),
+  },
+}));
 jest.mock('expo-secure-store', () => ({
   getItemAsync: jest.fn(),
   setItemAsync: jest.fn(async () => undefined),
@@ -326,24 +335,92 @@ describe('tokens for one session only', () => {
     const { session } = load();
     await expect(session.farewellTokens()).resolves.toBeNull();
     await session.setSession({ token: 'a', refreshToken: 'r', expiresIn: 900 });
-    await expect(session.farewellTokens()).resolves.toEqual({ token: 'a', refreshToken: 'r' });
+    await expect(session.farewellTokens()).resolves.toMatchObject({
+      token: 'a',
+      refreshToken: 'r',
+    });
+    // Expired: they have to be renewed first.
     await session.setSession({ token: 'a', refreshToken: 'r', expiresIn: 0 });
-    (global.fetch as jest.Mock).mockResolvedValueOnce({ ok: false, status: 401 } as Response);
     await expect(session.farewellTokens()).resolves.toBeNull();
-    (global.fetch as jest.Mock).mockRejectedValueOnce(new Error('offline'));
+    // The answer of a renewal under way, null for a refusal.
+    (global.fetch as jest.Mock)
+      .mockResolvedValueOnce(okJson({ token: 'a2', refreshToken: 'r2', expiresIn: 900 }))
+      .mockResolvedValueOnce({ ok: false, status: 401 } as Response);
+    const renewed = session.refreshSession();
+    await expect(session.farewellTokens()).resolves.toMatchObject({ refreshToken: 'r2' });
+    await renewed;
+    const refused = session.refreshSession();
     await expect(session.farewellTokens()).resolves.toBeNull();
+    await refused;
+  });
+});
+
+describe('a keychain that fails', () => {
+  const broken = (): Promise<never> => Promise.reject(new Error('keychain'));
+  const flag = (): string | undefined => mockStorage.get('ev_signed_out');
+
+  beforeEach(() => {
+    jest.useFakeTimers();
+    mockStorage.clear();
+  });
+  afterEach(() => jest.useRealTimers());
+
+  it('leads to the sign-in at the start and keeps what it holds', async () => {
+    const { session, store } = load();
+    store.getItemAsync.mockImplementation(broken);
+    await expect(session.loadSession()).resolves.toBe(false);
+    expect(store.deleteItemAsync).not.toHaveBeenCalled();
   });
 
-  it('ends a session that was restored without its access token', async () => {
+  it('keeps renewed tokens in memory and writes them once it works', async () => {
     const { session, store } = load();
-    const future = String(Date.now() + 900_000);
-    store.getItemAsync.mockImplementation(async (key: string) =>
-      key === 'ev_expires_at' ? future : key === 'ev_refresh_token' ? 'r' : null,
-    );
-    await session.loadSession();
+    await session.setSession({ token: 'a', refreshToken: 'r', expiresIn: 0 });
+    store.setItemAsync.mockClear().mockImplementation(broken);
     (global.fetch as jest.Mock).mockResolvedValueOnce(
       okJson({ token: 'a2', refreshToken: 'r2', expiresIn: 900 }),
     );
-    await expect(session.farewellTokens()).resolves.toMatchObject({ refreshToken: 'r2' });
+    await expect(session.refreshSession()).resolves.toBe(true);
+    expect(session.getAccessToken()).toBe('a2');
+
+    // Still locked at the first retry.
+    await jest.advanceTimersByTimeAsync(1_000);
+    store.setItemAsync.mockClear().mockResolvedValue(undefined);
+    await jest.advanceTimersByTimeAsync(5_000);
+    expect(store.setItemAsync).toHaveBeenCalledWith('ev_refresh_token', 'r2', expect.anything());
+    store.setItemAsync.mockClear();
+    await jest.advanceTimersByTimeAsync(300_000);
+    expect(store.setItemAsync).not.toHaveBeenCalled();
+  });
+
+  it('signs out all the same, tries the delete again, and never signs in with the leftovers', async () => {
+    const { session, store } = load();
+    const onLogout = jest.fn();
+    session.setOnLogout(onLogout);
+    await session.setSession({ token: 'a', refreshToken: 'r', expiresIn: 0 });
+    store.deleteItemAsync.mockImplementation(broken);
+    // The refusal of the server runs the whole sign-out.
+    (global.fetch as jest.Mock).mockResolvedValueOnce({ ok: false, status: 401 } as Response);
+    await expect(session.refreshSession()).resolves.toBe(false);
+    expect(onLogout).toHaveBeenCalledTimes(1);
+    expect(session.hasSession()).toBe(false);
+    expect(flag()).toBe('1');
+
+    // The app starts again before the delete worked.
+    const next = load();
+    next.store.getItemAsync.mockResolvedValue('leftover');
+    next.store.deleteItemAsync.mockImplementation(broken);
+    await expect(next.session.loadSession()).resolves.toBe(false);
+    next.store.deleteItemAsync.mockResolvedValue(undefined);
+    await jest.advanceTimersByTimeAsync(1_000);
+    expect(flag()).toBeUndefined();
+  });
+
+  it('forgets the note of a failed delete with the next sign-in', async () => {
+    const { session, store } = load();
+    store.deleteItemAsync.mockImplementation(broken);
+    await session.clearSession();
+    expect(flag()).toBe('1');
+    await session.setSession({ token: 'b', refreshToken: 'rb', expiresIn: 900 });
+    expect(flag()).toBeUndefined();
   });
 });

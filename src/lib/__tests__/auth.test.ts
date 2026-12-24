@@ -21,7 +21,8 @@ jest.mock('@/lib/session', () => {
   };
   return {
     sessionEpoch: () => epoch,
-    farewellTokens: jest.fn(async () => ({ token: 'a', refreshToken: 'r' })),
+    getRefreshToken: jest.fn(() => 'r'),
+    farewellTokens: jest.fn(async () => ({ token: 'a', refreshToken: 'r', expiresIn: 0 })),
     loadSession: jest.fn(),
     setSession: jest.fn(next),
     clearSession: jest.fn(next),
@@ -34,6 +35,10 @@ jest.mock('@/lib/push', () => ({
   unregisterPushToken: jest.fn(async () => undefined),
   registerPushToken: jest.fn(async () => undefined),
   forgetPushRegistration: jest.fn(async () => undefined),
+}));
+jest.mock('@/lib/goodbye', () => ({
+  sayGoodbye: jest.fn(async () => undefined),
+  sendWaitingGoodbyes: jest.fn(async () => undefined),
 }));
 jest.mock('@/lib/query', () => ({ queryClient: { clear: jest.fn() } }));
 jest.mock('@/lib/account-data', () => ({ sweepAccountDataFiles: jest.fn() }));
@@ -49,6 +54,7 @@ type SessionMock = {
   setSession: jest.Mock;
   clearSession: jest.Mock;
   farewellTokens: jest.Mock;
+  getRefreshToken: jest.Mock;
   setOnLogout: jest.Mock;
   setOnRenew: jest.Mock;
 };
@@ -69,6 +75,7 @@ interface Loaded {
   store: StoreMock;
   push: PushMock;
   queryClient: QueryMock['queryClient'];
+  goodbye: { sayGoodbye: jest.Mock; sendWaitingGoodbyes: jest.Mock };
   sweep: jest.Mock;
 }
 
@@ -82,6 +89,7 @@ function load(): Loaded {
       session: require('@/lib/session') as SessionMock,
       store: require('expo-secure-store') as StoreMock,
       push: require('@/lib/push') as PushMock,
+      goodbye: require('@/lib/goodbye') as Loaded['goodbye'],
       queryClient: (require('@/lib/query') as QueryMock).queryClient,
       sweep: (require('@/lib/account-data') as { sweepAccountDataFiles: jest.Mock })
         .sweepAccountDataFiles,
@@ -125,6 +133,16 @@ describe('hydrate', () => {
     m.push.registerPushToken.mockRejectedValueOnce(new Error('push down'));
     expect(() => onRenew()).not.toThrow();
     expect(m.push.registerPushToken).toHaveBeenCalledWith({ force: true, askPermission: false });
+  });
+
+  it('sends the goodbyes of the last start and locks when the choice cannot be read', async () => {
+    const m = load();
+    m.session.loadSession.mockResolvedValue(true);
+    m.store.getItemAsync.mockRejectedValue(new Error('keychain'));
+    m.api.get.mockResolvedValue(driver);
+    await m.auth.useAuth.getState().hydrate();
+    expect(m.goodbye.sendWaitingGoodbyes).toHaveBeenCalled();
+    expect(m.auth.useAuth.getState()).toMatchObject({ status: 'authenticated', locked: true });
   });
 
   it('stays unauthenticated when no session is restored', async () => {
@@ -226,6 +244,7 @@ describe('an email address nobody confirmed', () => {
   it('shows the step on the refusal of the API, until the profile says it is confirmed', async () => {
     const m = load();
     m.session.loadSession.mockResolvedValue(false);
+    m.store.getItemAsync.mockResolvedValue(null);
     await m.auth.useAuth.getState().hydrate();
     const required = m.apiModule.setOnStepRequired.mock.calls[0][0] as (step: string) => void;
     m.auth.useAuth.setState({ status: 'authenticated' });
@@ -383,52 +402,42 @@ describe('verifyMfa', () => {
 describe('logout', () => {
   const settled = (): Promise<void> => new Promise((resolve) => setImmediate(resolve));
 
-  it('removes the push token, then ends the session on the server', async () => {
+  it('ends the session on the phone and hands the server a goodbye', async () => {
     const m = load();
     await m.auth.useAuth.getState().logout();
     expect(m.session.clearSession).toHaveBeenCalled();
     expect(m.auth.useAuth.getState().status).toBe('unauthenticated');
     expect(m.queryClient.clear).toHaveBeenCalled();
     await settled();
-    expect(m.push.unregisterPushToken).toHaveBeenCalledWith('push', 'a');
-    expect(m.api.post).toHaveBeenCalledWith(
-      '/v1/portal/auth/logout',
-      { refreshToken: 'r' },
-      { token: 'a' },
-    );
+    expect(m.goodbye.sayGoodbye).toHaveBeenCalledWith('r', 'push', {
+      token: 'a',
+      refreshToken: 'r',
+      expiresIn: 0,
+    });
   });
 
   it('never waits for the server', async () => {
     const m = load();
-    m.push.unregisterPushToken.mockReturnValue(new Promise(() => undefined));
+    m.goodbye.sayGoodbye.mockReturnValue(new Promise(() => undefined));
     await m.auth.useAuth.getState().logout();
-    expect(m.session.clearSession).toHaveBeenCalled();
     expect(m.auth.useAuth.getState().status).toBe('unauthenticated');
   });
 
-  it('tolerates push and server failures', async () => {
+  it('says goodbye without the push token when the keychain fails', async () => {
     const m = load();
     m.push.takePushRegistration.mockRejectedValue(new Error('keychain'));
-    m.api.post.mockRejectedValue(new Error('server down'));
-    await m.auth.useAuth.getState().logout();
-    await settled();
-    expect(m.push.unregisterPushToken).not.toHaveBeenCalled();
-    expect(m.api.post).toHaveBeenCalledTimes(1);
-
-    m.push.takePushRegistration.mockResolvedValue('push');
-    m.push.unregisterPushToken.mockRejectedValue(new Error('push down'));
-    await m.auth.useAuth.getState().logout();
-    await settled();
-    expect(m.api.post).toHaveBeenCalledTimes(2);
-  });
-
-  it('skips the server call when there is no session to end', async () => {
-    const m = load();
     m.session.farewellTokens.mockResolvedValue(null);
     await m.auth.useAuth.getState().logout();
     await settled();
-    expect(m.api.post).not.toHaveBeenCalled();
-    expect(m.queryClient.clear).toHaveBeenCalled();
+    expect(m.goodbye.sayGoodbye).toHaveBeenCalledWith('r', null, null);
+  });
+
+  it('has no goodbye without a session', async () => {
+    const m = load();
+    m.session.getRefreshToken.mockReturnValue(null);
+    await m.auth.useAuth.getState().logout();
+    await settled();
+    expect(m.goodbye.sayGoodbye).not.toHaveBeenCalled();
   });
 
   it('drops the legal check of the session before', async () => {

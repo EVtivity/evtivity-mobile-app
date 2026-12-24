@@ -41,7 +41,9 @@ interface Call {
 }
 
 let calls: Call[] = [];
-const tick = (): Promise<void> => new Promise((resolve) => setImmediate(resolve));
+const tick = async (): Promise<void> => {
+  for (let i = 0; i < 3; i += 1) await new Promise((resolve) => setImmediate(resolve));
+};
 const to = (path: string): Call[] => calls.filter((c) => c.path === path);
 const one = (path: string): Call => {
   const [call] = to(path);
@@ -74,13 +76,14 @@ beforeEach(async () => {
     });
 });
 
-// No request of a test is left waiting for its time limit.
-afterEach(async () => {
-  for (let i = 0; i < 4; i += 1) {
-    calls.forEach((c) => c.answer(503, {}));
+// No request is left waiting for its time limit, and no goodbye for a later test.
+async function answerAll(): Promise<void> {
+  for (let i = 0; i < 6; i += 1) {
+    calls.forEach((c) => c.answer(401, {}));
     await tick();
   }
-});
+}
+afterEach(answerAll);
 
 const signInA = (expiresIn = 900): Promise<void> =>
   setSession({ token: 'A', refreshToken: 'rA', expiresIn });
@@ -110,6 +113,7 @@ it('ends a request under way, whatever its answer is, and never sends it again',
     expect(to('/v1/sessions')).toHaveLength(1);
     expect(to(REFRESH)).toHaveLength(0);
     await expectOnlyB();
+    await answerAll();
   }
 });
 

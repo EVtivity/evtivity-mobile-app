@@ -10,16 +10,13 @@ import {
   setSession,
   clearSession,
   farewellTokens,
+  getRefreshToken,
   sessionEpoch,
   setOnLogout,
   setOnRenew,
 } from './session';
-import {
-  forgetPushRegistration,
-  registerPushToken,
-  takePushRegistration,
-  unregisterPushToken,
-} from './push';
+import { forgetPushRegistration, registerPushToken, takePushRegistration } from './push';
+import { sayGoodbye, sendWaitingGoodbyes } from './goodbye';
 import { queryClient } from './query';
 import { sweepAccountDataFiles } from './account-data';
 import type { AuthSuccess, Driver, LoginResult } from './types';
@@ -119,16 +116,14 @@ function reRegisterPushAfterRenewal(): void {
   void registerPushToken({ force: true, askPermission: false }).catch(() => undefined);
 }
 
-// Tells the server about a sign-out, with the tokens the phone forgets. Best
-// effort: the refresh token expires by itself. The push token goes before the
-// logout, which ends the access token.
-async function endServerSession(tokens: ReturnType<typeof farewellTokens>): Promise<void> {
+// Tells the server about a sign-out, with the tokens the phone forgets, now or
+// once it can be reached (goodbye.ts).
+async function endServerSession(
+  refreshToken: string | null,
+  known: ReturnType<typeof farewellTokens>,
+): Promise<void> {
   const pushToken = await takePushRegistration().catch(() => null);
-  const session = await tokens;
-  if (session == null) return;
-  const { token, refreshToken } = session;
-  if (pushToken != null) await unregisterPushToken(pushToken, token).catch(() => undefined);
-  await api.post('/v1/portal/auth/logout', { refreshToken }, { token }).catch(() => undefined);
+  if (refreshToken != null) await sayGoodbye(refreshToken, pushToken, await known);
 }
 
 // The profile and the legal state after a sign-in or on demand. A failed read
@@ -172,8 +167,12 @@ export const useAuth = create<AuthState>((set, get) => ({
       if (get().status !== 'authenticated') return;
       set(step === 'EMAIL_NOT_VERIFIED' ? { emailUnconfirmed: true } : { legal: 'owed' });
     });
+    // The sign-outs of the last start the server has not heard about.
+    void sendWaitingGoodbyes();
     const restored = await loadSession();
-    const biometricEnabled = (await SecureStore.getItemAsync(BIOMETRIC_PREF_KEY)) === '1';
+    // An unreadable choice locks: the session is there, and the driver can unlock it.
+    const choice = await SecureStore.getItemAsync(BIOMETRIC_PREF_KEY).catch(() => '1');
+    const biometricEnabled = choice === '1';
     if (!restored) {
       set({ status: 'unauthenticated', driver: null, biometricEnabled });
       return;
@@ -276,7 +275,7 @@ export const useAuth = create<AuthState>((set, get) => ({
 
   logout: async () => {
     // The phone signs out at once. The server hears about it when it can.
-    void endServerSession(farewellTokens());
+    void endServerSession(getRefreshToken(), farewellTokens());
     await clearSession();
     sweepAccountDataFiles();
     set({

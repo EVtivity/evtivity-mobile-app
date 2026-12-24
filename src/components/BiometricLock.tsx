@@ -30,7 +30,8 @@ export function BiometricLock(): React.JSX.Element {
       // The driver removed the screen lock of the phone: there is nothing to
       // authenticate against, so the app opens, turns its lock off and says so
       // instead of pretending to be locked.
-      await setBiometricEnabled(false);
+      // The choice may not be written: the app opens all the same.
+      await setBiometricEnabled(false).catch(() => undefined);
       unlock();
       toast.show(t('account.biometricTurnedOff'), 'error');
       return;
