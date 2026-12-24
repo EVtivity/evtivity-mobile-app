@@ -542,7 +542,7 @@
     "make": "品牌",
     "model": "型号",
     "year": "年款",
-    "cardNumber": "卡号",
+    "cardNumber": "RFID 卡号",
     "removeVehicleTitle": "移除车辆？",
     "removeVehicleMessage": "{{vehicle}} 将从您的账户中移除。",
     "deactivateRfidTitle": "停用 RFID 卡？",

@@ -542,7 +542,7 @@
     "make": "Marke",
     "model": "Modell",
     "year": "Baujahr",
-    "cardNumber": "Kartennummer",
+    "cardNumber": "Nummer der RFID-Karte",
     "removeVehicleTitle": "Fahrzeug entfernen?",
     "removeVehicleMessage": "{{vehicle}} wird aus deinem Konto entfernt.",
     "deactivateRfidTitle": "RFID-Karte deaktivieren?",

@@ -25,6 +25,7 @@ import {
   inCancellationWindow,
   reservationFeeLabel,
 } from '@/lib/reservation-fee';
+import { DetailRow as Row } from '@/components/SessionCostRows';
 import { ReservationChargeRows } from '@/components/ReservationCharges';
 import { useFeatures } from '@/features/app-info';
 import { reservationStatusVariant } from '@/lib/status-variants';
@@ -41,19 +42,6 @@ function addressLine(d: ReservationDetail): string | null {
     (p) => p != null && p.trim().length > 0,
   );
   return parts.length > 0 ? parts.join(', ') : null;
-}
-
-function Row({ label, value }: { label: string; value: string }): React.JSX.Element {
-  return (
-    <View className="flex-row items-center justify-between">
-      <Text variant="muted" className="text-sm">
-        {label}
-      </Text>
-      <Text variant="title" className="text-sm">
-        {value}
-      </Text>
-    </View>
-  );
 }
 
 export default function ReservationDetailScreen(): React.JSX.Element {

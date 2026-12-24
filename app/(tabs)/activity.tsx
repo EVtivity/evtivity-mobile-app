@@ -234,7 +234,7 @@ export default function ActivityScreen(): React.JSX.Element {
       {(summary.data?.totalCo2AvoidedKg ?? 0) > 0 && (
         <Card className="flex-row items-center gap-3">
           <Leaf size={22} color={hsl('primary')} />
-          <Text variant="muted">
+          <Text variant="muted" className="flex-1">
             {t('activity.co2AvoidedLine', {
               kg: formatNumber(summary.data?.totalCo2AvoidedKg ?? 0, 1),
             })}

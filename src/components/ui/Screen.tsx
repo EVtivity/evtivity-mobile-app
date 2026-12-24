@@ -10,6 +10,7 @@ import { backdropTextVars } from '@/lib/theme';
 import { HIGH_CONTRAST_BACKDROP } from '@/lib/theme-tokens';
 import { useUiTheme } from '@/lib/ui-theme';
 import { ConnectionNotice } from './ConnectionNotice';
+import { KeyboardAvoider } from './KeyboardAvoider';
 
 const appBg = require('../../../assets/app-bg.jpg') as number;
 
@@ -80,23 +81,24 @@ export function Screen({
   plain = false,
 }: ScreenProps): React.JSX.Element {
   const body = scroll ? (
-    <ScrollView
-      contentContainerClassName={cn('px-4 py-4 gap-4', className)}
-      keyboardShouldPersistTaps="handled"
-      automaticallyAdjustKeyboardInsets
-      showsVerticalScrollIndicator={false}
-      refreshControl={
-        onRefresh != null ? (
-          <RefreshControl
-            refreshing={refreshing ?? false}
-            onRefresh={onRefresh}
-            tintColor="#ffffff"
-          />
-        ) : undefined
-      }
-    >
-      {children}
-    </ScrollView>
+    <KeyboardAvoider>
+      <ScrollView
+        contentContainerClassName={cn('px-4 py-4 gap-4', className)}
+        keyboardShouldPersistTaps="handled"
+        showsVerticalScrollIndicator={false}
+        refreshControl={
+          onRefresh != null ? (
+            <RefreshControl
+              refreshing={refreshing ?? false}
+              onRefresh={onRefresh}
+              tintColor="#ffffff"
+            />
+          ) : undefined
+        }
+      >
+        {children}
+      </ScrollView>
+    </KeyboardAvoider>
   ) : (
     <View className={cn('flex-1 px-4 py-4', className)}>{children}</View>
   );

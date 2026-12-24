@@ -51,14 +51,11 @@ export const SessionRow = React.memo(function SessionRow({
   const costLabel = costContainsTax(cost, session.taxCents)
     ? t('common.amountInclTax', { amount })
     : amount;
-  // Breaks only between the values, never inside one.
   const summary = [
     formatDate(session.startedAt),
     formatDuration(session.startedAt, session.endedAt),
     formatEnergyWh(session.energyDeliveredWh),
-  ]
-    .map((part) => part.replace(/ /g, '\u00a0'))
-    .join(' · ');
+  ].join(' · ');
   return (
     <Pressable
       testID={`session-row-${session.id}`}
@@ -87,12 +84,10 @@ export const SessionRow = React.memo(function SessionRow({
           }}
         />
       </View>
-      {/* Wraps: the date and the energy are longer in some languages and fonts. */}
-      <View className="flex-row items-end gap-2">
-        <Text variant="muted" className="flex-1">
-          {summary}
-        </Text>
-        <Text testID={`session-row-cost-${session.id}`} variant="title" tabular>
+      {/* The cost goes below when both do not fit: a longer language, a large font. */}
+      <View className="flex-row flex-wrap items-end justify-between gap-x-2">
+        <Text variant="muted">{summary}</Text>
+        <Text testID={`session-row-cost-${session.id}`} variant="title" tabular className="ml-auto">
           {costLabel}
         </Text>
       </View>

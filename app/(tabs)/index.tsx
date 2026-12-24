@@ -51,7 +51,7 @@ function QuickAction({
       <View className="h-[72px] w-[72px] items-center justify-center rounded-2xl bg-primary/12">
         <Icon size={42} color={hsl('primary')} weight="duotone" />
       </View>
-      <Text variant="label" className="text-center">
+      <Text variant="label" maxFontSizeMultiplier={1.1} className="text-center">
         {label}
       </Text>
     </Card>
@@ -243,7 +243,7 @@ export default function HomeScreen(): React.JSX.Element {
         ))}
       </View>
 
-      <View className="flex-row items-center justify-between">
+      <View className="flex-row flex-wrap items-center justify-between gap-2">
         <Text variant="h3" className="text-white">
           {t('home.recentSessions')}
         </Text>

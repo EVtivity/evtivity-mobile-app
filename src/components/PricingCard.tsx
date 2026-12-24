@@ -131,16 +131,22 @@ function PriceTable({ rows }: { rows: PriceRow[] }): React.JSX.Element {
   return (
     <View className="gap-1.5">
       {rows.map((row) => (
-        <View key={row.part} accessible className="flex-row items-start justify-between gap-3">
-          <View className="flex-1">
+        <View key={row.part} accessible>
+          {/* The price goes below its name when both do not fit (a large font). */}
+          <View className="flex-row flex-wrap justify-between gap-x-3">
             <Text className="text-sm">{t(`charge.price.${row.part}`)}</Text>
-            {row.hint != null ? (
-              <Text className="text-xs text-muted-foreground">{row.hint}</Text>
-            ) : null}
+            <Text
+              testID={`price-${row.part}`}
+              weight="semibold"
+              tabular
+              className="ml-auto text-sm"
+            >
+              {row.value}
+            </Text>
           </View>
-          <Text testID={`price-${row.part}`} weight="semibold" tabular className="text-sm">
-            {row.value}
-          </Text>
+          {row.hint != null ? (
+            <Text className="pr-16 text-xs text-muted-foreground">{row.hint}</Text>
+          ) : null}
         </View>
       ))}
     </View>

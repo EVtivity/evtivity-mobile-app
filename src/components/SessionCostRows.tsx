@@ -21,13 +21,13 @@ export function DetailRow({
   testID?: string;
 }): React.JSX.Element {
   return (
-    <View testID={testID} className="flex-row items-center justify-between gap-3">
+    <View testID={testID} className="flex-row flex-wrap items-center justify-between gap-x-3">
       <Text variant="muted">{label}</Text>
       <Text
         testID={testID != null ? `${testID}-value` : undefined}
         variant="label"
         tabular
-        className="flex-1 text-right"
+        className="ml-auto shrink text-right"
       >
         {value}
       </Text>
