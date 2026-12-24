@@ -4,6 +4,7 @@
 import * as SecureStore from 'expo-secure-store';
 import { API_BASE_URL } from './config';
 import { deviceHeaders, SECURE_STORE_OPTS } from './device';
+import { fetchWithTimeout } from './fetch-timeout';
 
 // Token lifecycle for the Bearer mobile session. Tokens live in the OS keychain
 // (expo-secure-store), never AsyncStorage. This module owns the single-flight
@@ -38,12 +39,22 @@ export function setOnRenew(cb: () => void): void {
   onRenew = cb;
 }
 
-// The server refused the refresh token (401 INVALID_REFRESH_TOKEN,
-// ACCOUNT_DISABLED, MFA_ENROLLMENT_REQUIRED, or another client error): the
-// session is over. 408, 429 and 5xx (503 MFA_POLICY_UNAVAILABLE keeps the
-// refresh token for the next try) are transient and keep it.
-function isRefusal(status: number): boolean {
-  return status >= 400 && status < 500 && status !== 408 && status !== 429;
+// How long one renewal may take before the call that needs it gives up.
+const REFRESH_TIMEOUT_MS = 20_000;
+
+// Whether the server refused the refresh token, which ends the session: a 401
+// (INVALID_REFRESH_TOKEN, ACCOUNT_DISABLED, MFA_ENROLLMENT_REQUIRED), or
+// another client error the API named with a code. A page of a proxy or a Wi-Fi
+// login in front of the API carries no code and says nothing about the session.
+// 408, 429 and 5xx (503 MFA_POLICY_UNAVAILABLE keeps the refresh token for the
+// next try) are transient and keep it.
+async function isRefusal(res: Response): Promise<boolean> {
+  if (res.status === 401) return true;
+  if (res.status < 400 || res.status >= 500 || res.status === 408 || res.status === 429) {
+    return false;
+  }
+  const body = (await res.json()) as { code?: unknown } | null;
+  return typeof body?.code === 'string';
 }
 
 export async function loadSession(): Promise<boolean> {
@@ -112,16 +123,22 @@ async function doRefresh(): Promise<boolean> {
   const current = refreshToken;
   if (current == null) return false;
   try {
-    const res = await fetch(`${API_BASE_URL}/v1/portal/auth/refresh`, {
-      method: 'POST',
-      headers: { ...(await deviceHeaders()), 'Content-Type': 'application/json' },
-      body: JSON.stringify({ refreshToken: current }),
-    });
+    const res = await fetchWithTimeout(
+      `${API_BASE_URL}/v1/portal/auth/refresh`,
+      {
+        method: 'POST',
+        headers: { ...(await deviceHeaders()), 'Content-Type': 'application/json' },
+        body: JSON.stringify({ refreshToken: current }),
+      },
+      REFRESH_TIMEOUT_MS,
+    );
     if (!res.ok) {
-      if (isRefusal(res.status)) await forceLogout();
+      if (await isRefusal(res)) await forceLogout();
       return false;
     }
     const data = (await res.json()) as SessionTokens;
+    // Not the API (a Wi-Fi login page answers everything with 200).
+    if (typeof data.token !== 'string' || typeof data.refreshToken !== 'string') return false;
     await setSession(data);
     onRenew?.();
     return true;

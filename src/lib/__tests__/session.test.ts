@@ -132,14 +132,18 @@ describe('refreshSession', () => {
     [401, 'INVALID_REFRESH_TOKEN'],
     [401, 'MFA_ENROLLMENT_REQUIRED'],
     [400, 'VALIDATION_ERROR'],
-  ])('signs out once on a refused renewal (%s %s)', async (status) => {
+  ])('signs out once on a refused renewal (%s %s)', async (status, code) => {
     const { session } = load();
     const onLogout = jest.fn();
     const onRenew = jest.fn();
     session.setOnLogout(onLogout);
     session.setOnRenew(onRenew);
     await session.setSession({ token: 'a', refreshToken: 'r', expiresIn: 0 });
-    (global.fetch as jest.Mock).mockResolvedValue({ ok: false, status } as Response);
+    (global.fetch as jest.Mock).mockResolvedValue({
+      ok: false,
+      status,
+      json: async () => ({ code }),
+    } as Response);
     await expect(session.refreshSession()).resolves.toBe(false);
     expect(onLogout).toHaveBeenCalledTimes(1);
     expect(onRenew).not.toHaveBeenCalled();
@@ -158,6 +162,21 @@ describe('refreshSession', () => {
     await expect(session.refreshSession()).resolves.toBe(false);
     expect(onLogout).not.toHaveBeenCalled();
     expect(session.hasSession()).toBe(true);
+  });
+
+  it.each([
+    ['a proxy page', { ok: false, status: 404, json: () => Promise.reject(new Error('html')) }],
+    ['a Wi-Fi login', { ok: false, status: 403, json: async () => null }],
+    ['a login page answering 200', { ok: true, status: 200, json: async () => ({}) }],
+  ])('keeps the session when %s answers instead of the API', async (_name, reply) => {
+    const { session } = load();
+    const onLogout = jest.fn();
+    session.setOnLogout(onLogout);
+    await session.setSession({ token: 'a', refreshToken: 'r', expiresIn: 0 });
+    (global.fetch as jest.Mock).mockResolvedValue(reply);
+    await expect(session.refreshSession()).resolves.toBe(false);
+    expect(onLogout).not.toHaveBeenCalled();
+    expect(session.getRefreshToken()).toBe('r');
   });
 
   it('sends the refresh token with the device headers and reports the renewal', async () => {

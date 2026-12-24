@@ -3,7 +3,7 @@
 
 import { create } from 'zustand';
 import * as SecureStore from 'expo-secure-store';
-import { api, setOnLegalRequired } from './api';
+import { api, ApiError, setOnLegalRequired } from './api';
 import { SECURE_STORE_OPTS } from './device';
 import {
   loadSession,
@@ -27,6 +27,9 @@ import {
 import { isMfaRequired } from './types';
 
 const BIOMETRIC_PREF_KEY = 'ev_biometric_lock';
+
+// How long the start waits for the profile before the app opens without it.
+export const OPEN_WITHOUT_PROFILE_MS = 6_000;
 
 type AuthStatus = 'loading' | 'authenticated' | 'unauthenticated';
 
@@ -52,6 +55,9 @@ interface AuthState {
   legal: LegalGateState;
 
   hydrate: () => Promise<void>;
+  // Reads the profile of the restored session (at the start, and again while
+  // the app is open without one). Only a refusal of the server signs out.
+  loadProfile: () => Promise<void>;
   login: (email: string, password: string) => Promise<LoginResult>;
   register: (input: {
     firstName: string;
@@ -77,10 +83,15 @@ interface AuthState {
   setMfaPending: (pending: MfaPending | null) => void;
 }
 
+// Counts sign-ins and sign-outs, so a slow profile reply of the session before
+// never lands in the next one.
+let sessionEpoch = 0;
+
 // A new sign-in. The API deletes a driver's push tokens whenever it ends the
 // driver's sessions, so forget the registered token: the root layout registers
 // it again once the store is authenticated.
 async function applySession(success: AuthSuccess): Promise<void> {
+  sessionEpoch += 1;
   await setSession({
     token: success.token,
     refreshToken: success.refreshToken,
@@ -125,6 +136,7 @@ export const useAuth = create<AuthState>((set, get) => ({
     // A data export left by an app killed while sharing goes at launch.
     sweepAccountDataFiles();
     setOnLogout(() => {
+      sessionEpoch += 1;
       set({ status: 'unauthenticated', driver: null, locked: false, legal: 'clear' });
       // The server ended the session: drop the cached driver queries too.
       queryClient.clear();
@@ -140,30 +152,47 @@ export const useAuth = create<AuthState>((set, get) => ({
       set({ status: 'unauthenticated', driver: null, biometricEnabled });
       return;
     }
+    set({ biometricEnabled });
+    let timer: ReturnType<typeof setTimeout> | undefined;
+    await Promise.race([
+      get().loadProfile(),
+      new Promise<void>((resolve) => {
+        timer = setTimeout(resolve, OPEN_WITHOUT_PROFILE_MS);
+      }),
+    ]);
+    clearTimeout(timer);
+    // The server gave no answer: the driver is still signed in, so the app opens
+    // without the profile, and a running charge can be seen and stopped as soon
+    // as the server is back. The API itself refuses what the driver may not do.
+    if (get().status === 'loading') {
+      set({ status: 'authenticated', driver: null, locked: biometricEnabled, legal: 'clear' });
+    }
+  },
+
+  loadProfile: async () => {
+    const epoch = sessionEpoch;
+    // The first answer of this start opens the app, behind the biometric lock.
+    const opened = (): Pick<AuthState, 'status' | 'locked'> => {
+      const { status, locked, biometricEnabled } = get();
+      return {
+        status: 'authenticated',
+        locked: status === 'loading' ? biometricEnabled : locked,
+      };
+    };
     try {
       const driver = await api.get<Driver>('/v1/portal/auth/me');
-      set({
-        status: 'authenticated',
-        driver,
-        biometricEnabled,
-        locked: biometricEnabled,
-        legal: legalGateFromMe(driver),
-      });
+      if (epoch === sessionEpoch) set({ ...opened(), driver, legal: legalGateFromMe(driver) });
     } catch (err) {
+      if (epoch !== sessionEpoch) return;
       // The session is fine but the legal documents cannot be checked: keep it
       // and show the retry instead of signing the driver out.
       if (isLegalUnavailable(err)) {
-        set({
-          status: 'authenticated',
-          driver: null,
-          biometricEnabled,
-          locked: biometricEnabled,
-          legal: 'unavailable',
-        });
+        set({ ...opened(), legal: 'unavailable' });
         return;
       }
-      await clearSession();
-      set({ status: 'unauthenticated', driver: null, biometricEnabled });
+      // 401 after a renewal: the server ended the session. Everything else (no
+      // network, a timeout, a server error) says nothing about it.
+      if (err instanceof ApiError && err.status === 401) await get().endLocalSession();
     }
   },
 
@@ -231,6 +260,7 @@ export const useAuth = create<AuthState>((set, get) => ({
         // Logout is local-authoritative: clear regardless of the server result.
       }
     }
+    sessionEpoch += 1;
     await clearSession();
     sweepAccountDataFiles();
     set({
@@ -251,6 +281,7 @@ export const useAuth = create<AuthState>((set, get) => ({
   },
 
   endLocalSession: async () => {
+    sessionEpoch += 1;
     await clearSession();
     sweepAccountDataFiles();
     try {

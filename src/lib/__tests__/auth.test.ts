@@ -140,15 +140,79 @@ describe('hydrate', () => {
     expect(s.locked).toBe(true);
   });
 
-  it('clears the session when the profile fetch fails', async () => {
+  it('signs out when the server refuses the session (401 after the renewal)', async () => {
     const m = load();
     m.session.loadSession.mockResolvedValue(true);
     m.store.getItemAsync.mockResolvedValue('0');
-    m.api.get.mockRejectedValue(new Error('401'));
+    m.api.get.mockRejectedValue(new m.apiModule.ApiError(401, { code: 'UNAUTHORIZED' }));
     await m.auth.useAuth.getState().hydrate();
     expect(m.session.clearSession).toHaveBeenCalled();
     expect(m.auth.useAuth.getState().status).toBe('unauthenticated');
   });
+
+  it.each([
+    ['no network', 0, { code: 'NETWORK_ERROR' }],
+    ['a gateway error', 502, '<html></html>'],
+    ['a server error', 500, { code: 'INTERNAL_ERROR' }],
+    ['a rate limit', 429, { code: 'RATE_LIMITED' }],
+  ])('stays signed in on %s, behind the biometric lock', async (_name, status, body) => {
+    const m = load();
+    m.session.loadSession.mockResolvedValue(true);
+    m.store.getItemAsync.mockResolvedValue('1');
+    m.api.get.mockRejectedValue(new m.apiModule.ApiError(status, body));
+    await m.auth.useAuth.getState().hydrate();
+    expect(m.session.clearSession).not.toHaveBeenCalled();
+    expect(m.auth.useAuth.getState()).toMatchObject({
+      status: 'authenticated',
+      driver: null,
+      legal: 'clear',
+      locked: true,
+    });
+    // The profile arrives with the connection and never locks the app again.
+    m.auth.useAuth.getState().unlock();
+    m.api.get.mockResolvedValue(driver);
+    await m.auth.useAuth.getState().loadProfile();
+    expect(m.auth.useAuth.getState()).toMatchObject({ driver, locked: false });
+  });
+
+  it('opens without the profile when the server does not answer in time', async () => {
+    jest.useFakeTimers();
+    const m = load();
+    m.session.loadSession.mockResolvedValue(true);
+    m.store.getItemAsync.mockResolvedValue('0');
+    let answer: (d: unknown) => void = () => undefined;
+    m.api.get.mockReturnValue(new Promise((resolve) => (answer = resolve)));
+    const started = m.auth.useAuth.getState().hydrate();
+    await jest.advanceTimersByTimeAsync(m.auth.OPEN_WITHOUT_PROFILE_MS);
+    await started;
+    jest.useRealTimers();
+    expect(m.auth.useAuth.getState()).toMatchObject({ status: 'authenticated', driver: null });
+    answer(driver);
+    await new Promise((resolve) => setImmediate(resolve));
+    expect(m.auth.useAuth.getState().driver).toEqual(driver);
+  });
+
+  it.each(['answer', 'refusal'])(
+    'drops a late %s of the session before the sign-out',
+    async (kind) => {
+      const m = load();
+      m.session.loadSession.mockResolvedValue(true);
+      let settle: () => void = () => undefined;
+      m.api.get.mockReturnValue(
+        new Promise((resolve, reject) => {
+          settle = () =>
+            kind === 'answer' ? resolve(driver) : reject(new m.apiModule.ApiError(401, null));
+        }),
+      );
+      const loading = m.auth.useAuth.getState().loadProfile();
+      await m.auth.useAuth.getState().logout();
+      m.session.clearSession.mockClear();
+      settle();
+      await loading;
+      expect(m.auth.useAuth.getState()).toMatchObject({ status: 'unauthenticated', driver: null });
+      expect(m.session.clearSession).not.toHaveBeenCalled();
+    },
+  );
 });
 
 describe('login', () => {

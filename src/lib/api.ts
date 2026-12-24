@@ -6,6 +6,8 @@ import { deviceHeaders } from './device';
 import { getAttestationHeaders } from './attestation';
 import { getAccessToken, isAccessTokenStale, refreshSession, hasSession } from './session';
 import { localizeFieldErrors } from './field-errors';
+import { reportContact, reportNoContact } from './connection';
+import { fetchWithTimeout } from './fetch-timeout';
 
 export class ApiError extends Error {
   constructor(
@@ -232,6 +234,16 @@ export async function authorizedHeaders(): Promise<Record<string, string>> {
   return baseHeaders(true);
 }
 
+// A read gives up sooner than a write: a start or a stop waits for the charger.
+const READ_TIMEOUT_MS = 20_000;
+const WRITE_TIMEOUT_MS = 60_000;
+
+function networkError(signal?: AbortSignal): ApiError {
+  // A request the caller took back says nothing about the connection.
+  if (signal?.aborted !== true) reportNoContact();
+  return new ApiError(0, { error: 'Network request failed', code: 'NETWORK_ERROR' });
+}
+
 async function request<T>(path: string, opts: RequestOptions = {}): Promise<T> {
   const method = opts.method ?? 'GET';
   const needsAuth = opts.auth !== false;
@@ -250,45 +262,52 @@ async function request<T>(path: string, opts: RequestOptions = {}): Promise<T> {
     const headers = await baseHeaders(needsAuth);
     if (attestHeaders != null) Object.assign(headers, attestHeaders);
     if (opts.body !== undefined) headers['Content-Type'] = 'application/json';
-    return fetch(`${API_BASE_URL}${path}`, {
-      method,
-      headers,
-      ...(opts.body !== undefined ? { body: JSON.stringify(opts.body) } : {}),
-      ...(opts.signal ? { signal: opts.signal } : {}),
-    });
+    try {
+      return await fetchWithTimeout(
+        `${API_BASE_URL}${path}`,
+        {
+          method,
+          headers,
+          ...(opts.body !== undefined ? { body: JSON.stringify(opts.body) } : {}),
+          ...(opts.signal ? { signal: opts.signal } : {}),
+        },
+        method === 'GET' ? READ_TIMEOUT_MS : WRITE_TIMEOUT_MS,
+      );
+    } catch {
+      throw networkError(opts.signal);
+    }
   };
 
-  let res: Response;
-  try {
-    res = await send();
-  } catch {
-    throw new ApiError(0, { error: 'Network request failed', code: 'NETWORK_ERROR' });
-  }
+  let res = await send();
 
   // One reactive refresh-and-retry on 401 for authenticated calls.
   if (res.status === 401 && needsAuth && hasSession()) {
     const refreshed = await refreshSession();
-    if (refreshed) {
-      try {
-        res = await send();
-      } catch {
-        throw new ApiError(0, { error: 'Network request failed', code: 'NETWORK_ERROR' });
-      }
-    }
+    if (refreshed) res = await send();
+    // The renewal got no answer, so nobody refused the session: this is a lost
+    // connection, not a 401.
+    else if (hasSession()) throw networkError();
   }
 
-  if (res.status === 204) return undefined as T;
+  if (res.status === 204) {
+    reportContact();
+    return undefined as T;
+  }
 
   const text = await res.text();
   const data = text.length > 0 ? safeJson(text) : undefined;
 
   if (!res.ok) {
     const err = new ApiError(res.status, data, retryAfterOf(res));
+    // A gateway answers for a server it cannot reach.
+    if (err.isUnreachable && res.status !== 500) reportNoContact();
+    else reportContact();
     if (needsAuth && res.status === 403 && err.code === 'LEGAL_ACCEPTANCE_REQUIRED') {
       onLegalRequired?.();
     }
     throw err;
   }
+  reportContact();
   return data as T;
 }
 

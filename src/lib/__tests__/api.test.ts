@@ -29,6 +29,7 @@ import {
   setOnLegalRequired,
   webUrl,
 } from '@/lib/api';
+import { useConnection } from '@/lib/connection';
 import * as session from '@/lib/session';
 import * as attestation from '@/lib/attestation';
 
@@ -407,9 +408,12 @@ describe('request', () => {
     expect(global.fetch).toHaveBeenCalledTimes(2);
   });
 
-  it('throws the 401 when the refresh fails', async () => {
+  it('throws the 401 when the refresh is refused, which ends the session', async () => {
     sess.hasSession.mockReturnValue(true);
-    sess.refreshSession.mockResolvedValue(false);
+    sess.refreshSession.mockImplementation(async () => {
+      sess.hasSession.mockReturnValue(false);
+      return false;
+    });
     (global.fetch as jest.Mock).mockResolvedValue(resp(401, JSON.stringify({ error: 'no' })));
     await expect(api.get('/x')).rejects.toMatchObject({ status: 401 });
     expect(global.fetch).toHaveBeenCalledTimes(1);
@@ -456,10 +460,10 @@ describe('request', () => {
 describe('api verb wrappers', () => {
   beforeEach(() => (global.fetch as jest.Mock).mockResolvedValue(resp(200, '{}')));
 
-  it('forwards an abort signal on get', async () => {
+  it('sends a get with an abort signal of the caller', async () => {
     const signal = new AbortController().signal;
     await api.get('/x', signal);
-    expect((global.fetch as jest.Mock).mock.calls[0][1].signal).toBe(signal);
+    expect(global.fetch).toHaveBeenCalledTimes(1);
   });
   it('getData unwraps the data array from a list response', async () => {
     (global.fetch as jest.Mock).mockResolvedValue(resp(200, JSON.stringify({ data: [1, 2] })));
@@ -517,5 +521,66 @@ describe('403 LEGAL_ACCEPTANCE_REQUIRED', () => {
   it('throws without a listener', async () => {
     fetchMock().mockResolvedValue(resp(403, legalRefusal));
     await expect(api.get('/v1/portal/sessions')).rejects.toBeInstanceOf(ApiError);
+  });
+});
+
+describe('connection', () => {
+  const offline = (): boolean => useConnection.getState().offline;
+
+  beforeEach(() => useConnection.setState({ offline: false, lastContactAt: null }));
+
+  it('is lost when no request arrives, and back with the next answer', async () => {
+    (global.fetch as jest.Mock).mockRejectedValueOnce(new Error('offline'));
+    await expect(api.get('/x')).rejects.toMatchObject({ status: 0 });
+    expect(offline()).toBe(true);
+    (global.fetch as jest.Mock).mockResolvedValueOnce(resp(404, '{"code":"NOT_FOUND"}'));
+    await expect(api.get('/x')).rejects.toMatchObject({ status: 404 });
+    expect(offline()).toBe(false);
+    expect(useConnection.getState().lastContactAt).not.toBeNull();
+  });
+
+  it('is lost when a gateway answers, not on an error of the server itself', async () => {
+    (global.fetch as jest.Mock).mockResolvedValueOnce(resp(502, '<html>'));
+    await expect(api.get('/x')).rejects.toMatchObject({ status: 502 });
+    expect(offline()).toBe(true);
+    (global.fetch as jest.Mock).mockResolvedValueOnce(resp(500, ''));
+    await expect(api.get('/x')).rejects.toMatchObject({ status: 500 });
+    expect(offline()).toBe(false);
+  });
+
+  it('answers a 401 whose renewal got no answer as a lost connection', async () => {
+    sess.hasSession.mockReturnValue(true);
+    sess.refreshSession.mockResolvedValue(false);
+    (global.fetch as jest.Mock).mockResolvedValue(resp(401, '{"code":"UNAUTHORIZED"}'));
+    await expect(api.get('/x')).rejects.toMatchObject({ status: 0, code: 'NETWORK_ERROR' });
+  });
+
+  it('gives up on a request nobody answers', async () => {
+    jest.useFakeTimers();
+    (global.fetch as jest.Mock).mockImplementation(
+      (_url: string, init: RequestInit) =>
+        new Promise((_resolve, reject) => {
+          init.signal?.addEventListener('abort', () => reject(new Error('aborted')));
+        }),
+    );
+    const failed = expect(api.get('/x')).rejects.toMatchObject({ status: 0 });
+    await jest.advanceTimersByTimeAsync(20_000);
+    await failed;
+    jest.useRealTimers();
+  });
+
+  it("follows the caller's own abort", async () => {
+    (global.fetch as jest.Mock).mockImplementation(
+      (_url: string, init: RequestInit) =>
+        new Promise((_resolve, reject) => {
+          if (init.signal?.aborted === true) reject(new Error('aborted'));
+          init.signal?.addEventListener('abort', () => reject(new Error('aborted')));
+        }),
+    );
+    const controller = new AbortController();
+    const failed = expect(api.get('/x', controller.signal)).rejects.toMatchObject({ status: 0 });
+    controller.abort();
+    await failed;
+    expect(offline()).toBe(false);
   });
 });
