@@ -48,6 +48,8 @@ jest.mock('@/components/ui', () => {
   const Box = ({ children }: { children?: React.ReactNode }) =>
     React.createElement(RN.View, null, children);
   return {
+    // The option rows, load errors and keyboard room, from the shared stand-ins.
+    ...jest.requireActual<typeof import('@/test-utils/ui-mock')>('@/test-utils/ui-mock').uiMock,
     Text: ({ children, testID }: { children?: React.ReactNode; testID?: string }) =>
       React.createElement(RN.Text, { testID }, children),
     Screen: Box,

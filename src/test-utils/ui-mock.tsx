@@ -164,6 +164,29 @@ function LoadError({
   );
 }
 
+function OptionRow({
+  label,
+  selected,
+  onPress,
+  testID,
+}: {
+  label: string;
+  selected: boolean;
+  onPress: () => void;
+  testID?: string;
+}) {
+  return (
+    <Pressable
+      testID={testID}
+      accessibilityRole="radio"
+      accessibilityState={{ checked: selected }}
+      onPress={onPress}
+    >
+      <RNText>{label}</RNText>
+    </Pressable>
+  );
+}
+
 export const uiMock = {
   Text,
   Screen: Box,
@@ -175,6 +198,8 @@ export const uiMock = {
   Segmented,
   EmptyState,
   LoadError,
+  OptionRow,
+  KeyboardAvoider: Box,
   BackButton: () => null,
   Spinner: () => <View testID="spinner" />,
   Badge: ({ label }: { label: string }) => <RNText>{label}</RNText>,

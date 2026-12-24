@@ -19,6 +19,7 @@ import {
   BackButton,
   useToast,
   useApiErrorToast,
+  OptionRow,
 } from '@/components/ui';
 import { hsl, useSurfaceTextVars } from '@/lib/theme';
 import { cn } from '@/lib/cn';
@@ -195,25 +196,17 @@ export default function NewSupportCaseScreen(): React.JSX.Element {
         title={t('support.category')}
       >
         <View className="gap-1">
-          {SUPPORT_CATEGORIES.map((c) => {
-            const active = c === category;
-            return (
-              <Pressable
-                key={c}
-                onPress={() => {
-                  setCategory(c);
-                  setPickerOpen(false);
-                }}
-                className={cn(
-                  'flex-row items-center justify-between rounded-md px-3 py-3',
-                  active && 'bg-muted',
-                )}
-              >
-                <Text variant="body">{t(`support.categories.${c}`)}</Text>
-                {active ? <Check size={18} color={hsl('primary')} /> : null}
-              </Pressable>
-            );
-          })}
+          {SUPPORT_CATEGORIES.map((c) => (
+            <OptionRow
+              key={c}
+              label={t(`support.categories.${c}`)}
+              selected={c === category}
+              onPress={() => {
+                setCategory(c);
+                setPickerOpen(false);
+              }}
+            />
+          ))}
         </View>
       </Sheet>
     </Screen>

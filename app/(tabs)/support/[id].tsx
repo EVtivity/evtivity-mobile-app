@@ -2,7 +2,7 @@
 // SPDX-License-Identifier: BUSL-1.1
 
 import React from 'react';
-import { View, Pressable, ScrollView, KeyboardAvoidingView, Platform } from 'react-native';
+import { View, Pressable, ScrollView } from 'react-native';
 import { useLocalSearchParams } from 'expo-router';
 import { useTranslation } from 'react-i18next';
 import { Send } from '@/components/icons';
@@ -22,6 +22,7 @@ import {
   Button,
   useApiErrorToast,
   useConfirm,
+  KeyboardAvoider,
 } from '@/components/ui';
 import { hsl, useSurfaceTextVars } from '@/lib/theme';
 import { cn } from '@/lib/cn';
@@ -88,10 +89,7 @@ export default function SupportCaseDetailScreen(): React.JSX.Element {
 
   return (
     <ScreenBackground edges={['top']}>
-      <KeyboardAvoidingView
-        behavior={Platform.OS === 'ios' ? 'padding' : undefined}
-        className="flex-1"
-      >
+      <KeyboardAvoider>
         <View className="px-4 pb-2 pt-4">
           <BackButton />
           <View className="mt-1 flex-row items-center gap-2">
@@ -216,7 +214,7 @@ export default function SupportCaseDetailScreen(): React.JSX.Element {
             </View>
           </View>
         ) : null}
-      </KeyboardAvoidingView>
+      </KeyboardAvoider>
     </ScreenBackground>
   );
 }

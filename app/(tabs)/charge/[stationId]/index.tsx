@@ -28,6 +28,7 @@ import {
   BackButton,
   useToast,
   useConfirm,
+  OptionRow,
 } from '@/components/ui';
 import { ConnectorTile } from '@/components/ConnectorTile';
 import { openEmail, openPhone } from '@/lib/safe-link';
@@ -612,24 +613,18 @@ export default function StationDetailScreen(): React.JSX.Element {
         title={t('charge.selectCard')}
       >
         <View className="gap-2">
-          {cards.map((card: PaymentCard) => {
-            const isActive = selectedCard?.id === card.id;
-            return (
-              <Card
-                key={card.id}
-                flat
-                className="flex-row items-center gap-3"
-                onPress={() => {
-                  setSelectedCardId(card.id);
-                  setCardSheetVisible(false);
-                }}
-              >
-                <CreditCard size={20} color={hsl('primary')} />
-                <Text className="flex-1 text-sm text-foreground">{cardLabel(card)}</Text>
-                {isActive ? <Check size={18} color={hsl('primary')} /> : null}
-              </Card>
-            );
-          })}
+          {cards.map((card: PaymentCard) => (
+            <OptionRow
+              key={card.id}
+              label={cardLabel(card)}
+              left={<CreditCard size={20} color={hsl('primary')} />}
+              selected={selectedCard?.id === card.id}
+              onPress={() => {
+                setSelectedCardId(card.id);
+                setCardSheetVisible(false);
+              }}
+            />
+          ))}
         </View>
       </Sheet>
     </Screen>

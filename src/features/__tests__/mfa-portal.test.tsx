@@ -84,6 +84,8 @@ jest.mock('@/components/ui', () => {
       React.createElement(RN.Text, null, title),
     );
   return {
+    // The option rows, load errors and keyboard room, from the shared stand-ins.
+    ...jest.requireActual<typeof import('@/test-utils/ui-mock')>('@/test-utils/ui-mock').uiMock,
     Text: ({ children, testID }: { children?: React.ReactNode; testID?: string }) =>
       React.createElement(RN.Text, { testID }, children),
     Screen: Box,
@@ -268,11 +270,15 @@ describe('Security screen', () => {
     await fireEvent.changeText(screen.getByTestId('security-mfa-code'), '123456');
     await fireEvent.press(screen.getByText('Verify'));
     await waitFor(() => expect(screen.getByTestId('security-recovery-codes')).toBeTruthy());
-    expect(mockPost).toHaveBeenCalledWith('/v1/portal/driver/mfa/confirm', {
-      method: 'totp',
-      code: '123456',
-      challengeId: undefined,
-    });
+    expect(mockPost).toHaveBeenCalledWith(
+      '/v1/portal/driver/mfa/confirm',
+      {
+        method: 'totp',
+        code: '123456',
+        challengeId: undefined,
+      },
+      { renewsSession: true },
+    );
     expect(screen.getByText('aaaa-1111')).toBeTruthy();
     expect(screen.getByText('bbbb-2222')).toBeTruthy();
 

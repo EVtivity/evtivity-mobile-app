@@ -15,6 +15,7 @@ import {
   BackButton,
   useToast,
   usePortalNotice,
+  OptionRow,
 } from '@/components/ui';
 import { useAuth } from '@/lib/auth';
 import { ApiError, apiErrorMessage, getApiErrorFieldDetails, portalPageUrl } from '@/lib/api';
@@ -274,17 +275,16 @@ export default function PersonalInfoScreen(): React.JSX.Element {
         title={t('account.language')}
       >
         {LANGUAGE_OPTIONS.map((l) => (
-          <Pressable
+          <OptionRow
             key={l.code}
+            label={l.label}
+            selected={l.code === language}
             onPress={() => {
               // Remember the choice; the UI language switches on Save.
               setLanguage(l.code);
               setLangPickerVisible(false);
             }}
-            className="py-2"
-          >
-            <Text variant={l.code === language ? 'label' : 'muted'}>{l.label}</Text>
-          </Pressable>
+          />
         ))}
       </Sheet>
 
@@ -294,23 +294,18 @@ export default function PersonalInfoScreen(): React.JSX.Element {
         title={t('account.uiTheme')}
       >
         {UI_THEMES.map((value) => (
-          <Pressable
+          <OptionRow
             key={value}
             testID={`personal-ui-theme-${value}`}
+            label={t(UI_THEME_LABEL_KEYS[value].label)}
+            description={t(UI_THEME_LABEL_KEYS[value].description)}
+            selected={value === uiTheme}
             onPress={() => {
               // Remember the choice. It is saved with the profile on Save.
               setUiTheme(value);
               setThemePickerVisible(false);
             }}
-            className="py-2"
-          >
-            <Text variant={value === uiTheme ? 'label' : 'muted'}>
-              {t(UI_THEME_LABEL_KEYS[value].label)}
-            </Text>
-            <Text variant="muted" className="text-xs">
-              {t(UI_THEME_LABEL_KEYS[value].description)}
-            </Text>
-          </Pressable>
+          />
         ))}
       </Sheet>
 
@@ -320,18 +315,17 @@ export default function PersonalInfoScreen(): React.JSX.Element {
         title={t('account.priceDisplay')}
       >
         {priceDisplayOptions.map((o) => (
-          <Pressable
+          <OptionRow
             key={o.value ?? 'default'}
             testID={`personal-price-display-${o.value ?? 'default'}`}
+            label={o.label}
+            selected={o.value === priceDisplay}
             onPress={() => {
               // Remember the choice. It is saved with the profile on Save.
               setPriceDisplay(o.value);
               setPricePickerVisible(false);
             }}
-            className="py-2"
-          >
-            <Text variant={o.value === priceDisplay ? 'label' : 'muted'}>{o.label}</Text>
-          </Pressable>
+          />
         ))}
       </Sheet>
     </Screen>

@@ -25,6 +25,8 @@ export function PortalHost(): React.JSX.Element {
   const [, force] = React.useReducer((x: number) => x + 1, 0);
   React.useEffect(() => {
     listeners.add(force);
+    // A portal of the same first render was mounted before this listener.
+    force();
     return () => {
       listeners.delete(force);
     };

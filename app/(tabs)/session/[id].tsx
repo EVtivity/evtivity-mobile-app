@@ -42,6 +42,7 @@ import {
   useToast,
   useApiErrorToast,
   useConfirm,
+  OptionRow,
 } from '@/components/ui';
 import { SessionCharts } from '@/components/charts/SessionCharts';
 import { SessionVehicleIdCard } from '@/components/SessionVehicleIdCard';
@@ -549,23 +550,19 @@ export default function SessionScreen(): React.JSX.Element {
           </View>
         ) : (
           <View className="gap-2">
-            <Card flat className="flex-row items-center gap-3" onPress={() => onPickVehicle(null)}>
-              <Text className="flex-1 text-sm text-foreground">
-                {t('charge.detail.clearVehicle')}
-              </Text>
-              {data.vehicle == null ? <Check size={18} color={hsl('primary')} /> : null}
-            </Card>
+            <OptionRow
+              label={t('charge.detail.clearVehicle')}
+              selected={data.vehicle == null}
+              onPress={() => onPickVehicle(null)}
+            />
             {vehicleList.map((v: Vehicle) => (
-              <Card
+              <OptionRow
                 key={v.id}
-                flat
-                className="flex-row items-center gap-3"
+                label={vehicleLabel(v)}
+                left={<Car size={20} color={hsl('primary')} />}
+                selected={data.vehicle?.id === v.id}
                 onPress={() => onPickVehicle(v.id)}
-              >
-                <Car size={20} color={hsl('primary')} />
-                <Text className="flex-1 text-sm text-foreground">{vehicleLabel(v)}</Text>
-                {data.vehicle?.id === v.id ? <Check size={18} color={hsl('primary')} /> : null}
-              </Card>
+              />
             ))}
           </View>
         )}

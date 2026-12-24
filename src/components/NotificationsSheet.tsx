@@ -2,7 +2,7 @@
 // SPDX-License-Identifier: BUSL-1.1
 
 import React from 'react';
-import { ScrollView, View, Pressable } from 'react-native';
+import { View, Pressable } from 'react-native';
 import { usePathname, useRouter } from 'expo-router';
 import { useTranslation } from 'react-i18next';
 import { Bell } from '@/components/icons';
@@ -68,22 +68,20 @@ export function NotificationsSheet({
           title={t('notifications.none')}
         />
       ) : (
-        <ScrollView className="max-h-96">
-          <View className="gap-3">
-            {items.map((n) => (
-              <Pressable
-                key={n.id}
-                onPress={() => onTap(n)}
-                className="gap-1 border-b border-muted-foreground/30 pb-3 active:opacity-70"
-              >
-                <Text variant="label" numberOfLines={1}>
-                  {n.subject ?? n.eventType ?? t('notifications.title')}
-                </Text>
-                <Text className="text-xs text-muted-foreground">{formatRelative(n.createdAt)}</Text>
-              </Pressable>
-            ))}
-          </View>
-        </ScrollView>
+        <View className="gap-3">
+          {items.map((n) => (
+            <Pressable
+              key={n.id}
+              onPress={() => onTap(n)}
+              className="gap-1 border-b border-muted-foreground/30 pb-3 active:opacity-70"
+            >
+              <Text variant="label" numberOfLines={1}>
+                {n.subject ?? n.eventType ?? t('notifications.title')}
+              </Text>
+              <Text className="text-xs text-muted-foreground">{formatRelative(n.createdAt)}</Text>
+            </Pressable>
+          ))}
+        </View>
       )}
     </Sheet>
   );
