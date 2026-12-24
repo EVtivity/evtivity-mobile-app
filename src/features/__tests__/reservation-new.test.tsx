@@ -35,11 +35,17 @@ jest.mock('@/components/ConnectorTile', () => {
       port,
       disabled,
       onPress,
+      note,
     }: {
+      note: string | null;
       port: number;
       disabled: boolean;
       onPress: () => void;
-    }) => <RN.Pressable testID={`port-${String(port)}`} disabled={disabled} onPress={onPress} />,
+    }) => (
+      <RN.Pressable testID={`port-${String(port)}`} disabled={disabled} onPress={onPress}>
+        <RN.Text>{note}</RN.Text>
+      </RN.Pressable>
+    ),
   };
 });
 jest.mock('@/components/ui', () => {
@@ -93,6 +99,7 @@ const evse = (evseId: number, reserved = false): unknown => ({
   evseId,
   reserved,
   reservedByMe: false,
+  reservationExpiresAt: reserved ? '2026-12-24T21:10:00Z' : null,
   connectors: [{ connectorId: 1, status: 'available' }],
 });
 const quoteOf = (grossCents: number): unknown => ({
@@ -101,6 +108,7 @@ const quoteOf = (grossCents: number): unknown => ({
   cancellationFee: { grossCents, taxRate: 0, windowMinutes: 60, dueNow: false },
 });
 
+let features: Record<string, unknown>;
 let evses: unknown[];
 /** The answer to a quote, by the query of the request. */
 let quote: (query: URLSearchParams) => Promise<unknown>;
@@ -114,6 +122,7 @@ beforeEach(() => {
   jest.useFakeTimers({ now: NOW });
   jest.clearAllMocks();
   mockMessages.length = 0;
+  features = { currency: 'USD', reservationMaxHours: 2 };
   evses = [evse(1)];
   made = [];
   quote = async () => quoteOf(700);
@@ -121,7 +130,7 @@ beforeEach(() => {
   mockGetData.mockImplementation(async () => made);
   mockGet.mockImplementation((path: string) => {
     if (path === '/v1/portal/features') {
-      return Promise.resolve({ currency: 'USD', reservationMaxHours: 2 });
+      return Promise.resolve(features);
     }
     if (path === '/v1/portal/chargers/CS-1') {
       return Promise.resolve({
@@ -193,19 +202,34 @@ it('counts on the clock of the site', async () => {
   ]);
 });
 
-it('asks which port to reserve; a reserved one only stands in the way of a reservation for now', async () => {
+it('asks which port to reserve; a busy one only stands in the way until it is free', async () => {
+  // Port 2 is reserved until 21:10, four hours are asked for: 22:30 is the first start for it.
   evses = [evse(1), evse(2, true), evse(3)];
+  features = { ...features, reservationBusyCheckHours: 4 };
   await open();
   await confirm();
   expect(mockPost).not.toHaveBeenCalled();
   expect(screen.getByTestId('port-2')).toBeDisabled();
-  // Tomorrow the port may be free: the server knows.
+  expect(screen.getByText('Busy right now. Choose a later start to reserve it.')).toBeTruthy();
   await fireEvent.press(screen.getByText('Schedule'));
+  await fireEvent.press(screen.getByText(/^3:30\sAM$/));
+  expect(screen.getByTestId('port-2')).toBeDisabled();
+  await fireEvent.press(screen.getByText(/^4:00\sAM$/));
   expect(screen.getByTestId('port-2')).toBeEnabled();
+  expect(
+    screen.getByText('Busy right now, but you can reserve it for the time you chose.'),
+  ).toBeTruthy();
   await fireEvent.press(screen.getByTestId('port-2'));
   await wait(10);
   await confirm();
-  expect(sent()).toEqual([expect.objectContaining({ evseId: 2 })]);
+  expect(sent()).toEqual([
+    expect.objectContaining({ evseId: 2, startsAt: '2026-12-24T22:30:00.000Z' }),
+  ]);
+  // Back to now: the port no longer fits, so nothing can be confirmed.
+  await fireEvent.press(screen.getByText('Now'));
+  await wait(10);
+  await confirm();
+  expect(mockPost).toHaveBeenCalledTimes(1);
 });
 
 describe('the price before it is confirmed', () => {

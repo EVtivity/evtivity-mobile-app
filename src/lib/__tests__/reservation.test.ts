@@ -77,9 +77,14 @@ describe('restrictionLabel', () => {
     [{ holidays: true }, 'Holiday rate'],
     [{ dateRange: { startDate: '11-15', endDate: '02-29' } }, 'Seasonal rate Nov 15 – Feb 29'],
     [{ daysOfWeek: [1, 2] }, 'Mon, Tue all day'],
-    [{ daysOfWeek: [1], timeRange: { startTime: '17:00', endTime: '20:00' } }, 'Mon 17:00–20:00'],
+    [
+      { daysOfWeek: [1], timeRange: { startTime: '17:00', endTime: '20:00' } },
+      'Mon 5:00 PM–8:00 PM',
+    ],
+    [{ daysOfWeek: [5, 1, 2, 3, 4] }, 'Mon–Fri all day'],
+    [{ daysOfWeek: [0, 6, 3] }, 'Wed, Sat, Sun all day'],
   ])('writes %p as %p', (restriction, words) => {
-    expect(restrictionLabel(restriction, t)).toBe(words);
+    expect(restrictionLabel(restriction, t)?.replace(/\s/g, ' ') ?? null).toBe(words);
   });
 
   it('knows which ones count on a clock', () => {

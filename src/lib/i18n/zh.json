@@ -324,13 +324,21 @@
       "idleAtOnce": "充电结束后，如车辆仍插着电缆则立即开始计费。",
       "idleAndTime": "这些分钟内充电时长费用继续计算。",
       "reservationHint": "仅限预约：从预约开始计算，直到您开始充电或预约到期。",
-      "otherTimes": "其他时段的价格",
       "allOtherTimes": "其他所有时段",
       "fixedAtStart": "开始时的价格适用于整个会话。",
       "unavailable": "无法加载价格。",
       "idleAfter_one": "充电结束 {{count}} 分钟后，如车辆仍插着电缆则开始计费。",
       "charging": "充电",
-      "holdUnavailable": "启动时在您的信用卡上预授权的金额也无法获知。"
+      "holdUnavailable": "启动时在您的信用卡上预授权的金额也无法获知。",
+      "from": "{{time}} 起",
+      "showAll_one": "显示全部价格（另有 {{count}} 个时段）",
+      "showAll_other": "显示全部价格（另有 {{count}} 个时段）",
+      "showFewer": "收起部分价格",
+      "short": {
+        "session": "启动 {{price}}",
+        "idle": "闲置 {{price}}",
+        "reservation": "预约 {{price}}"
+      }
     },
     "freeVendTitle": "本充电站免费充电",
     "freeVendBody": "运营商在此不收取费用。",
@@ -441,7 +449,9 @@
     "madeBefore": "您的第一次操作已成功预约，未创建第二个预约。",
     "cancelledFeePending": "预约已取消。正在扣取取消费用。",
     "cancelUnknown": "应用无法确认预约是否已取消。恢复联网后请再次查看。",
-    "notCancelled": "预约仍然有效，因此可能未取消。"
+    "notCancelled": "预约仍然有效，因此可能未取消。",
+    "portBusyNow": "目前占用中，但您可以为所选时间预约。",
+    "portNeedsLaterStart": "目前占用中。请选择更晚的开始时间进行预约。"
   },
   "account": {
     "title": "账户",

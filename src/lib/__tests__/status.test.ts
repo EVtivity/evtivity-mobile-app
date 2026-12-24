@@ -7,6 +7,7 @@ import {
   isStartable,
   isCableDetected,
   isEvseSelectable,
+  portReservable,
   sessionStatusTone,
   SESSION_TONE_COLOR,
   sessionStatusLabelKey,
@@ -146,5 +147,46 @@ describe('portDisplayStatus', () => {
     expect(portDisplayStatus('available', false)).toBe('unavailable');
     expect(portDisplayStatus('available', true)).toBe('available');
     expect(portDisplayStatus('charging', false)).toBe('charging');
+  });
+});
+
+describe('portReservable', () => {
+  const now = Date.parse('2026-12-24T12:00:00Z');
+  const hours = (n: number): number => now + n * 3_600_000;
+  const online = { isOnline: true, maintenanceActive: false };
+  const port = (over: Partial<SelectableEvse> = {}): SelectableEvse => ({
+    connectors: [{ status: 'available' }, { status: 'available' }],
+    reserved: false,
+    reservedByMe: false,
+    ...over,
+  });
+  const at = (startsAt: number | null): Parameters<typeof portReservable>[2] => ({
+    startsAt,
+    now,
+    busyCheckHours: 3,
+  });
+  const charging = port({ connectors: [{ status: 'available' }, { status: 'charging' }] });
+  const held = port({ reserved: true, reservationExpiresAt: new Date(hours(4)).toISOString() });
+
+  it.each<[string, SelectableEvse, number | null, string]>([
+    ['a free port now', port(), null, 'yes'],
+    ['a free port soon', port(), hours(1), 'yes'],
+    ['a port with a car now', charging, null, 'later_only'],
+    ['a port with a car soon', charging, hours(2.9), 'later_only'],
+    ['a port with a car later', charging, hours(3), 'busy_now'],
+    ['a reserved port before the reservation ends', held, hours(3.5), 'later_only'],
+    ['a reserved port after it', held, hours(4), 'busy_now'],
+    ['a reservation without a known end', port({ reserved: true }), hours(3), 'busy_now'],
+  ])('%s', (_name, evse, startsAt, expected) => {
+    expect(portReservable(evse, online, at(startsAt))).toBe(expected);
+  });
+
+  it.each([
+    { ...online, isOnline: false },
+    { ...online, maintenanceActive: true },
+    { ...online, stationUnavailable: true },
+  ])('never at a charger that cannot charge: %p', (charger) => {
+    expect(portReservable(port(), charger, at(null))).toBe('no');
+    expect(isEvseSelectable(port(), charger)).toBe(false);
   });
 });

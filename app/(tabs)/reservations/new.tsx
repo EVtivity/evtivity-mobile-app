@@ -42,7 +42,7 @@ import {
   type StationEvse,
 } from '@/features/charge';
 import { ConnectorTile } from '@/components/ConnectorTile';
-import { isEvseReservable, portDisplayStatus } from '@/lib/status';
+import { portDisplayStatus, portReservable, type PortReservable } from '@/lib/status';
 import { connectorTileTestId } from '@/lib/test-ids';
 
 const DURATION_OPTIONS = [30, 60, 120] as const;
@@ -92,13 +92,23 @@ export default function NewReservationScreen(): React.JSX.Element {
   const chosenDay = days.find((d) => startMs != null && d.slots.includes(startMs)) ?? days[0];
 
   // The driver chooses the port, or the only one that can be reserved is taken.
-  const canReserve = (evse: StationEvse): boolean =>
-    station != null &&
-    isEvseReservable(evse, {
-      isOnline: station.isOnline,
-      maintenanceActive: station.maintenance?.active === true,
-      now: startMs == null,
-    });
+  const reservable = (evse: StationEvse): PortReservable =>
+    station == null
+      ? 'no'
+      : portReservable(
+          evse,
+          {
+            isOnline: station.isOnline,
+            maintenanceActive: station.maintenance?.active === true,
+            stationUnavailable: station.stationUnavailable,
+          },
+          {
+            startsAt: startMs,
+            now: minute,
+            busyCheckHours: features?.reservationBusyCheckHours ?? 0,
+          },
+        );
+  const canReserve = (evse: StationEvse): boolean => ['yes', 'busy_now'].includes(reservable(evse));
   const ports = (station?.evses ?? []).filter(canReserve);
   const chosenPort =
     ports.find((e) => e.evseId === pickedPort) ?? (ports.length === 1 ? ports[0] : undefined);
@@ -221,12 +231,24 @@ export default function NewReservationScreen(): React.JSX.Element {
           <View className="flex-row flex-wrap gap-3">
             {station.evses.map((evse) => {
               const status = evse.connectors[0]?.status ?? 'unavailable';
+              const state = reservable(evse);
               return (
                 <ConnectorTile
                   key={evse.evseId}
                   testID={connectorTileTestId(evse.evseId)}
                   connectors={evse.connectors}
-                  status={portDisplayStatus(status, canReserve(evse))}
+                  status={
+                    evse.reserved && status === 'available'
+                      ? 'reserved'
+                      : portDisplayStatus(status, canReserve(evse))
+                  }
+                  note={
+                    state === 'busy_now'
+                      ? t('reservations.portBusyNow')
+                      : state === 'later_only'
+                        ? t('reservations.portNeedsLaterStart')
+                        : null
+                  }
                   port={evse.evseId}
                   selected={evse.evseId === chosenPort?.evseId}
                   disabled={!canReserve(evse)}

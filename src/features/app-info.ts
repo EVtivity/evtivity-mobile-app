@@ -39,6 +39,9 @@ export interface Features {
   supportEnabled?: boolean;
   roamingEnabled: boolean;
   reservationMaxHours?: number;
+  // A reservation that starts within these hours needs a port that is free now
+  // (absent from older servers, which refuse with the reason).
+  reservationBusyCheckHours?: number;
   reservationCancellationFeeCents?: number;
   reservationCancellationWindowMinutes?: number;
   // Company currency (ISO 4217) of every amount in this response.

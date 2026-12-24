@@ -325,12 +325,20 @@
       "idleAtOnce": "Starts when charging has ended while the car stays plugged in.",
       "idleAndTime": "The price for the charging time goes on for these minutes.",
       "reservationHint": "Only with a reservation: from its start until you start charging or it expires.",
-      "otherTimes": "Prices at Other Times",
       "allOtherTimes": "All other times",
       "fixedAtStart": "The price at the start applies to the whole session.",
       "unavailable": "The prices could not be loaded.",
       "charging": "Charging",
-      "holdUnavailable": "The amount held on your credit card at the start is not known either."
+      "holdUnavailable": "The amount held on your credit card at the start is not known either.",
+      "from": "From {{time}}",
+      "showAll_one": "Show all prices ({{count}} more period)",
+      "showAll_other": "Show all prices ({{count}} more periods)",
+      "showFewer": "Show fewer prices",
+      "short": {
+        "session": "start {{price}}",
+        "idle": "idle {{price}}",
+        "reservation": "reservation {{price}}"
+      }
     },
     "freeVendTitle": "Free charging at this site",
     "freeVendBody": "The operator charges nothing here.",
@@ -441,7 +449,9 @@
     "madeBefore": "Your first try did make the reservation. No second one was made.",
     "cancelledFeePending": "Reservation cancelled. The cancellation fee is being charged.",
     "cancelUnknown": "The app could not find out whether the reservation was cancelled. Look at it again once you are online.",
-    "notCancelled": "The reservation is still open, so it was probably not cancelled."
+    "notCancelled": "The reservation is still open, so it was probably not cancelled.",
+    "portBusyNow": "Busy right now, but you can reserve it for the time you chose.",
+    "portNeedsLaterStart": "Busy right now. Choose a later start to reserve it."
   },
   "account": {
     "title": "Account",

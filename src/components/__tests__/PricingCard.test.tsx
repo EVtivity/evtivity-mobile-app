@@ -3,14 +3,18 @@
 
 // The ui barrel pulls in reanimated (no native worklets under jest). Load only
 // the primitives this component renders.
-jest.mock('@/components/icons', () => ({ Clock: () => null }));
+jest.mock('@/components/icons', () => ({
+  ChevronDown: () => null,
+  ChevronRight: () => null,
+  Clock: () => null,
+}));
 jest.mock('@/components/ui', () => ({
   Card: jest.requireActual('@/components/ui/Card').Card,
   Text: jest.requireActual('@/components/ui/Text').Text,
 }));
 
 import React from 'react';
-import { render, screen } from '@testing-library/react-native';
+import { fireEvent, render, screen } from '@testing-library/react-native';
 import { initTestI18n } from '@/test-utils/i18n';
 import { PricingCard } from '@/components/PricingCard';
 import type { PricingInfo } from '@/features/charge';
@@ -72,7 +76,7 @@ describe('PricingCard', () => {
     );
     const texts = [
       'Prices',
-      '01:45–05:00',
+      '1:45 AM–5:00 AM',
       'Energy',
       '€0.2152/kWh',
       'Charging time',
@@ -81,14 +85,19 @@ describe('PricingCard', () => {
       '€0.10/min',
       'Reservation fee',
       '€0.02/min',
-      'Prices at Other Times',
-      'DC, Sat, Sun all day',
-      'All other times',
+      'Show all prices (2 more periods)',
       'The price at the start applies to the whole session.',
       'Times are local time in Berlin',
       '€50.00 is held on your credit card at the start. You pay the prices shown, the rest is released.',
     ];
     for (const text of texts) expect(screen.getAllByText(text).length).toBeGreaterThan(0);
+    // The other periods, one line each, are closed at first.
+    expect(screen.queryByText('All other times')).toBeNull();
+    await fireEvent.press(screen.getByTestId('pricing-show-all'));
+    expect(screen.getByText('DC, Sat, Sun all day')).toBeTruthy();
+    expect(screen.getByText('€0.40/kWh, idle €0.10/min')).toBeTruthy();
+    expect(screen.getByText('All other times')).toBeTruthy();
+    expect(screen.getByText('Show fewer prices')).toBeTruthy();
     // Each explanation stands once, under the first price it explains.
     expect(
       screen.getAllByText(
@@ -96,6 +105,63 @@ describe('PricingCard', () => {
       ),
     ).toHaveLength(1);
     expect(screen.getAllByText('Once per session.')).toHaveLength(1);
+  });
+
+  it('shows what follows and the energy steps at once, and counts only the rest', async () => {
+    const card = (pricePerKwh: string): React.JSX.Element => (
+      <PricingCard
+        pricing={{
+          ...PRICING,
+          pricePerKwh,
+          timezone: 'America/New_York',
+          nextPrices: [
+            {
+              ...PRICING,
+              pricePerKwh: '0.65',
+              reservationFeePerMinute: '0.02',
+              chargingKind: null,
+              startsAt: '2026-12-24T22:00:00Z',
+            },
+          ],
+          otherPrices: [
+            {
+              ...PRICING,
+              pricePerKwh: '0.65',
+              restrictions: { timeRange: { startTime: '17:00', endTime: '21:00' } },
+              chargingKind: null,
+              isNext: true,
+            },
+            {
+              ...PRICING,
+              pricePerKwh: '0.75',
+              pricePerSession: null,
+              restrictions: { energyThresholdKwh: 100 },
+              chargingKind: null,
+            },
+            {
+              ...PRICING,
+              restrictions: { daysOfWeek: [1, 2, 3, 4, 5] },
+              chargingKind: null,
+            },
+          ],
+        }}
+        priceDisplay="net"
+        showReservationFee
+      />
+    );
+    await render(card('0.50'));
+    expect(screen.getByText('From 5:00 PM')).toBeTruthy();
+    expect(screen.getByText('€0.65/kWh, start €1.00, reservation €0.02/min')).toBeTruthy();
+    expect(screen.getByText('Above 100 kWh')).toBeTruthy();
+    expect(screen.getByText('€0.75/kWh')).toBeTruthy();
+    expect(screen.getByText('Times are local time in New York')).toBeTruthy();
+    expect(screen.getByText('Show all prices (1 more period)')).toBeTruthy();
+
+    // What the driver opened stays open when the prices are read again.
+    await fireEvent.press(screen.getByTestId('pricing-show-all'));
+    await screen.rerender(card('0.55'));
+    expect(screen.getByText('€0.55/kWh')).toBeTruthy();
+    expect(screen.getByText('Mon–Fri all day')).toBeTruthy();
   });
 
   it('says that the price can change while the session charges', async () => {

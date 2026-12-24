@@ -324,13 +324,21 @@
       "idleAtOnce": "充電結束後，如車輛仍插著纜線則立即開始計費。",
       "idleAndTime": "這些分鐘內充電時長費用繼續計算。",
       "reservationHint": "僅限預約：從預約開始計算，直到您開始充電或預約到期。",
-      "otherTimes": "其他時段的價格",
       "allOtherTimes": "其他所有時段",
       "fixedAtStart": "開始時的價格適用於整個工作階段。",
       "unavailable": "無法載入價格。",
       "idleAfter_one": "充電結束 {{count}} 分鐘後，如車輛仍插著纜線則開始計費。",
       "charging": "充電",
-      "holdUnavailable": "啟動時在您的信用卡上預先授權的金額也無法得知。"
+      "holdUnavailable": "啟動時在您的信用卡上預先授權的金額也無法得知。",
+      "from": "{{time}} 起",
+      "showAll_one": "顯示全部價格（另有 {{count}} 個時段）",
+      "showAll_other": "顯示全部價格（另有 {{count}} 個時段）",
+      "showFewer": "收合部分價格",
+      "short": {
+        "session": "啟動 {{price}}",
+        "idle": "閒置 {{price}}",
+        "reservation": "預約 {{price}}"
+      }
     },
     "freeVendTitle": "本充電站免費充電",
     "freeVendBody": "營運商在此不收取費用。",
@@ -441,7 +449,9 @@
     "madeBefore": "您的第一次操作已成功預約，未建立第二筆預約。",
     "cancelledFeePending": "預約已取消。正在扣取取消費用。",
     "cancelUnknown": "應用程式無法確認預約是否已取消。恢復連線後請再次查看。",
-    "notCancelled": "預約仍然有效，因此可能未取消。"
+    "notCancelled": "預約仍然有效，因此可能未取消。",
+    "portBusyNow": "目前使用中，但您可以為所選時間預約。",
+    "portNeedsLaterStart": "目前使用中。請選擇更晚的開始時間進行預約。"
   },
   "account": {
     "title": "帳戶",

@@ -95,6 +95,8 @@ export interface StationDetail {
   timezone?: string | null;
   // Opening hours in the operator's own words (absent from older servers).
   hoursOfOperation?: string | null;
+  // The whole charger cannot charge: disabled, a firmware install or a fault (absent from older servers).
+  stationUnavailable?: boolean;
   maintenance: { active: boolean; plannedEndAt?: string | null; message?: string | null } | null;
 }
 
@@ -165,6 +167,8 @@ export interface PricingInfo extends PriceParts {
   priceChangesDuringSession?: boolean;
   // The prices of other times that differ, the most specific first.
   otherPrices?: OtherPrice[];
+  // The prices that follow these within the next hours.
+  nextPrices?: NextPrice[];
   // What the start holds on the credit card, null when nothing is held.
   holdCents?: number | null;
 }
@@ -172,6 +176,13 @@ export interface PricingInfo extends PriceParts {
 export interface OtherPrice extends PriceParts {
   /** Null: every time the other prices do not name. */
   restrictions: TariffRestrictions | null;
+  chargingKind: 'ac' | 'dc' | null;
+  /** True for prices `nextPrices` lists too. */
+  isNext?: boolean;
+}
+
+export interface NextPrice extends PriceParts {
+  startsAt: string;
   chargingKind: 'ac' | 'dc' | null;
 }
 

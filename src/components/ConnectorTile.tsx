@@ -36,6 +36,8 @@ interface ConnectorTileProps {
   disabled?: boolean;
   onPress: () => void;
   testID?: string;
+  /** One more sentence of the screen about the port. */
+  note?: string | null;
 }
 
 const CHARGING: ConnectorStatus[] = ['charging', 'discharging'];
@@ -58,6 +60,7 @@ export function ConnectorTile({
   disabled: disabledProp,
   onPress,
   testID,
+  note = null,
 }: ConnectorTileProps): React.JSX.Element {
   const { t } = useTranslation();
   const surfaceVars = useSurfaceTextVars();
@@ -81,6 +84,7 @@ export function ConnectorTile({
       accessibilityLabel={[
         t('charge.connectorPort', { id: port }),
         t(`connectorStatus.${status}`, { defaultValue: connectorStatusLabel(status) }),
+        ...(note != null ? [note] : []),
         ...lines.map((c) => typeLabel(c.connectorType)),
       ].join(', ')}
       accessibilityState={{ selected, disabled }}
@@ -96,6 +100,7 @@ export function ConnectorTile({
         <StatusBadge status={status} />
         {selected ? <Zap size={16} color={hsl('primary')} /> : null}
       </View>
+      {note != null ? <Text className="text-xs">{note}</Text> : null}
       <View className="gap-1.5">
         {lines.length === 0 ? <Text variant="label">{typeLabel(null)}</Text> : null}
         {lines.map((c, index) => {

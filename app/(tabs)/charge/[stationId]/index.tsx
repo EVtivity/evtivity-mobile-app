@@ -158,6 +158,7 @@ export default function StationDetailScreen(): React.JSX.Element {
     const opts = {
       isOnline: data.isOnline,
       maintenanceActive: data.maintenance?.active === true,
+      stationUnavailable: data.stationUnavailable,
     };
     const startableOn = (evse: StationEvse): SelectedConnector | null => {
       if (!isEvseSelectable(evse, opts)) return null;
@@ -366,6 +367,7 @@ export default function StationDetailScreen(): React.JSX.Element {
     const selectable = isEvseSelectable(evse, {
       isOnline: data.isOnline,
       maintenanceActive,
+      stationUnavailable: data.stationUnavailable,
     });
     const isSelected =
       selected?.evseId === evse.evseId && selected.connector.connectorId === connector.connectorId;
@@ -492,6 +494,55 @@ export default function StationDetailScreen(): React.JSX.Element {
         </Card>
       ) : null}
 
+      {/* The port, what it costs, who pays, then the start: the order of the portal. */}
+      {hasActiveSession ? (
+        <Card className="items-center gap-3 border-warning">
+          <AlertTriangle size={28} color={hsl('warningText')} />
+          <Text className="text-center text-sm text-foreground">
+            {t('charge.activeSessionWarning')}
+          </Text>
+          {otherActiveSession != null ? (
+            <Button
+              title={t('charge.viewActiveSession')}
+              variant="outline"
+              onPress={() =>
+                router.push({
+                  pathname: '/session/[id]',
+                  params: { id: otherActiveSession.id },
+                })
+              }
+            />
+          ) : null}
+        </Card>
+      ) : (
+        <>
+          {!focused || selected == null ? (
+            <Text className="text-sm text-muted-foreground">{t('charge.selectConnector')}</Text>
+          ) : null}
+          {groups == null ? (
+            <View className="flex-row flex-wrap gap-3">{shownEvses.map(renderTile)}</View>
+          ) : (
+            groups.map((group) => (
+              <View key={group.key} testID={`station-unit-group-${group.key}`} className="gap-2">
+                <Text weight="semibold" className="text-base text-foreground">
+                  {group.name ?? data.stationId}
+                </Text>
+                <View className="flex-row flex-wrap gap-3">{group.evses.map(renderTile)}</View>
+              </View>
+            ))
+          )}
+
+          {focused ? (
+            <Button
+              testID="station-show-all-connectors"
+              title={t('charge.showAllConnectors', { total: chargerEvseList.length })}
+              variant="ghost"
+              onPress={() => setShowAllFor(evseId ?? '')}
+            />
+          ) : null}
+        </>
+      )}
+
       {/* Not rendered until the price display is known, so prices are not
           shown one way and then switched. */}
       {pricing.data != null && priceDisplay != null ? (
@@ -558,52 +609,8 @@ export default function StationDetailScreen(): React.JSX.Element {
         </Card>
       ) : null}
 
-      {hasActiveSession ? (
-        <Card className="items-center gap-3 border-warning">
-          <AlertTriangle size={28} color={hsl('warningText')} />
-          <Text className="text-center text-sm text-foreground">
-            {t('charge.activeSessionWarning')}
-          </Text>
-          {otherActiveSession != null ? (
-            <Button
-              title={t('charge.viewActiveSession')}
-              variant="outline"
-              onPress={() =>
-                router.push({
-                  pathname: '/session/[id]',
-                  params: { id: otherActiveSession.id },
-                })
-              }
-            />
-          ) : null}
-        </Card>
-      ) : (
+      {hasActiveSession ? null : (
         <>
-          {!focused || selected == null ? (
-            <Text className="text-sm text-muted-foreground">{t('charge.selectConnector')}</Text>
-          ) : null}
-          {groups == null ? (
-            <View className="flex-row flex-wrap gap-3">{shownEvses.map(renderTile)}</View>
-          ) : (
-            groups.map((group) => (
-              <View key={group.key} testID={`station-unit-group-${group.key}`} className="gap-2">
-                <Text weight="semibold" className="text-base text-foreground">
-                  {group.name ?? data.stationId}
-                </Text>
-                <View className="flex-row flex-wrap gap-3">{group.evses.map(renderTile)}</View>
-              </View>
-            ))
-          )}
-
-          {focused ? (
-            <Button
-              testID="station-show-all-connectors"
-              title={t('charge.showAllConnectors', { total: chargerEvseList.length })}
-              variant="ghost"
-              onPress={() => setShowAllFor(evseId ?? '')}
-            />
-          ) : null}
-
           {lostAnswer ? (
             <Text
               testID="station-start-checking"
@@ -617,7 +624,12 @@ export default function StationDetailScreen(): React.JSX.Element {
             testID="station-start"
             title={starting ? t('charge.starting') : t('charge.start')}
             loading={starting}
-            disabled={selected == null || maintenanceActive || !data.isOnline}
+            disabled={
+              selected == null ||
+              maintenanceActive ||
+              !data.isOnline ||
+              data.stationUnavailable === true
+            }
             onPress={() => void onStart()}
           />
         </>

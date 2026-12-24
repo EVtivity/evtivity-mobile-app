@@ -38,6 +38,20 @@ export interface SelectableEvse {
   // The signed-in driver holds that reservation. The API never returns the
   // holder's driver id.
   reservedByMe: boolean;
+  // When that reservation ends.
+  reservationExpiresAt?: string | null;
+}
+
+/** What the whole charger allows. */
+export interface ChargerState {
+  isOnline: boolean;
+  maintenanceActive: boolean;
+  /** Disabled, a firmware install or a fault (older servers do not say). */
+  stationUnavailable?: boolean | undefined;
+}
+
+function chargerUsable(charger: ChargerState): boolean {
+  return charger.isOnline && !charger.maintenanceActive && charger.stationUnavailable !== true;
 }
 
 // Whether the driver can start on an EVSE. Online, a startable connector, and not
@@ -45,24 +59,41 @@ export interface SelectableEvse {
 // status the moment the holder plugs in, so without the reserved-by-other gate
 // any driver could start against the holder's plug). Kept identical to the web
 // portal's isEvseSelectable so both clients gate selection the same way.
-export function isEvseSelectable(
-  evse: SelectableEvse,
-  opts: { isOnline: boolean; maintenanceActive: boolean },
-): boolean {
-  if (opts.maintenanceActive || !opts.isOnline) return false;
+export function isEvseSelectable(evse: SelectableEvse, charger: ChargerState): boolean {
+  if (!chargerUsable(charger)) return false;
   const connectorStatus = evse.connectors[0]?.status ?? 'unavailable';
   const reservedByOther = evse.reserved && !evse.reservedByMe;
   return !reservedByOther && (isStartable(connectorStatus) || evse.reservedByMe);
 }
 
-// Whether the driver can reserve an EVSE of an online charger. A car on it now
-// may be gone by then. A reservation that holds it now stands in the way only
-// of one for now: for a later time the server knows the reservations of then.
-export function isEvseReservable(
+/** Nobody uses or holds the port now. */
+export function isFreeNow(evse: SelectableEvse): boolean {
+  return !evse.reserved && evse.connectors.every((c) => c.status === 'available');
+}
+
+export type PortReservable = 'yes' | 'busy_now' | 'later_only' | 'no';
+
+/**
+ * Whether the driver can reserve a port for a start, by the rules of the
+ * server: a port that is busy or reserved now only for a start after the
+ * reservation that holds it and at least `busyCheckHours` away. `startsAt` is
+ * null for a reservation for now.
+ */
+export function portReservable(
   evse: SelectableEvse,
-  opts: { isOnline: boolean; maintenanceActive: boolean; now: boolean },
-): boolean {
-  return opts.isOnline && !opts.maintenanceActive && !(opts.now && evse.reserved);
+  charger: ChargerState,
+  start: { startsAt: number | null; now: number; busyCheckHours: number },
+): PortReservable {
+  if (!chargerUsable(charger)) return 'no';
+  if (isFreeNow(evse)) return 'yes';
+  const { startsAt, now, busyCheckHours } = start;
+  if (startsAt == null || startsAt - now < busyCheckHours * 3_600_000) return 'later_only';
+  // A hold whose end is unknown is left to the overlap check of the server.
+  const heldUntil =
+    evse.reserved && evse.reservationExpiresAt != null
+      ? new Date(evse.reservationExpiresAt).getTime()
+      : now;
+  return startsAt < heldUntil ? 'later_only' : 'busy_now';
 }
 
 // Statuses that mean a cable is physically connected. The pre-start flow uses

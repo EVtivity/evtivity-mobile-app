@@ -325,12 +325,20 @@
       "idleAtOnce": "Beginnt mit dem Ladeende, solange das Auto eingesteckt bleibt.",
       "idleAndTime": "Der Preis für die Ladezeit läuft in diesen Minuten weiter.",
       "reservationHint": "Nur mit Reservierung: von ihrem Beginn, bis du lädst oder sie abläuft.",
-      "otherTimes": "Preise zu anderen Zeiten",
       "allOtherTimes": "Alle anderen Zeiten",
       "fixedAtStart": "Der Preis beim Start gilt für den ganzen Ladevorgang.",
       "unavailable": "Die Preise konnten nicht geladen werden.",
       "charging": "Laden",
-      "holdUnavailable": "Auch der Betrag, der beim Start auf deiner Kreditkarte reserviert wird, ist nicht bekannt."
+      "holdUnavailable": "Auch der Betrag, der beim Start auf deiner Kreditkarte reserviert wird, ist nicht bekannt.",
+      "from": "Ab {{time}}",
+      "showAll_one": "Alle Preise zeigen ({{count}} weiterer Zeitraum)",
+      "showAll_other": "Alle Preise zeigen ({{count}} weitere Zeiträume)",
+      "showFewer": "Weniger Preise zeigen",
+      "short": {
+        "session": "Start {{price}}",
+        "idle": "Standgebühr {{price}}",
+        "reservation": "Reservierung {{price}}"
+      }
     },
     "freeVendTitle": "Kostenloses Laden an diesem Standort",
     "freeVendBody": "Der Betreiber berechnet hier nichts.",
@@ -441,7 +449,9 @@
     "madeBefore": "Dein erster Versuch hat die Reservierung bereits gemacht. Es wurde keine zweite gemacht.",
     "cancelledFeePending": "Reservierung storniert. Die Stornogebühr wird gerade abgebucht.",
     "cancelUnknown": "Die App konnte nicht feststellen, ob die Reservierung storniert wurde. Sieh sie dir noch einmal an, sobald du online bist.",
-    "notCancelled": "Die Reservierung ist noch offen, sie wurde also wahrscheinlich nicht storniert."
+    "notCancelled": "Die Reservierung ist noch offen, sie wurde also wahrscheinlich nicht storniert.",
+    "portBusyNow": "Gerade belegt, aber für die gewählte Zeit reservierbar.",
+    "portNeedsLaterStart": "Gerade belegt. Wähle einen späteren Beginn, um ihn zu reservieren."
   },
   "account": {
     "title": "Konto",

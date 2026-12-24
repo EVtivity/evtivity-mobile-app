@@ -325,12 +325,20 @@
       "idleAtOnce": "Empieza al terminar la carga si el vehículo sigue conectado.",
       "idleAndTime": "El precio del tiempo de carga sigue corriendo en esos minutos.",
       "reservationHint": "Solo con reserva: desde su inicio hasta que empieza a cargar o vence.",
-      "otherTimes": "Precios en otros momentos",
       "allOtherTimes": "El resto del tiempo",
       "fixedAtStart": "El precio al inicio se aplica a toda la sesión.",
       "unavailable": "No se pudieron cargar los precios.",
       "charging": "Carga",
-      "holdUnavailable": "Tampoco se conoce el importe que se retiene en su tarjeta de crédito al iniciar."
+      "holdUnavailable": "Tampoco se conoce el importe que se retiene en su tarjeta de crédito al iniciar.",
+      "from": "Desde las {{time}}",
+      "showAll_one": "Ver todos los precios ({{count}} periodo más)",
+      "showAll_other": "Ver todos los precios ({{count}} periodos más)",
+      "showFewer": "Ver menos precios",
+      "short": {
+        "session": "inicio {{price}}",
+        "idle": "inactividad {{price}}",
+        "reservation": "reserva {{price}}"
+      }
     },
     "freeVendTitle": "Carga gratuita en este sitio",
     "freeVendBody": "El operador no cobra nada aquí.",
@@ -441,7 +449,9 @@
     "madeBefore": "Su primer intento sí hizo la reserva. No se hizo una segunda.",
     "cancelledFeePending": "Reserva cancelada. Se está cobrando la tarifa de cancelación.",
     "cancelUnknown": "La aplicación no pudo averiguar si se canceló la reserva. Mírela de nuevo cuando tenga conexión.",
-    "notCancelled": "La reserva sigue abierta, así que probablemente no se canceló."
+    "notCancelled": "La reserva sigue abierta, así que probablemente no se canceló.",
+    "portBusyNow": "Ocupado ahora, pero puede reservarlo para la hora elegida.",
+    "portNeedsLaterStart": "Ocupado ahora. Elija un inicio más tarde para reservarlo."
   },
   "account": {
     "title": "Cuenta",

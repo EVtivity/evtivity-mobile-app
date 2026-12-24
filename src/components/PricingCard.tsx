@@ -2,13 +2,19 @@
 // SPDX-License-Identifier: BUSL-1.1
 
 import React from 'react';
-import { View } from 'react-native';
+import { Pressable, View } from 'react-native';
 import type { TFunction } from 'i18next';
 import { useTranslation } from 'react-i18next';
-import { Clock } from '@/components/icons';
+import { ChevronDown, ChevronRight, Clock } from '@/components/icons';
 import { Card, Text } from '@/components/ui';
 import { hsl } from '@/lib/theme';
-import { formatCurrency, formatFlatPrice, formatNumber, formatUnitPrice } from '@/lib/format';
+import {
+  formatCurrency,
+  formatFlatPrice,
+  formatNumber,
+  formatTime,
+  formatUnitPrice,
+} from '@/lib/format';
 import {
   formatTaxRatePercent,
   priceForDisplay,
@@ -18,7 +24,7 @@ import {
 } from '@/lib/price-display';
 import { localTimeText } from '@/lib/local-time-text';
 import { isTimeRestriction, restrictionLabel } from '@/lib/restrictions';
-import type { PriceParts, PricingInfo } from '@/features/charge';
+import type { OtherPrice, PriceParts, PricingInfo } from '@/features/charge';
 
 type Part = 'charging' | 'energy' | 'time' | 'session' | 'idle' | 'reservation';
 
@@ -154,11 +160,50 @@ function PriceTable({ rows }: { rows: PriceRow[] }): React.JSX.Element {
   );
 }
 
+/** The same parts as one line: "$0.68/kWh, $0.10/min, start $2.50, idle $0.50/min". */
+function compactPrices(rows: PriceRow[], t: TFunction): string {
+  if (rows.length === 0) return t('charge.pricingFree');
+  return rows
+    .map(({ part, value }) =>
+      part === 'session' || part === 'idle' || part === 'reservation'
+        ? t(`charge.price.short.${part}`, { price: value })
+        : value,
+    )
+    .map((text) => text.replace(/ /g, '\u00a0')) // A line breaks between the parts, never inside one.
+    .join(', ');
+}
+
+/** One period: when it applies, and its prices in one line. */
+function Period({
+  label,
+  rows,
+  tax,
+  testID,
+}: {
+  label: string;
+  rows: PriceRow[];
+  tax: string | null;
+  testID?: string;
+}): React.JSX.Element {
+  const { t } = useTranslation();
+  return (
+    <View testID={testID} accessible>
+      <Text className="text-sm text-muted-foreground">{label}</Text>
+      <Text weight="medium" tabular className="text-sm">
+        {compactPrices(rows, t)}
+      </Text>
+      <Note text={tax} />
+    </View>
+  );
+}
+
 /**
  * Everything a driver can be charged at a charger, on the screen where they
- * decide: every part the tariff has, by name, the prices of other times, tax
- * and the hold. The same parts, order and words as PricingDisplay in the
- * driver portal. The prices come from the API, from the resolver that bills
+ * decide. Always open: the prices of now, part by part; the prices that follow
+ * within the next hours; the prices from an energy amount on; tax, the hold and
+ * whether the price can change. The other periods stand behind a button that
+ * names how many there are. The same parts, order and words as PricingDisplay
+ * in the driver portal. The prices come from the API, from the resolver that bills
  * the session; the app only shows them with or without tax as the driver chose.
  */
 export function PricingCard({
@@ -175,6 +220,8 @@ export function PricingCard({
   holdCents?: number | null;
 }): React.JSX.Element {
   const { t } = useTranslation();
+  // Kept while the screen is open, also when the prices are read again.
+  const [open, setOpen] = React.useState(false);
   const format: PriceFormat = {
     currency: pricing.currency,
     basis: resolveTaxBasis(pricing.taxBasis),
@@ -234,7 +281,6 @@ export function PricingCard({
       return row;
     });
   const blockRows = blocks.map((block) => rowsOf(shownPrices(block.prices)));
-  const otherRows = others.map((other) => rowsOf(other));
 
   // Free charging is one line, whatever the kinds are called.
   if (others.length === 0 && blockRows.every((rows) => rows.length === 0)) {
@@ -251,11 +297,35 @@ export function PricingCard({
   }
 
   // One tax note when every price has the same rate, else one under each.
+  const next = pricing.nextPrices ?? [];
+  const isEnergyStep = (other: OtherPrice): boolean =>
+    other.restrictions?.energyThresholdKwh != null;
+  const energySteps = others.filter(isEnergyStep);
+  const periods = others.filter((other) => !isEnergyStep(other) && other.isNext !== true);
   const rates = new Set(
-    [...blocks.map((b) => b.prices), ...others].map((p) => amountOf(p.taxRate)),
+    [...blocks.map((b) => b.prices), ...next, ...others].map((p) => amountOf(p.taxRate)),
   );
   const sharedTax = rates.size === 1;
-  const timed = [...blocks, ...others].some((b) => isTimeRestriction(b.restrictions));
+  const timed =
+    next.length > 0 || [...blocks, ...others].some((b) => isTimeRestriction(b.restrictions));
+  const kindName = (kind: 'ac' | 'dc' | null): string[] =>
+    kind == null ? [] : [t(kind === 'ac' ? 'charge.chargingKindAc' : 'charge.chargingKindDc')];
+  const period = (
+    key: string,
+    prices: PriceParts & { chargingKind: 'ac' | 'dc' | null },
+    when: string,
+    testID?: string,
+  ): React.JSX.Element => (
+    <Period
+      key={key}
+      testID={testID}
+      label={[...kindName(prices.chargingKind), when].join(', ')}
+      rows={priceRows(shownPrices(prices), format, pricing.idleGraceMinutes, t)}
+      tax={sharedTax ? null : taxNote(prices.taxRate, priceDisplay, t)}
+    />
+  );
+  const when = (other: OtherPrice): string =>
+    restrictionLabel(other.restrictions, t) ?? t('charge.price.allOtherTimes');
 
   return (
     <Card testID="pricing" className="gap-3">
@@ -283,34 +353,46 @@ export function PricingCard({
           />
         </View>
       ))}
-      {others.length > 0 ? (
-        <View
-          testID="pricing-other-times"
-          className="gap-2.5 border-t border-muted-foreground/30 pt-2.5"
-        >
-          <Text weight="semibold" className="text-xs">
-            {t('charge.price.otherTimes')}
-          </Text>
-          {others.map((other, index) => (
-            <View key={index} className="gap-1">
-              <Condition
-                label={[
-                  ...(other.chargingKind != null
-                    ? [
-                        t(
-                          other.chargingKind === 'ac'
-                            ? 'charge.chargingKindAc'
-                            : 'charge.chargingKindDc',
-                        ),
-                      ]
-                    : []),
-                  restrictionLabel(other.restrictions, t) ?? t('charge.price.allOtherTimes'),
-                ].join(', ')}
-              />
-              <PriceTable rows={otherRows[index] ?? []} />
-              {sharedTax ? null : <Note text={taxNote(other.taxRate, priceDisplay, t)} />}
+      {next.length + energySteps.length > 0 ? (
+        <View className="gap-2 border-t border-muted-foreground/30 pt-2.5">
+          {next.map((n) =>
+            period(
+              `next-${n.chargingKind ?? 'all'}`,
+              n,
+              t('charge.price.from', { time: formatTime(n.startsAt, pricing.timezone ?? 'UTC') }),
+              'pricing-next',
+            ),
+          )}
+          {energySteps.map((step, index) =>
+            period(`energy-${String(index)}`, step, when(step), 'pricing-energy-step'),
+          )}
+        </View>
+      ) : null}
+      {periods.length > 0 ? (
+        <View className="gap-2">
+          <Pressable
+            testID="pricing-show-all"
+            accessibilityRole="button"
+            accessibilityState={{ expanded: open }}
+            onPress={() => setOpen((v) => !v)}
+            className="min-h-11 flex-row items-center justify-between gap-2 rounded-lg border border-muted-foreground/40 px-3 py-2.5 active:opacity-80"
+          >
+            <Text weight="medium" className="flex-1 text-sm">
+              {open
+                ? t('charge.price.showFewer')
+                : t('charge.price.showAll', { count: periods.length })}
+            </Text>
+            {open ? (
+              <ChevronDown size={16} color={hsl('mutedForeground')} />
+            ) : (
+              <ChevronRight size={16} color={hsl('mutedForeground')} />
+            )}
+          </Pressable>
+          {open ? (
+            <View testID="pricing-other-times" className="gap-2">
+              {periods.map((other, index) => period(String(index), other, when(other)))}
             </View>
-          ))}
+          ) : null}
         </View>
       ) : null}
       <View className="gap-1">
@@ -322,7 +404,7 @@ export function PricingCard({
         ) : null}
         {pricing.priceChangesDuringSession === true ? (
           <Note testID="pricing-changes" text={t('charge.priceChangesDuringSession')} />
-        ) : others.length > 0 ? (
+        ) : others.length + next.length > 0 ? (
           <Note testID="pricing-fixed" text={t('charge.price.fixedAtStart')} />
         ) : null}
         {timed && pricing.timezone != null ? (
