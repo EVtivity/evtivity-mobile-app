@@ -56,7 +56,7 @@ The version is required. The script:
    than the latest stable tag or the latest tag of its channel.
 2. Sets the version in `package.json`, the root entries of `package-lock.json`,
    and `app.config.ts` (`RELEASE_VERSION` and `BUILD_NUMBER`).
-3. Runs typecheck, lint, format check, unit tests, and the release script tests.
+3. Runs typecheck, lint, format check, unit tests, the release script tests, and the permission check.
 4. Commits `release: version X.Y.Z` and tags `vX.Y.Z`. A prerelease commits `release: prepare X.Y.Z` with its base version, so commit messages never name a prerelease channel. The tag and the GitHub release carry the full version.
 5. With `--push`, pushes the commit to its branch (`HEAD:refs/heads/main` or
    `HEAD:refs/heads/next`) and the tag in one atomic push. Git
@@ -111,7 +111,7 @@ Pushing a `v*` tag starts `.github/workflows/tag.yml`:
 | Job              | Does                                                                                      |
 | ---------------- | ----------------------------------------------------------------------------------------- |
 | `prepare`        | Validates the tag and checks the version files match it. Outputs `prerelease`, `channel`. |
-| `test`           | Typecheck, lint, format check, unit tests, release script tests.                          |
+| `test`           | Typecheck, lint, format check, unit tests, release script tests, permissions.             |
 | `build`          | Calls `build.yml`: Android release APK, unsigned iOS archive to verify the project.       |
 | `github-release` | Creates the GitHub release with the APK attached and generated notes.                     |
 
