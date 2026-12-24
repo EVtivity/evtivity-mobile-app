@@ -239,7 +239,9 @@ it('shows a fleet card read-only with its fleet and keeps the controls of own ca
   mockGets([card, fleetCard], {});
   const { screen } = await renderScreen();
   expect(
-    await screen.findByText('Managed by Northgate Buses. Contact your fleet to change this card.'),
+    await screen.findByText(
+      'Managed by Northgate Buses. Contact your fleet to change this RFID card.',
+    ),
   ).toBeTruthy();
   expect(screen.getByTestId('rfid-fleet-FLEET999')).toBeTruthy();
   expect(screen.queryByTestId('rfid-rename-FLEET999')).toBeNull();
@@ -255,7 +257,7 @@ it('names "your fleet" when the fleet name is unknown and says an inactive fleet
   mockGets([{ ...fleetCard, fleetName: null, isActive: false }], {});
   const { screen } = await renderScreen();
   expect(
-    await screen.findByText('Managed by your fleet. Contact your fleet to change this card.'),
+    await screen.findByText('Managed by your fleet. Contact your fleet to change this RFID card.'),
   ).toBeTruthy();
   expect(screen.getByTestId('rfid-status-FLEET999')).toBeTruthy();
   expect(screen.queryByTestId('rfid-switch-FLEET999')).toBeNull();

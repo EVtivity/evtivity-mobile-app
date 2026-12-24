@@ -312,7 +312,7 @@ describe('Delete Account', () => {
       Promise.resolve(path === FACTOR_PROOF ? { challengeId: 41 } : { erasedAt: 'x' }),
     );
     await openDelete();
-    expect(await screen.findByText('We sent a code to your phone.')).toBeTruthy();
+    expect(await screen.findByText('We sent a verification code to your phone.')).toBeTruthy();
     expect(screen.getByText('Text Message Code')).toBeTruthy();
     // Prepared for the deletion: the API refuses a deletion proof prepared for a factor change.
     expect(postsTo(FACTOR_PROOF)).toEqual([
@@ -340,7 +340,9 @@ describe('Delete Account', () => {
       );
     });
     await openDelete();
-    expect(await screen.findByText('We sent a code to your email.')).toBeTruthy();
+    expect(
+      await screen.findByText('We sent a verification code to your email address.'),
+    ).toBeTruthy();
     await fireEvent.changeText(screen.getByTestId('account-delete-code'), '111111');
     await fireEvent.press(screen.getByTestId('account-delete-confirm'));
     expect(await screen.findByText('Invalid verification code')).toBeTruthy();
@@ -348,7 +350,9 @@ describe('Delete Account', () => {
     expect(screen.getByTestId('account-delete-code').props.value).toBe('');
     await fireEvent.changeText(screen.getByTestId('account-delete-code'), '222222');
     await fireEvent.press(screen.getByTestId('account-delete-confirm'));
-    expect(await screen.findByText('Too many failed attempts. Request a new code.')).toBeTruthy();
+    expect(
+      await screen.findByText('Too many failed attempts. Request a new verification code.'),
+    ).toBeTruthy();
     await waitFor(() => expect(postsTo(FACTOR_PROOF)).toHaveLength(2));
   });
 
@@ -358,10 +362,12 @@ describe('Delete Account', () => {
       .mockResolvedValueOnce({ challengeId: 1 })
       .mockRejectedValueOnce(new ApiError(429, { error: 'x', code: 'MFA_RESEND_LIMITED' }));
     await openDelete();
-    await screen.findByText('We sent a code to your email.');
+    await screen.findByText('We sent a verification code to your email address.');
     await fireEvent.press(screen.getByTestId('account-delete-resend'));
     expect(
-      await screen.findByText('Too many codes sent. Wait before you request another one.'),
+      await screen.findByText(
+        'Too many verification codes sent. Wait before you request another one.',
+      ),
     ).toBeTruthy();
   });
 
@@ -369,17 +375,19 @@ describe('Delete Account', () => {
     status = { proofKinds: ['code'], codeMethod: 'email', blockers: [] };
     mockPost.mockRejectedValueOnce(new Error('x'));
     await openDelete();
-    expect(await screen.findByText('Failed to send the code. Try again.')).toBeTruthy();
+    expect(
+      await screen.findByText('The verification code could not be sent. Try again.'),
+    ).toBeTruthy();
   });
 
   it('switching kinds reuses a code sent moments ago', async () => {
     status = { proofKinds: ['code', 'recovery_code'], codeMethod: 'email', blockers: [] };
     mockPost.mockResolvedValue({ challengeId: 3 });
     await openDelete();
-    await screen.findByText('We sent a code to your email.');
+    await screen.findByText('We sent a verification code to your email address.');
     await fireEvent.press(screen.getByTestId('segment-recovery_code'));
     await fireEvent.press(screen.getByTestId('segment-code'));
-    expect(screen.getByText('We sent a code to your email.')).toBeTruthy();
+    expect(screen.getByText('We sent a verification code to your email address.')).toBeTruthy();
     expect(postsTo(FACTOR_PROOF)).toHaveLength(1);
   });
 

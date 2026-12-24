@@ -316,7 +316,7 @@ describe('Session Vehicle ID card', () => {
     await fireEvent.press(screen.getByTestId('session-use-for-plug-in'));
     expect(
       screen.getByText(
-        'The charger sent AA:BB:CC:DD:EE:FF for this session. Save it on your vehicle and turn on Autocharge, and the next time you plug in, charging starts without a card or the app.',
+        'The charger sent AA:BB:CC:DD:EE:FF for this session. Save it on your vehicle and turn on Autocharge, and the next time you plug in, charging starts without an RFID card or the app.',
       ),
     ).toBeTruthy();
     // The first vehicle is preselected once the list loads.

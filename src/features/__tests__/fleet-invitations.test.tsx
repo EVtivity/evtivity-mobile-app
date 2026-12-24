@@ -162,7 +162,7 @@ it('lists the company, fleet, sender, who pays and expiry of each invitation', a
   expect(screen.getByText('Invited by Jane Manager')).toBeTruthy();
   expect(
     screen.getByText(
-      'After joining, your charging is billed to Acme Delivery. You do not need a payment card.',
+      'After joining, your charging is billed to Acme Delivery. You do not need a credit card.',
     ),
   ).toBeTruthy();
   expect(screen.getByText('Expires on Dec 15, 2026')).toBeTruthy();

@@ -215,7 +215,7 @@ it('says why a code was not sent again, with the wait of the reply', async () =>
   await render(<MfaScreen />);
   await fireEvent.press(screen.getByTestId('mfa-resend'));
   expect(
-    await screen.findByText('Too many codes sent. Request another one in 9 min.'),
+    await screen.findByText('Too many verification codes sent. Request another one in 9 min.'),
   ).toBeTruthy();
 });
 

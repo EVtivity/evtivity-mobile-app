@@ -48,3 +48,39 @@ describe('every text', () => {
     expect(own.size).toBe(flat(en).length);
   });
 });
+
+// A card is an RFID card or a credit card, a code a QR code, a verification
+// code or a recovery code: neither word stands alone (owner rule on exact words).
+describe('exact words', () => {
+  const texts = (node: unknown, prefix = ''): [string, string][] =>
+    typeof node === 'string'
+      ? [[prefix, node]]
+      : Object.entries(node as object).flatMap(([k, v]) => texts(v, prefix ? `${prefix}.${k}` : k));
+  // The AI data notices are the texts of the CSMS, word for word.
+  const ours = (locale: unknown): [string, string][] =>
+    texts(locale)
+      .filter(([key]) => !key.startsWith('ai.') && !key.startsWith('support.ai.'))
+      // The name of a value is not read by the driver.
+      .map(([key, text]) => [key, text.replace(/\{\{\w+\}\}/g, '')]);
+
+  const BARE: Record<string, RegExp> = {
+    en: /(?<!RFID |[Cc]redit )\bcards?\b/,
+    de: /(?<!RFID-)\bKarten?\b|\bKartennummer/,
+    es: /\btarjetas?\b(?! RFID| de crédito)/,
+    zh: /(?<!RFID )(?<!信用)(?<!皮)卡/,
+    'zh-TW': /(?<!RFID )(?<!信用)(?<!皮)卡/,
+  };
+
+  it.each(Object.keys(BARE))('names every card in full in %s', (lang) => {
+    const bare = ours(LOCALES[lang]).filter(([, text]) => BARE[lang]?.test(text));
+    expect(bare).toEqual([]);
+  });
+
+  it('names every QR code in full where the driver scans one', () => {
+    const bare = ours(en).filter(
+      ([key, text]) =>
+        key.startsWith('charge.') && /\b(?<!QR )codes?\b/i.test(text) && !/country/.test(text),
+    );
+    expect(bare).toEqual([]);
+  });
+});

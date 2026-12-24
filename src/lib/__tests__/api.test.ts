@@ -300,9 +300,11 @@ describe('apiErrorMessage', () => {
     const limited = (code: string, seconds?: number): string =>
       apiErrorMessage(new ApiError(429, { code }, seconds), localeT('de'));
     expect(limited('RATE_LIMITED', 42)).toBe('Zu viele Anfragen. Versuche es in 42 Sek. erneut.');
-    expect(limited('MFA_LOCKED', 61)).toBe('Zu viele falsche Codes. Versuche es in 2 Min. erneut.');
+    expect(limited('MFA_LOCKED', 61)).toBe(
+      'Zu viele falsche Bestätigungscodes. Versuche es in 2 Min. erneut.',
+    );
     expect(limited('MFA_RESEND_LIMITED', 600)).toBe(
-      'Zu viele Codes gesendet. Fordere in 10 Min. einen weiteren an.',
+      'Zu viele Bestätigungscodes gesendet. Fordere in 10 Min. einen weiteren an.',
     );
     // Without a usable wait: the text without one.
     for (const seconds of [undefined, 0, NaN]) {

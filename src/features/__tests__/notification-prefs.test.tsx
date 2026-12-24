@@ -122,7 +122,7 @@ it(
     expect(screen.queryByTestId('notif-no-channels')).toBeNull();
     expect(
       screen.getByText(
-        'Account and security messages, such as password resets and sign-in codes, are always sent.',
+        'Account and security messages, such as password resets and verification codes, are always sent.',
       ),
     ).toBeTruthy();
   },

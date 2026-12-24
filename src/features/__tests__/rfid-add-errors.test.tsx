@@ -139,7 +139,7 @@ it('explains a card number that is already in use as a vehicle id', async () => 
   await addCard(screen);
   await waitFor(() =>
     expect(mockToast).toHaveBeenCalledWith(
-      'This number is already in use as a vehicle id and cannot be added as a card. Check the card number.',
+      'This number is already in use as a vehicle id and cannot be added as an RFID card. Check the number of the RFID card.',
       'error',
     ),
   );
