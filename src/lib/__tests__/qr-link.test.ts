@@ -217,6 +217,17 @@ describe('systemLinkRoute', () => {
     );
   });
 
+  it.each(['/qr/CS-1000', '/qr/', '/charge/', '/charge/%00'])(
+    'opens the QR link screen for the broken charger link %s, which says so',
+    (path) => {
+      const url = `https://portal.acme.com${path}`;
+      expect(parseChargerLink(url)).toBeNull();
+      expect(systemLinkRoute(url, ['portal.acme.com'])).toBe(
+        `/qr-link?url=${encodeURIComponent(url)}`,
+      );
+    },
+  );
+
   it('keeps every other link as it is', () => {
     expect(systemLinkRoute(QR, ['other.com'])).toBe(QR);
     expect(systemLinkRoute('evtivity://session/1', ['portal.acme.com'])).toBe(

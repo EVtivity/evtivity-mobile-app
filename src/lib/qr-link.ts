@@ -279,15 +279,20 @@ export function stationParams(link: ChargerLink): Record<string, string> {
   return params;
 }
 
+// The paths of charger links on a portal host (the app links of the brand).
+const CHARGER_PATH_RE = /^\/(?:qr|charge)(?:\/|$)/;
+
 /**
  * The internal route a system link opens (`+native-intent`): a charger link on
  * one of the brand's link hosts goes to the QR link screen with the original
- * URL; any other link keeps its path.
+ * URL, a broken one too, where the screen says so; any other link keeps its
+ * path.
  */
 export function systemLinkRoute(path: string, linkDomains: readonly string[]): string {
-  const link = parseChargerLink(path);
-  if (link == null || !linkDomains.map((d) => d.toLowerCase()).includes(link.host)) return path;
-  return `${QR_LINK_ROUTE_PREFIX}${encodeURIComponent(link.url)}`;
+  const url = parseUrl(path);
+  if (url == null || !linkDomains.map((d) => d.toLowerCase()).includes(url.host)) return path;
+  if (parseChargerLink(path) == null && !CHARGER_PATH_RE.test(url.path)) return path;
+  return `${QR_LINK_ROUTE_PREFIX}${encodeURIComponent(url.href)}`;
 }
 
 /**
