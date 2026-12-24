@@ -18,6 +18,8 @@ interface ConfirmOptions {
   cancelText?: string;
   // Red only for what ends or removes something; anything else is green.
   destructive?: boolean;
+  // Something to read, with one button and nothing to decide.
+  notice?: boolean;
 }
 
 type ConfirmFn = (opts: ConfirmOptions) => Promise<boolean>;
@@ -79,13 +81,15 @@ export function ConfirmProvider({ children }: { children: React.ReactNode }): Re
                   <View className="mb-5" />
                 )}
                 <View className="flex-row gap-3">
-                  <View className="flex-1">
-                    <Button
-                      title={opts?.cancelText ?? t('common.cancel')}
-                      variant="secondary"
-                      onPress={() => settle(false)}
-                    />
-                  </View>
+                  {opts?.notice === true ? null : (
+                    <View className="flex-1">
+                      <Button
+                        title={opts?.cancelText ?? t('common.cancel')}
+                        variant="secondary"
+                        onPress={() => settle(false)}
+                      />
+                    </View>
+                  )}
                   <View className="flex-1">
                     <Button
                       title={opts?.confirmText ?? t('common.confirm')}

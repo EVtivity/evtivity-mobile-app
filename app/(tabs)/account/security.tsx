@@ -21,10 +21,11 @@ import {
   useConfirm,
   usePortalNotice,
 } from '@/components/ui';
+import * as LocalAuthentication from 'expo-local-authentication';
 import { PasswordRules } from '@/components/PasswordRules';
 import { hsl } from '@/lib/theme';
 import { useAuth } from '@/lib/auth';
-import { apiErrorMessage, getApiErrorFieldDetails, portalPageUrl } from '@/lib/api';
+import { ApiError, apiErrorMessage, formFieldErrors, portalPageUrl } from '@/lib/api';
 import { driverHoldsFactor, PORTAL_SECURITY_PATH } from '@/lib/mfa';
 import { useBranding } from '@/features/app-info';
 import { validatePassword } from '@/lib/validation';
@@ -95,10 +96,32 @@ export default function SecurityScreen(): React.JSX.Element {
             validatePassword(newPassword, t, policy, weakMissing) ?? t('auth.passwordWeak'),
         });
       } else {
-        setFieldErrors(getApiErrorFieldDetails(err, t));
-        toast.show(apiErrorMessage(err, t), 'error');
+        // At the field it belongs to, else as a message: never both.
+        const wrong = err instanceof ApiError && err.code === 'INVALID_PASSWORD';
+        const details = wrong
+          ? { currentPassword: apiErrorMessage(err, t) }
+          : formFieldErrors(err, t, ['currentPassword', 'newPassword']);
+        if (details != null) setFieldErrors(details);
+        else toast.show(apiErrorMessage(err, t), 'error');
       }
     }
+  };
+
+  // Without a screen lock on the phone the lock would open for everybody.
+  const onToggleBiometric = async (on: boolean): Promise<void> => {
+    if (on) {
+      const level = await LocalAuthentication.getEnrolledLevelAsync();
+      if (level === LocalAuthentication.SecurityLevel.NONE) {
+        await confirm({
+          title: t('account.biometricMissingTitle'),
+          message: t('account.biometricMissing'),
+          confirmText: t('common.ok'),
+          notice: true,
+        });
+        return;
+      }
+    }
+    await setBiometricEnabled(on);
   };
 
   const mfaEnabled = mfa.data?.mfaEnabled ?? false;
@@ -209,7 +232,10 @@ export default function SecurityScreen(): React.JSX.Element {
           testID="security-current-password"
           label={t('auth.password')}
           value={currentPassword}
-          onChangeText={setCurrentPassword}
+          onChangeText={(value) => {
+            setCurrentPassword(value);
+            setFieldErrors({});
+          }}
           secureTextEntry
           autoComplete="current-password"
           error={fieldErrors.currentPassword}
@@ -221,6 +247,7 @@ export default function SecurityScreen(): React.JSX.Element {
           onChangeText={(value) => {
             setNewPassword(value);
             setServerMissing(null);
+            setFieldErrors({});
           }}
           secureTextEntry
           autoComplete="new-password"
@@ -289,10 +316,13 @@ export default function SecurityScreen(): React.JSX.Element {
       <Card className="flex-row items-center justify-between">
         <View className="flex-1 pr-3">
           <Text variant="label">{t('account.biometricLock')}</Text>
+          <Text variant="muted">{t('account.biometricLockHint')}</Text>
         </View>
         <Switch
+          testID="security-biometric"
+          accessibilityLabel={t('account.biometricLock')}
           value={biometricEnabled}
-          onValueChange={(v) => void setBiometricEnabled(v)}
+          onValueChange={(v) => void onToggleBiometric(v)}
           trackColor={{ true: hsl('primary'), false: hsl('muted') }}
         />
       </Card>

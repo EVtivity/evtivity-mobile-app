@@ -6,7 +6,7 @@ import { View } from 'react-native';
 import * as LocalAuthentication from 'expo-local-authentication';
 import { usePreventScreenCapture } from 'expo-screen-capture';
 import { useTranslation } from 'react-i18next';
-import { Button, ScreenBackground } from '@/components/ui';
+import { Button, ScreenBackground, useToast } from '@/components/ui';
 import { AuthHeader } from '@/components/AuthHeader';
 import { useAuth } from '@/lib/auth';
 import { APP_NAME } from '@/lib/config';
@@ -17,6 +17,8 @@ import { APP_NAME } from '@/lib/config';
 export function BiometricLock(): React.JSX.Element {
   const { t } = useTranslation();
   const unlock = useAuth((s) => s.unlock);
+  const setBiometricEnabled = useAuth((s) => s.setBiometricEnabled);
+  const toast = useToast();
   const logout = useAuth((s) => s.logout);
 
   // Hide session content from the app switcher snapshot while locked.
@@ -25,10 +27,12 @@ export function BiometricLock(): React.JSX.Element {
   const prompt = React.useCallback(async () => {
     const level = await LocalAuthentication.getEnrolledLevelAsync();
     if (level === LocalAuthentication.SecurityLevel.NONE) {
-      // The device has no biometrics and no passcode: there is nothing to
-      // authenticate against, so do not strand the user behind a lock they
-      // cannot satisfy.
+      // The driver removed the screen lock of the phone: there is nothing to
+      // authenticate against, so the app opens, turns its lock off and says so
+      // instead of pretending to be locked.
+      await setBiometricEnabled(false);
       unlock();
+      toast.show(t('account.biometricTurnedOff'), 'error');
       return;
     }
     const result = await LocalAuthentication.authenticateAsync({
@@ -38,7 +42,7 @@ export function BiometricLock(): React.JSX.Element {
       disableDeviceFallback: false,
     });
     if (result.success) unlock();
-  }, [t, unlock]);
+  }, [t, toast, unlock, setBiometricEnabled]);
 
   React.useEffect(() => {
     void prompt();
