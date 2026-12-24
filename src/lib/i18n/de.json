@@ -30,7 +30,8 @@
     "hoursAgo": "vor {{n}} Std.",
     "pageNotFoundTitle": "Seite nicht gefunden",
     "pageNotFoundBody": "Dieser Link führt zu keiner Seite der App.",
-    "goHome": "Zur Startseite"
+    "goHome": "Zur Startseite",
+    "openSettings": "Einstellungen öffnen"
   },
   "auth": {
     "signIn": "Anmelden",
@@ -140,7 +141,8 @@
       "grant": "Zugriff erlauben",
       "invalid": "Dieser QR-Code gehört zu keiner EVtivity-Ladestation.",
       "prompt": "Richte deine Kamera auf den QR-Code der Ladestation",
-      "again": "Erneut scannen"
+      "again": "Erneut scannen",
+      "permissionOff": "Der Kamerazugriff ist ausgeschaltet. Schalte ihn in den Einstellungen deines Telefons ein, um den QR-Code einer Ladestation zu scannen."
     },
     "nearby": "In der Nähe",
     "noResults": "Keine Ladestationen gefunden",
@@ -278,7 +280,13 @@
     },
     "notFoundTitle": "Ladestation nicht gefunden",
     "notFoundBody": "Es gibt keine Ladestation mit der Nummer {{station}}. Vergleiche sie mit der Nummer auf der Ladestation.",
-    "searchCharger": "Ladestation suchen"
+    "searchCharger": "Ladestation suchen",
+    "locationOffTitle": "Standort ist ausgeschaltet",
+    "locationOffBody": "Ohne deinen Standort kann die App keine Ladestationen in deiner Nähe zeigen. Du kannst nach der Nummer der Ladestation oder der Adresse suchen.",
+    "locationOn": "Standort einschalten",
+    "locationNotFoundTitle": "Standort nicht gefunden",
+    "noneNearby": "Im Umkreis von 50 km gibt es keine Ladestation.",
+    "locationFinding": "Standort wird ermittelt"
   },
   "activity": {
     "title": "Aktivität",

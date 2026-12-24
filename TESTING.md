@@ -20,6 +20,14 @@ languages. The codes come from `src/test-utils/api-error-codes.generated.ts`,
 which is generated from the API. A route missing there means the file is older
 than the API: the maintainers regenerate it with every release.
 
+## Permissions
+
+`npm run check:permissions` compares what the app asks the phone for with the
+list in `scripts/check-permissions.mjs`, in the native configuration the plugins
+produce. CI and `scripts/release.sh` run it, and the build workflow checks the
+built Android app (`--apk <file>`) and iOS app (`--plist <Info.plist>`) too. A
+missing permission fails like one that is not on the list.
+
 ## Portal link routing (Android)
 
 `scripts/app-link-device-check.sh [--approve] <package> <link host>` checks an

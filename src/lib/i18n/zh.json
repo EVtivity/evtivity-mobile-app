@@ -30,7 +30,8 @@
     "hoursAgo": "{{n}}小时前",
     "pageNotFoundTitle": "未找到页面",
     "pageNotFoundBody": "此链接未指向应用中的任何页面。",
-    "goHome": "返回首页"
+    "goHome": "返回首页",
+    "openSettings": "打开设置"
   },
   "auth": {
     "signIn": "登录",
@@ -140,7 +141,8 @@
       "grant": "授予权限",
       "invalid": "该二维码不是 EVtivity 充电桩。",
       "prompt": "将相机对准充电桩二维码",
-      "again": "重新扫描"
+      "again": "重新扫描",
+      "permissionOff": "相机权限已关闭。请在手机设置中开启，以扫描充电桩二维码。"
     },
     "nearby": "附近",
     "noResults": "未找到充电桩",
@@ -278,7 +280,13 @@
     },
     "notFoundTitle": "未找到充电桩",
     "notFoundBody": "没有编号为 {{station}} 的充电桩。请与充电桩上的编号核对。",
-    "searchCharger": "搜索充电桩"
+    "searchCharger": "搜索充电桩",
+    "locationOffTitle": "定位已关闭",
+    "locationOffBody": "没有您的位置，应用无法显示附近的充电桩。您仍可按充电桩编号或地址搜索。",
+    "locationOn": "开启定位",
+    "locationNotFoundTitle": "无法获取位置",
+    "noneNearby": "50 公里内没有充电桩。",
+    "locationFinding": "正在获取位置"
   },
   "activity": {
     "title": "记录",

@@ -21,7 +21,7 @@ set -euo pipefail
 #
 # It bumps package.json, the root entries of package-lock.json, and app.config.ts
 # (RELEASE_VERSION and BUILD_NUMBER), runs typecheck, lint, format check, unit
-# tests and release script tests, commits `release: version X.Y.Z` (a
+# tests, release script tests and the permission check, commits `release: version X.Y.Z` (a
 # prerelease commits `release: prepare X.Y.Z`, the base version) and tags the
 # full version. Any failure before the commit restores every file it changed.
 # Pushing the tag starts the tag workflow (.github/workflows/tag.yml).
@@ -163,6 +163,7 @@ run_check "Lint" npm run lint
 run_check "Format check" npm run format:check
 run_check "Unit tests" env CI=true npm test
 run_check "Release script tests" npm run test:release
+run_check "Permissions" npm run check:permissions
 
 # Commit messages never name a prerelease channel: a prerelease commit names
 # its base version, the tag and the GitHub release carry the rest.

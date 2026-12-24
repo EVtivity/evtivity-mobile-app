@@ -30,7 +30,8 @@
     "hoursAgo": "{{n}} h ago",
     "pageNotFoundTitle": "Page Not Found",
     "pageNotFoundBody": "This link does not lead to a page of the app.",
-    "goHome": "Go to Home"
+    "goHome": "Go to Home",
+    "openSettings": "Open Settings"
   },
   "auth": {
     "signIn": "Sign In",
@@ -140,7 +141,8 @@
       "grant": "Grant access",
       "invalid": "That QR code is not an EVtivity charger.",
       "prompt": "Point your camera at the charger QR code",
-      "again": "Scan again"
+      "again": "Scan again",
+      "permissionOff": "Camera access is turned off. Turn it on in the settings of your phone to scan a charger QR code."
     },
     "nearby": "Nearby",
     "noResults": "No chargers found",
@@ -278,7 +280,13 @@
     },
     "notFoundTitle": "Charger Not Found",
     "notFoundBody": "There is no charger with the number {{station}}. Compare it with the number on the charger.",
-    "searchCharger": "Search for a Charger"
+    "searchCharger": "Search for a Charger",
+    "locationOffTitle": "Position Is Off",
+    "locationOffBody": "The app cannot show chargers near you without your position. You can still search by charger number or address.",
+    "locationOn": "Turn On Position",
+    "locationNotFoundTitle": "Position Not Found",
+    "noneNearby": "There is no charger within 50 km.",
+    "locationFinding": "Finding your position"
   },
   "activity": {
     "title": "Activity",

@@ -30,7 +30,8 @@
     "hoursAgo": "{{n}}小時前",
     "pageNotFoundTitle": "找不到頁面",
     "pageNotFoundBody": "此連結未指向應用程式中的任何頁面。",
-    "goHome": "返回首頁"
+    "goHome": "返回首頁",
+    "openSettings": "開啟設定"
   },
   "auth": {
     "signIn": "登入",
@@ -140,7 +141,8 @@
       "grant": "授予權限",
       "invalid": "此 QR Code 不屬於 EVtivity 充電樁。",
       "prompt": "將相機對準充電樁的 QR Code",
-      "again": "重新掃描"
+      "again": "重新掃描",
+      "permissionOff": "相機權限已關閉。請在手機設定中開啟，以掃描充電樁 QR 碼。"
     },
     "nearby": "附近",
     "noResults": "找不到充電樁",
@@ -278,7 +280,13 @@
     },
     "notFoundTitle": "找不到充電樁",
     "notFoundBody": "沒有編號為 {{station}} 的充電樁。請與充電樁上的編號核對。",
-    "searchCharger": "搜尋充電樁"
+    "searchCharger": "搜尋充電樁",
+    "locationOffTitle": "定位已關閉",
+    "locationOffBody": "沒有您的位置，應用程式無法顯示附近的充電樁。您仍可依充電樁編號或地址搜尋。",
+    "locationOn": "開啟定位",
+    "locationNotFoundTitle": "無法取得位置",
+    "noneNearby": "50 公里內沒有充電樁。",
+    "locationFinding": "正在取得位置"
   },
   "activity": {
     "title": "紀錄",

@@ -11,6 +11,9 @@ const BLOCKED_PERMISSIONS = [
   'android.permission.SYSTEM_ALERT_WINDOW',
   'android.permission.WRITE_EXTERNAL_STORAGE',
   'android.permission.READ_EXTERNAL_STORAGE',
+  // expo-screen-capture asks for all photos to notice screenshots on Android 13.
+  // The app only prevents them, and the avatar comes from the system photo picker.
+  'android.permission.READ_MEDIA_IMAGES',
 ];
 
 // Harden the generated AndroidManifest: disable app-data backup so session

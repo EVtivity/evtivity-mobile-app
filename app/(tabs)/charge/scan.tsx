@@ -2,7 +2,7 @@
 // SPDX-License-Identifier: BUSL-1.1
 
 import React from 'react';
-import { View, Pressable } from 'react-native';
+import { Linking, View, Pressable } from 'react-native';
 import { SafeAreaView } from 'react-native-safe-area-context';
 import { useRouter } from 'expo-router';
 import { useTranslation } from 'react-i18next';
@@ -61,9 +61,22 @@ export default function ScanScreen(): React.JSX.Element {
           {t('charge.scan.permissionTitle')}
         </Text>
         <Text className="text-center text-sm text-muted-foreground">
-          {t('charge.scan.permissionBody')}
+          {t(permission.canAskAgain ? 'charge.scan.permissionBody' : 'charge.scan.permissionOff')}
         </Text>
-        <Button title={t('charge.scan.grant')} onPress={() => void requestPermission()} />
+        {/* After a second no the system asks no more: only the settings help. */}
+        {permission.canAskAgain ? (
+          <Button
+            testID="scan-grant"
+            title={t('charge.scan.grant')}
+            onPress={() => void requestPermission()}
+          />
+        ) : (
+          <Button
+            testID="scan-settings"
+            title={t('common.openSettings')}
+            onPress={() => void Linking.openSettings()}
+          />
+        )}
         <Button title={t('common.back')} variant="outline" onPress={() => router.back()} />
       </SafeAreaView>
     );

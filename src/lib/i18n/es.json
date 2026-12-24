@@ -30,7 +30,8 @@
     "hoursAgo": "hace {{n}} h",
     "pageNotFoundTitle": "Página no encontrada",
     "pageNotFoundBody": "Este enlace no lleva a ninguna página de la aplicación.",
-    "goHome": "Ir al inicio"
+    "goHome": "Ir al inicio",
+    "openSettings": "Abrir ajustes"
   },
   "auth": {
     "signIn": "Iniciar sesión",
@@ -140,7 +141,8 @@
       "grant": "Permitir acceso",
       "invalid": "Ese código QR no es de un cargador EVtivity.",
       "prompt": "Apunte la cámara al código QR del cargador",
-      "again": "Escanear de nuevo"
+      "again": "Escanear de nuevo",
+      "permissionOff": "El acceso a la cámara está desactivado. Actívalo en los ajustes del teléfono para escanear el código QR de un cargador."
     },
     "nearby": "Cerca",
     "noResults": "No se encontraron cargadores",
@@ -278,7 +280,13 @@
     },
     "notFoundTitle": "Cargador no encontrado",
     "notFoundBody": "No hay ningún cargador con el número {{station}}. Compáralo con el número que figura en el cargador.",
-    "searchCharger": "Buscar un cargador"
+    "searchCharger": "Buscar un cargador",
+    "locationOffTitle": "La ubicación está desactivada",
+    "locationOffBody": "Sin tu ubicación, la aplicación no puede mostrar los cargadores cercanos. Puedes buscar por número de cargador o dirección.",
+    "locationOn": "Activar ubicación",
+    "locationNotFoundTitle": "No se encontró tu ubicación",
+    "noneNearby": "No hay ningún cargador en un radio de 50 km.",
+    "locationFinding": "Buscando tu ubicación"
   },
   "activity": {
     "title": "Actividad",

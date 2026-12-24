@@ -96,6 +96,10 @@ jobs:
         working-directory: android
         run: ./gradlew assembleRelease
 
+      # A plugin can take a permission away from the built app or add one.
+      - name: Check the permissions of the built app
+        run: node scripts/check-permissions.mjs --apk android/app/build/outputs/apk/release/app-release.apk
+
       - name: Upload APK
         uses: actions/upload-artifact@v7
         with:
@@ -172,4 +176,11 @@ jobs:
             -destination 'generic/platform=iOS' \
             CODE_SIGNING_ALLOWED=NO \
             CODE_SIGNING_REQUIRED=NO \
+            -derivedDataPath build \
             build
+
+      # Without its text iOS ends the app when it opens the camera.
+      - name: Check the permission texts of the built app
+        run: |
+          APP="$(ls -d ios/build/Build/Products/Release-iphoneos/*.app)"
+          node scripts/check-permissions.mjs --plist "$APP/Info.plist"

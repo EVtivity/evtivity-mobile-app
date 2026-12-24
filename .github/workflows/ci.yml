@@ -63,6 +63,7 @@ jobs:
       - run: npm ci
       - run: npm test
       - run: npm run test:release
+      - run: npm run check:permissions
 
   audit:
     name: Dependency audit
