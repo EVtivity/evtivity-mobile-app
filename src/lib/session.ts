@@ -27,6 +27,9 @@ interface SessionTokens {
 let accessToken: string | null = null;
 let refreshToken: string | null = null;
 let expiresAt = 0;
+// Raised by every sign-in and sign-out. Whatever began before and answers after
+// belongs to a session that is over, and changes nothing.
+let epoch = 0;
 let onLogout: (() => void) | null = null;
 let onRenew: (() => void) | null = null;
 
@@ -48,47 +51,83 @@ const REFRESH_TIMEOUT_MS = 20_000;
 // login in front of the API carries no code and says nothing about the session.
 // 408, 429 and 5xx (503 MFA_POLICY_UNAVAILABLE keeps the refresh token for the
 // next try) are transient and keep it.
-async function isRefusal(res: Response): Promise<boolean> {
-  if (res.status === 401) return true;
-  if (res.status < 400 || res.status >= 500 || res.status === 408 || res.status === 429) {
-    return false;
+function isRefusal(status: number, body: unknown): boolean {
+  if (status === 401) return true;
+  if (status < 400 || status >= 500 || status === 408 || status === 429) return false;
+  return typeof (body as { code?: unknown } | null)?.code === 'string';
+}
+
+async function jsonOf(res: Response): Promise<unknown> {
+  try {
+    return await res.json();
+  } catch {
+    return null;
   }
-  const body = (await res.json()) as { code?: unknown } | null;
-  return typeof body?.code === 'string';
+}
+
+// The keychain is written in the order of the changes, so a renewal that is
+// still being stored never lands after the sign-out that removes it.
+let writes: Promise<unknown> = Promise.resolve();
+
+function write(change: () => Promise<unknown>): Promise<unknown> {
+  writes = writes.then(change, change);
+  return writes;
+}
+
+/** Changes with every sign-in and sign-out. */
+export function sessionEpoch(): number {
+  return epoch;
 }
 
 export async function loadSession(): Promise<boolean> {
+  const mine = epoch;
   const [a, r, e] = await Promise.all([
     SecureStore.getItemAsync(ACCESS_KEY),
     SecureStore.getItemAsync(REFRESH_KEY),
     SecureStore.getItemAsync(EXPIRES_KEY),
   ]);
+  if (epoch !== mine) return refreshToken != null;
   accessToken = a;
   refreshToken = r;
   expiresAt = e != null ? Number(e) : 0;
   return refreshToken != null;
 }
 
-export async function setSession(s: SessionTokens): Promise<void> {
+async function store(s: SessionTokens): Promise<void> {
   accessToken = s.token;
   refreshToken = s.refreshToken;
   expiresAt = Date.now() + s.expiresIn * 1000;
-  await Promise.all([
-    SecureStore.setItemAsync(ACCESS_KEY, s.token, SECURE_STORE_OPTS),
-    SecureStore.setItemAsync(REFRESH_KEY, s.refreshToken, SECURE_STORE_OPTS),
-    SecureStore.setItemAsync(EXPIRES_KEY, String(expiresAt), SECURE_STORE_OPTS),
-  ]);
+  const expires = String(expiresAt);
+  await write(() =>
+    Promise.all([
+      SecureStore.setItemAsync(ACCESS_KEY, s.token, SECURE_STORE_OPTS),
+      SecureStore.setItemAsync(REFRESH_KEY, s.refreshToken, SECURE_STORE_OPTS),
+      SecureStore.setItemAsync(EXPIRES_KEY, expires, SECURE_STORE_OPTS),
+    ]),
+  );
 }
 
+// A sign-in.
+export async function setSession(s: SessionTokens): Promise<void> {
+  epoch += 1;
+  refreshing = null;
+  await store(s);
+}
+
+// A sign-out.
 export async function clearSession(): Promise<void> {
+  epoch += 1;
+  refreshing = null;
   accessToken = null;
   refreshToken = null;
   expiresAt = 0;
-  await Promise.all([
-    SecureStore.deleteItemAsync(ACCESS_KEY),
-    SecureStore.deleteItemAsync(REFRESH_KEY),
-    SecureStore.deleteItemAsync(EXPIRES_KEY),
-  ]);
+  await write(() =>
+    Promise.all([
+      SecureStore.deleteItemAsync(ACCESS_KEY),
+      SecureStore.deleteItemAsync(REFRESH_KEY),
+      SecureStore.deleteItemAsync(EXPIRES_KEY),
+    ]),
+  );
 }
 
 export function getAccessToken(): string | null {
@@ -113,43 +152,56 @@ let refreshing: Promise<boolean> | null = null;
 // a raw fetch (not the API client) so a 401 during refresh cannot recurse.
 export function refreshSession(): Promise<boolean> {
   if (refreshing != null) return refreshing;
-  refreshing = doRefresh().finally(() => {
-    refreshing = null;
+  const renewal = doRefresh().finally(() => {
+    if (refreshing === renewal) refreshing = null;
   });
-  return refreshing;
+  refreshing = renewal;
+  return renewal;
+}
+
+/**
+ * Trades a refresh token for new tokens and stores nothing: 'refused' when the
+ * server ended the session, null when it gave no answer.
+ */
+export async function renewTokens(token: string): Promise<SessionTokens | 'refused' | null> {
+  try {
+    const headers = { ...(await deviceHeaders()), 'Content-Type': 'application/json' };
+    const { ok, status, body } = await fetchWithTimeout(
+      `${API_BASE_URL}/v1/portal/auth/refresh`,
+      { method: 'POST', headers, body: JSON.stringify({ refreshToken: token }) },
+      REFRESH_TIMEOUT_MS,
+      async (res) => ({
+        ok: res.ok,
+        status: res.status,
+        // A page of a proxy is not JSON.
+        body: await jsonOf(res),
+      }),
+    );
+    if (!ok) return isRefusal(status, body) ? 'refused' : null;
+    const tokens = body as Partial<SessionTokens> | null;
+    // Not the API (a Wi-Fi login page answers everything with 200).
+    if (typeof tokens?.token !== 'string' || typeof tokens.refreshToken !== 'string') return null;
+    return tokens as SessionTokens;
+  } catch {
+    // Network error: only an explicit refusal of the server ends the session.
+    return null;
+  }
 }
 
 async function doRefresh(): Promise<boolean> {
   const current = refreshToken;
+  const mine = epoch;
   if (current == null) return false;
-  try {
-    const res = await fetchWithTimeout(
-      `${API_BASE_URL}/v1/portal/auth/refresh`,
-      {
-        method: 'POST',
-        headers: { ...(await deviceHeaders()), 'Content-Type': 'application/json' },
-        body: JSON.stringify({ refreshToken: current }),
-      },
-      REFRESH_TIMEOUT_MS,
-    );
-    if (!res.ok) {
-      if (await isRefusal(res)) await forceLogout();
-      return false;
-    }
-    const data = (await res.json()) as SessionTokens;
-    // Not the API (a Wi-Fi login page answers everything with 200).
-    if (typeof data.token !== 'string' || typeof data.refreshToken !== 'string') return false;
-    await setSession(data);
-    onRenew?.();
-    return true;
-  } catch {
-    // Network error: keep the session, the caller surfaces the failure. Only an
-    // explicit rejection from the server invalidates the refresh token.
+  const renewed = await renewTokens(current);
+  // The driver signed out, or in again, meanwhile: neither store nor end it.
+  if (renewed == null || epoch !== mine) return false;
+  if (renewed === 'refused') {
+    await clearSession();
+    onLogout?.();
     return false;
   }
-}
-
-async function forceLogout(): Promise<void> {
-  await clearSession();
-  onLogout?.();
+  await store(renewed);
+  if (epoch !== mine) return false;
+  onRenew?.();
+  return true;
 }

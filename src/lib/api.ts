@@ -212,6 +212,9 @@ interface RequestOptions {
   // Pre-auth endpoints (login, register, forgot-password) attach a device
   // attestation token in place of reCAPTCHA when the device supports it.
   attest?: boolean;
+  // The access token of a session the phone has already ended (the goodbye of
+  // a sign-out): sent as it is, never renewed.
+  token?: string;
   signal?: AbortSignal;
 }
 
@@ -246,7 +249,7 @@ function networkError(signal?: AbortSignal): ApiError {
 
 async function request<T>(path: string, opts: RequestOptions = {}): Promise<T> {
   const method = opts.method ?? 'GET';
-  const needsAuth = opts.auth !== false;
+  const needsAuth = opts.auth !== false && opts.token == null;
 
   // Proactively refresh a stale access token before the call rather than
   // eating a guaranteed 401 round-trip.
@@ -258,8 +261,9 @@ async function request<T>(path: string, opts: RequestOptions = {}): Promise<T> {
   // not retry, so this never runs twice.
   const attestHeaders = opts.attest === true ? await getAttestationHeaders() : undefined;
 
-  const send = async (): Promise<Response> => {
+  const send = async (): Promise<{ res: Response; text: string }> => {
     const headers = await baseHeaders(needsAuth);
+    if (opts.token != null) headers.Authorization = `Bearer ${opts.token}`;
     if (attestHeaders != null) Object.assign(headers, attestHeaders);
     if (opts.body !== undefined) headers['Content-Type'] = 'application/json';
     try {
@@ -272,29 +276,24 @@ async function request<T>(path: string, opts: RequestOptions = {}): Promise<T> {
           ...(opts.signal ? { signal: opts.signal } : {}),
         },
         method === 'GET' ? READ_TIMEOUT_MS : WRITE_TIMEOUT_MS,
+        async (reply) => ({ res: reply, text: reply.status === 204 ? '' : await reply.text() }),
       );
     } catch {
       throw networkError(opts.signal);
     }
   };
 
-  let res = await send();
+  let { res, text } = await send();
 
   // One reactive refresh-and-retry on 401 for authenticated calls.
   if (res.status === 401 && needsAuth && hasSession()) {
     const refreshed = await refreshSession();
-    if (refreshed) res = await send();
+    if (refreshed) ({ res, text } = await send());
     // The renewal got no answer, so nobody refused the session: this is a lost
     // connection, not a 401.
     else if (hasSession()) throw networkError();
   }
 
-  if (res.status === 204) {
-    reportContact();
-    return undefined as T;
-  }
-
-  const text = await res.text();
   const data = text.length > 0 ? safeJson(text) : undefined;
 
   if (!res.ok) {
@@ -334,17 +333,18 @@ export const api = {
   post: <T>(
     path: string,
     body?: unknown,
-    opts?: { auth?: boolean; attest?: boolean },
+    opts?: { auth?: boolean; attest?: boolean; token?: string },
   ): Promise<T> =>
     request<T>(path, {
       method: 'POST',
       body,
       ...(opts?.auth === false ? { auth: false } : {}),
       ...(opts?.attest === true ? { attest: true } : {}),
+      ...(opts?.token != null ? { token: opts.token } : {}),
     }),
   patch: <T>(path: string, body?: unknown): Promise<T> =>
     request<T>(path, { method: 'PATCH', body }),
   put: <T>(path: string, body?: unknown): Promise<T> => request<T>(path, { method: 'PUT', body }),
-  del: <T>(path: string, body?: unknown): Promise<T> =>
-    request<T>(path, { method: 'DELETE', body }),
+  del: <T>(path: string, body?: unknown, opts?: { token: string }): Promise<T> =>
+    request<T>(path, { method: 'DELETE', body, ...opts }),
 };

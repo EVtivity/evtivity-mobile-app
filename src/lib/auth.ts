@@ -9,12 +9,20 @@ import {
   loadSession,
   setSession,
   clearSession,
-  hasSession,
+  getAccessToken,
   getRefreshToken,
+  isAccessTokenStale,
+  renewTokens,
+  sessionEpoch,
   setOnLogout,
   setOnRenew,
 } from './session';
-import { forgetPushRegistration, registerPushToken, unregisterPushToken } from './push';
+import {
+  forgetPushRegistration,
+  registerPushToken,
+  takePushRegistration,
+  unregisterPushToken,
+} from './push';
 import { queryClient } from './query';
 import { sweepAccountDataFiles } from './account-data';
 import type { AuthSuccess, Driver, LoginResult } from './types';
@@ -83,15 +91,10 @@ interface AuthState {
   setMfaPending: (pending: MfaPending | null) => void;
 }
 
-// Counts sign-ins and sign-outs, so a slow profile reply of the session before
-// never lands in the next one.
-let sessionEpoch = 0;
-
 // A new sign-in. The API deletes a driver's push tokens whenever it ends the
 // driver's sessions, so forget the registered token: the root layout registers
 // it again once the store is authenticated.
 async function applySession(success: AuthSuccess): Promise<void> {
-  sessionEpoch += 1;
   await setSession({
     token: success.token,
     refreshToken: success.refreshToken,
@@ -110,6 +113,30 @@ async function applySession(success: AuthSuccess): Promise<void> {
 // not registered. The API upserts the token, so the repeat is harmless.
 function reRegisterPushAfterRenewal(): void {
   void registerPushToken({ force: true, askPermission: false }).catch(() => undefined);
+}
+
+// Tells the server about a sign-out, with the tokens the phone no longer has.
+// Best effort: the refresh token expires by itself. The push token goes before
+// the logout, which ends the access token.
+async function endServerSession(
+  accessToken: string | null,
+  refreshToken: string | null,
+  stale: boolean,
+): Promise<void> {
+  if (refreshToken == null) return;
+  const pushToken = await takePushRegistration().catch(() => null);
+  let tokens = { token: accessToken ?? '', refreshToken };
+  if (stale) {
+    const renewed = await renewTokens(refreshToken);
+    if (renewed == null || renewed === 'refused') return;
+    tokens = renewed;
+  }
+  if (pushToken != null) {
+    await unregisterPushToken(pushToken, tokens.token).catch(() => undefined);
+  }
+  await api
+    .post('/v1/portal/auth/logout', { refreshToken: tokens.refreshToken }, { token: tokens.token })
+    .catch(() => undefined);
 }
 
 // The profile and the legal state after a sign-in or on demand. A failed read
@@ -136,7 +163,6 @@ export const useAuth = create<AuthState>((set, get) => ({
     // A data export left by an app killed while sharing goes at launch.
     sweepAccountDataFiles();
     setOnLogout(() => {
-      sessionEpoch += 1;
       set({ status: 'unauthenticated', driver: null, locked: false, legal: 'clear' });
       // The server ended the session: drop the cached driver queries too.
       queryClient.clear();
@@ -170,7 +196,8 @@ export const useAuth = create<AuthState>((set, get) => ({
   },
 
   loadProfile: async () => {
-    const epoch = sessionEpoch;
+    // A slow reply of the session before never lands in the next one.
+    const epoch = sessionEpoch();
     // The first answer of this start opens the app, behind the biometric lock.
     const opened = (): Pick<AuthState, 'status' | 'locked'> => {
       const { status, locked, biometricEnabled } = get();
@@ -181,9 +208,9 @@ export const useAuth = create<AuthState>((set, get) => ({
     };
     try {
       const driver = await api.get<Driver>('/v1/portal/auth/me');
-      if (epoch === sessionEpoch) set({ ...opened(), driver, legal: legalGateFromMe(driver) });
+      if (epoch === sessionEpoch()) set({ ...opened(), driver, legal: legalGateFromMe(driver) });
     } catch (err) {
-      if (epoch !== sessionEpoch) return;
+      if (epoch !== sessionEpoch()) return;
       // The session is fine but the legal documents cannot be checked: keep it
       // and show the retry instead of signing the driver out.
       if (isLegalUnavailable(err)) {
@@ -241,26 +268,8 @@ export const useAuth = create<AuthState>((set, get) => ({
   },
 
   logout: async () => {
-    const refreshToken = getRefreshToken();
-    try {
-      await unregisterPushToken();
-    } catch {
-      // Best effort: a failed push unregister must not block logout. Forget the
-      // local registration anyway, so the next sign-in registers again.
-      try {
-        await forgetPushRegistration();
-      } catch {
-        // The keychain is unavailable: the next sign-in forgets it too.
-      }
-    }
-    if (hasSession()) {
-      try {
-        await api.post('/v1/portal/auth/logout', refreshToken != null ? { refreshToken } : {});
-      } catch {
-        // Logout is local-authoritative: clear regardless of the server result.
-      }
-    }
-    sessionEpoch += 1;
+    // The phone signs out at once. The server hears about it when it can.
+    void endServerSession(getAccessToken(), getRefreshToken(), isAccessTokenStale());
     await clearSession();
     sweepAccountDataFiles();
     set({
@@ -276,12 +285,13 @@ export const useAuth = create<AuthState>((set, get) => ({
   },
 
   checkLegal: async () => {
+    const epoch = sessionEpoch();
     const me = await readMe();
+    if (epoch !== sessionEpoch()) return;
     set((s) => ({ legal: me.legal, driver: me.driver ?? s.driver }));
   },
 
   endLocalSession: async () => {
-    sessionEpoch += 1;
     await clearSession();
     sweepAccountDataFiles();
     try {

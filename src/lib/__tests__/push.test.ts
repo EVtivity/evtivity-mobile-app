@@ -26,7 +26,12 @@ import { Platform } from 'react-native';
 import * as Notifications from 'expo-notifications';
 import Constants from 'expo-constants';
 import * as SecureStore from 'expo-secure-store';
-import { forgetPushRegistration, registerPushToken, unregisterPushToken } from '@/lib/push';
+import {
+  forgetPushRegistration,
+  registerPushToken,
+  takePushRegistration,
+  unregisterPushToken,
+} from '@/lib/push';
 
 const notif = Notifications as jest.Mocked<typeof Notifications>;
 const store = SecureStore as jest.Mocked<typeof SecureStore>;
@@ -144,26 +149,25 @@ describe('forgetPushRegistration', () => {
   });
 });
 
-describe('unregisterPushToken', () => {
-  it('removes the stored token server-side and locally', async () => {
+describe('a sign-out', () => {
+  it('takes the registered token and forgets it locally at once', async () => {
     store.getItemAsync.mockResolvedValue('ExpoToken[x]');
-    await unregisterPushToken();
+    await expect(takePushRegistration()).resolves.toBe('ExpoToken[x]');
+    expect(store.deleteItemAsync).toHaveBeenCalledWith('ev_push_token');
+  });
+
+  it('has nothing to remove when no token is stored', async () => {
+    store.getItemAsync.mockResolvedValue(null);
+    await expect(takePushRegistration()).resolves.toBeNull();
+    expect(store.deleteItemAsync).not.toHaveBeenCalled();
+  });
+
+  it('removes the token on the server with the access token of the ended session', async () => {
+    await unregisterPushToken('ExpoToken[x]', 'access');
     expect(apiMock.del).toHaveBeenCalledWith(
       '/v1/portal/notifications/push-token?token=ExpoToken%5Bx%5D',
+      undefined,
+      { token: 'access' },
     );
-    expect(store.deleteItemAsync).toHaveBeenCalledWith('ev_push_token');
-  });
-
-  it('does nothing when no token is stored', async () => {
-    store.getItemAsync.mockResolvedValue(null);
-    await unregisterPushToken();
-    expect(apiMock.del).not.toHaveBeenCalled();
-  });
-
-  it('forgets the local registration when the server call fails, and still throws', async () => {
-    store.getItemAsync.mockResolvedValue('ExpoToken[x]');
-    apiMock.del.mockRejectedValueOnce(new Error('403'));
-    await expect(unregisterPushToken()).rejects.toThrow('403');
-    expect(store.deleteItemAsync).toHaveBeenCalledWith('ev_push_token');
   });
 });

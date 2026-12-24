@@ -223,3 +223,86 @@ describe('refreshSession', () => {
     expect(global.fetch).toHaveBeenCalledTimes(1);
   });
 });
+
+describe('a renewal still under way at a sign-out', () => {
+  const renewed = { token: 'a2', refreshToken: 'r2', expiresIn: 900 };
+
+  /** Starts a renewal of the session r and hands out its answer. */
+  async function renewing(session: ReturnType<typeof load>['session']) {
+    await session.setSession({ token: 'a', refreshToken: 'r', expiresIn: 0 });
+    let answer: (r: unknown) => void = () => undefined;
+    (global.fetch as jest.Mock).mockReturnValueOnce(new Promise((resolve) => (answer = resolve)));
+    const renewal = session.refreshSession();
+    await new Promise((resolve) => setImmediate(resolve));
+    return { renewal, answer };
+  }
+
+  it('never brings the session back', async () => {
+    const { session, store } = load();
+    const onRenew = jest.fn();
+    session.setOnRenew(onRenew);
+    const { renewal, answer } = await renewing(session);
+    await session.clearSession();
+    store.setItemAsync.mockClear();
+    answer(okJson(renewed));
+    await expect(renewal).resolves.toBe(false);
+    expect(session.hasSession()).toBe(false);
+    expect(store.setItemAsync).not.toHaveBeenCalled();
+    expect(onRenew).not.toHaveBeenCalled();
+  });
+
+  it.each([
+    ['the new tokens', okJson(renewed)],
+    ['a refusal', { ok: false, status: 401, json: async () => null } as Response],
+  ])('leaves the next sign-in alone when it brings %s', async (_name, reply) => {
+    const { session } = load();
+    const onLogout = jest.fn();
+    session.setOnLogout(onLogout);
+    const { renewal, answer } = await renewing(session);
+    await session.clearSession();
+    await session.setSession({ token: 'b', refreshToken: 'rb', expiresIn: 0 });
+    // The next session renews on its own, never through the renewal before.
+    (global.fetch as jest.Mock).mockResolvedValueOnce(
+      okJson({ token: 'b2', refreshToken: 'rb2', expiresIn: 900 }),
+    );
+    await expect(session.refreshSession()).resolves.toBe(true);
+    answer(reply);
+    await expect(renewal).resolves.toBe(false);
+    expect(session.getRefreshToken()).toBe('rb2');
+    expect(onLogout).not.toHaveBeenCalled();
+  });
+
+  it('removes what the renewal is just writing to the keychain', async () => {
+    const { session, store } = load();
+    const onRenew = jest.fn();
+    session.setOnRenew(onRenew);
+    const { renewal, answer } = await renewing(session);
+    const order: string[] = [];
+    let written: () => void = () => undefined;
+    const slow = new Promise<void>((resolve) => (written = resolve));
+    store.setItemAsync.mockImplementation(async (key: string) => {
+      await slow;
+      order.push(`set ${key}`);
+    });
+    store.deleteItemAsync.mockImplementation(async (key: string) => {
+      order.push(`delete ${key}`);
+    });
+    answer(okJson(renewed));
+    await new Promise((resolve) => setImmediate(resolve));
+    const signedOut = session.clearSession();
+    expect(session.hasSession()).toBe(false);
+    written();
+    await Promise.all([signedOut, renewal]);
+    expect(order.slice(-3).every((step) => step.startsWith('delete'))).toBe(true);
+    expect(onRenew).not.toHaveBeenCalled();
+  });
+
+  it('ignores the stored tokens when a sign-in came first', async () => {
+    const { session, store } = load();
+    store.getItemAsync.mockResolvedValue('old');
+    const loading = session.loadSession();
+    await session.setSession({ token: 'b', refreshToken: 'rb', expiresIn: 900 });
+    await expect(loading).resolves.toBe(true);
+    expect(session.getRefreshToken()).toBe('rb');
+  });
+});

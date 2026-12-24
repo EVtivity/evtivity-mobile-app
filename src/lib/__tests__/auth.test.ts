@@ -8,22 +8,32 @@ jest.mock('expo-secure-store', () => ({
 }));
 jest.mock('@/lib/api', () => ({
   ApiError: jest.requireActual<typeof import('@/lib/api')>('@/lib/api').ApiError,
-  api: { get: jest.fn(), post: jest.fn() },
+  api: { get: jest.fn(), post: jest.fn(async () => undefined) },
   setOnLegalRequired: jest.fn(),
 }));
 jest.mock('@/lib/device', () => ({
   SECURE_STORE_OPTS: { keychainAccessible: 'when_unlocked_this_device_only' },
 }));
-jest.mock('@/lib/session', () => ({
-  loadSession: jest.fn(),
-  setSession: jest.fn(async () => undefined),
-  clearSession: jest.fn(async () => undefined),
-  hasSession: jest.fn(),
-  getRefreshToken: jest.fn(),
-  setOnLogout: jest.fn(),
-  setOnRenew: jest.fn(),
-}));
+jest.mock('@/lib/session', () => {
+  let epoch = 0;
+  const next = async (): Promise<void> => {
+    epoch += 1;
+  };
+  return {
+    sessionEpoch: () => epoch,
+    isAccessTokenStale: jest.fn(() => false),
+    getAccessToken: jest.fn(() => 'a'),
+    renewTokens: jest.fn(),
+    loadSession: jest.fn(),
+    setSession: jest.fn(next),
+    clearSession: jest.fn(next),
+    getRefreshToken: jest.fn(),
+    setOnLogout: jest.fn(),
+    setOnRenew: jest.fn(),
+  };
+});
 jest.mock('@/lib/push', () => ({
+  takePushRegistration: jest.fn(async () => 'push'),
   unregisterPushToken: jest.fn(async () => undefined),
   registerPushToken: jest.fn(async () => undefined),
   forgetPushRegistration: jest.fn(async () => undefined),
@@ -41,13 +51,15 @@ type SessionMock = {
   loadSession: jest.Mock;
   setSession: jest.Mock;
   clearSession: jest.Mock;
-  hasSession: jest.Mock;
+  isAccessTokenStale: jest.Mock;
+  renewTokens: jest.Mock;
   getRefreshToken: jest.Mock;
   setOnLogout: jest.Mock;
   setOnRenew: jest.Mock;
 };
 type StoreMock = { getItemAsync: jest.Mock; setItemAsync: jest.Mock };
 type PushMock = {
+  takePushRegistration: jest.Mock;
   unregisterPushToken: jest.Mock;
   registerPushToken: jest.Mock;
   forgetPushRegistration: jest.Mock;
@@ -344,38 +356,93 @@ describe('verifyMfa', () => {
 });
 
 describe('logout', () => {
-  it('unregisters push, notifies the server, and clears state', async () => {
+  const settled = (): Promise<void> => new Promise((resolve) => setImmediate(resolve));
+
+  it('removes the push token, then ends the session on the server', async () => {
     const m = load();
     m.session.getRefreshToken.mockReturnValue('r');
-    m.session.hasSession.mockReturnValue(true);
     await m.auth.useAuth.getState().logout();
-    expect(m.push.unregisterPushToken).toHaveBeenCalled();
-    expect(m.api.post).toHaveBeenCalledWith('/v1/portal/auth/logout', { refreshToken: 'r' });
     expect(m.session.clearSession).toHaveBeenCalled();
     expect(m.auth.useAuth.getState().status).toBe('unauthenticated');
     expect(m.queryClient.clear).toHaveBeenCalled();
+    await settled();
+    expect(m.push.unregisterPushToken).toHaveBeenCalledWith('push', 'a');
+    expect(m.api.post).toHaveBeenCalledWith(
+      '/v1/portal/auth/logout',
+      { refreshToken: 'r' },
+      { token: 'a' },
+    );
   });
 
-  it('tolerates push and server failures and still clears state', async () => {
+  it('never waits for the server', async () => {
     const m = load();
-    m.push.unregisterPushToken.mockRejectedValue(new Error('push down'));
-    m.session.getRefreshToken.mockReturnValue(null);
-    m.session.hasSession.mockReturnValue(true);
+    m.session.getRefreshToken.mockReturnValue('r');
+    m.push.unregisterPushToken.mockReturnValue(new Promise(() => undefined));
+    await m.auth.useAuth.getState().logout();
+    expect(m.session.clearSession).toHaveBeenCalled();
+    expect(m.auth.useAuth.getState().status).toBe('unauthenticated');
+  });
+
+  it('tolerates push and server failures', async () => {
+    const m = load();
+    m.session.getRefreshToken.mockReturnValue('r');
+    m.push.takePushRegistration.mockRejectedValue(new Error('keychain'));
     m.api.post.mockRejectedValue(new Error('server down'));
     await m.auth.useAuth.getState().logout();
-    expect(m.api.post).toHaveBeenCalledWith('/v1/portal/auth/logout', {});
-    expect(m.auth.useAuth.getState().status).toBe('unauthenticated');
-    // The next sign-in on this device registers the push token again.
-    expect(m.push.forgetPushRegistration).toHaveBeenCalled();
+    await settled();
+    expect(m.push.unregisterPushToken).not.toHaveBeenCalled();
+    expect(m.api.post).toHaveBeenCalledTimes(1);
+
+    m.push.takePushRegistration.mockResolvedValue('push');
+    m.push.unregisterPushToken.mockRejectedValue(new Error('push down'));
+    await m.auth.useAuth.getState().logout();
+    await settled();
+    expect(m.api.post).toHaveBeenCalledTimes(2);
+  });
+
+  it('ends an expired access token with renewed tokens, never stored', async () => {
+    const m = load();
+    m.session.getRefreshToken.mockReturnValue('r');
+    m.session.isAccessTokenStale.mockReturnValue(true);
+    m.session.renewTokens.mockResolvedValue({ token: 'a2', refreshToken: 'r2', expiresIn: 900 });
+    await m.auth.useAuth.getState().logout();
+    await settled();
+    expect(m.session.setSession).not.toHaveBeenCalled();
+    expect(m.api.post).toHaveBeenCalledWith(
+      '/v1/portal/auth/logout',
+      { refreshToken: 'r2' },
+      { token: 'a2' },
+    );
+  });
+
+  it.each([null, 'refused'])('stops when the renewal gives %p', async (renewed) => {
+    const m = load();
+    m.session.getRefreshToken.mockReturnValue('r');
+    m.session.isAccessTokenStale.mockReturnValue(true);
+    m.session.renewTokens.mockResolvedValue(renewed);
+    await m.auth.useAuth.getState().logout();
+    await settled();
+    expect(m.api.post).not.toHaveBeenCalled();
   });
 
   it('skips the server call when there is no session', async () => {
     const m = load();
     m.session.getRefreshToken.mockReturnValue(null);
-    m.session.hasSession.mockReturnValue(false);
     await m.auth.useAuth.getState().logout();
+    await settled();
     expect(m.api.post).not.toHaveBeenCalled();
     expect(m.queryClient.clear).toHaveBeenCalled();
+  });
+
+  it('drops the legal check of the session before', async () => {
+    const m = load();
+    let answer: (d: unknown) => void = () => undefined;
+    m.api.get.mockReturnValue(new Promise((resolve) => (answer = resolve)));
+    const checking = m.auth.useAuth.getState().checkLegal();
+    await m.auth.useAuth.getState().logout();
+    answer(driver);
+    await checking;
+    expect(m.auth.useAuth.getState().driver).toBeNull();
   });
 });
 
@@ -573,7 +640,6 @@ describe('data export leftovers', () => {
     m.store.getItemAsync.mockResolvedValue('0');
     await m.auth.useAuth.getState().hydrate();
     expect(m.sweep).toHaveBeenCalledTimes(1);
-    m.session.hasSession.mockReturnValue(false);
     await m.auth.useAuth.getState().logout();
     expect(m.sweep).toHaveBeenCalledTimes(2);
     await m.auth.useAuth.getState().endLocalSession();

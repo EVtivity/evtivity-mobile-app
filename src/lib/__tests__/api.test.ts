@@ -569,6 +569,31 @@ describe('connection', () => {
     jest.useRealTimers();
   });
 
+  it('gives up on a body that never comes after its headers', async () => {
+    jest.useFakeTimers();
+    (global.fetch as jest.Mock).mockResolvedValue({
+      ...resp(200, ''),
+      text: () => new Promise(() => undefined),
+    });
+    const failed = expect(api.get('/x')).rejects.toMatchObject({ status: 0 });
+    await jest.advanceTimersByTimeAsync(20_000);
+    await failed;
+    jest.useRealTimers();
+  });
+
+  it('sends the goodbye of an ended session with its own token, never renewed', async () => {
+    sess.hasSession.mockReturnValue(true);
+    sess.isAccessTokenStale.mockReturnValue(true);
+    sess.getAccessToken.mockReturnValue('of the next session');
+    (global.fetch as jest.Mock).mockResolvedValue(resp(401, ''));
+    await expect(api.post('/x', {}, { token: 'old' })).rejects.toMatchObject({ status: 401 });
+    await expect(api.del('/x', undefined, { token: 'old' })).rejects.toMatchObject({ status: 401 });
+    expect(sess.refreshSession).not.toHaveBeenCalled();
+    for (const [, init] of (global.fetch as jest.Mock).mock.calls as [string, RequestInit][]) {
+      expect((init.headers as Record<string, string>).Authorization).toBe('Bearer old');
+    }
+  });
+
   it("follows the caller's own abort", async () => {
     (global.fetch as jest.Mock).mockImplementation(
       (_url: string, init: RequestInit) =>
