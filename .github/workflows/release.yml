@@ -86,6 +86,10 @@ jobs:
           EXPO_TOKEN: ${{ secrets.EXPO_TOKEN }}
         run: eas build --local --platform android --profile production --non-interactive --output app-release.aab
 
+      # Before anybody can submit it: a plugin can take a permission away or add one.
+      - name: Check the permissions of the built app
+        run: node scripts/check-permissions.mjs --aab app-release.aab
+
       - name: Upload AAB
         uses: actions/upload-artifact@v7
         with:
@@ -136,6 +140,9 @@ jobs:
         env:
           EXPO_TOKEN: ${{ secrets.EXPO_TOKEN }}
         run: eas build --local --platform ios --profile production --non-interactive --output app-release.ipa
+
+      - name: Check the permission texts of the built app
+        run: node scripts/check-permissions.mjs --ipa app-release.ipa
 
       - name: Upload IPA
         uses: actions/upload-artifact@v7

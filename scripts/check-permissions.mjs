@@ -6,12 +6,23 @@
 //
 //   node scripts/check-permissions.mjs                 the native config the plugins produce
 //   node scripts/check-permissions.mjs --apk <file>    a built Android app (needs ANDROID_HOME)
+//   node scripts/check-permissions.mjs --aab <file>    an Android bundle for the store
 //   node scripts/check-permissions.mjs --plist <file>  the Info.plist of a built iOS app (macOS)
+//   node scripts/check-permissions.mjs --ipa <file>    an iOS app for the store (macOS)
 //
 // A new permission goes on the list in the change that needs it.
 
 import { execFileSync } from 'node:child_process';
-import { existsSync, readdirSync } from 'node:fs';
+import {
+  existsSync,
+  mkdirSync,
+  mkdtempSync,
+  readdirSync,
+  readFileSync,
+  renameSync,
+  rmSync,
+} from 'node:fs';
+import { tmpdir } from 'node:os';
 import path from 'node:path';
 
 /** What the driver is asked for, or what a feature needs. Each one must be there. */
@@ -52,6 +63,9 @@ const IOS_LIBRARIES = [
   'NSMotionUsageDescription',
 ];
 
+/** What the app may do in the background: nothing. */
+const IOS_BACKGROUND_MODES = [];
+
 const problems = [];
 
 function compare(name, found, needed, allowed) {
@@ -68,6 +82,12 @@ function checkAndroid(name, found) {
 function checkIos(name, plist) {
   const texts = Object.keys(plist).filter((key) => key.endsWith('UsageDescription'));
   compare(name, texts, IOS, (key) => IOS_LIBRARIES.includes(key));
+  compare(
+    `${name}, background mode`,
+    plist.UIBackgroundModes ?? [],
+    IOS_BACKGROUND_MODES,
+    () => false,
+  );
   for (const key of IOS) {
     // A text of a library ("Allow $(PRODUCT_NAME) to ...") does not say what for.
     if (typeof plist[key] === 'string' && !/ uses /.test(plist[key])) {
@@ -84,29 +104,83 @@ function aapt() {
   return found;
 }
 
-const [flag, file] = process.argv.slice(2);
-if (flag === '--apk') {
-  const out = execFileSync(aapt(), ['dump', 'permissions', file], { encoding: 'utf8' });
+function checkBuilt(apk, name) {
+  const out = execFileSync(aapt(), ['dump', 'permissions', apk], { encoding: 'utf8' });
   const names = [...out.matchAll(/^uses-permission(?:-sdk-\d+)?: name='([^']+)'/gm)];
   checkAndroid(
-    file,
+    name,
     names.map((m) => m[1]),
   );
+}
+
+function readPlist(plist) {
+  const args = ['-convert', 'json', '-o', '-', plist];
+  return JSON.parse(execFileSync('plutil', args, { encoding: 'utf8' }));
+}
+
+const [flag, file] = process.argv.slice(2);
+if (flag === '--apk') {
+  checkBuilt(file, file);
+} else if (flag === '--aab') {
+  // aapt2 reads apps only: the base module of a bundle is one, once its files lie as in an app.
+  const dir = mkdtempSync(path.join(tmpdir(), 'permissions-'));
+  try {
+    const bundle = path.resolve(file);
+    execFileSync('unzip', [
+      '-qo',
+      bundle,
+      'base/manifest/AndroidManifest.xml',
+      'base/resources.pb',
+      '-d',
+      dir,
+    ]);
+    const app = path.join(dir, 'app');
+    mkdirSync(app);
+    renameSync(
+      path.join(dir, 'base/manifest/AndroidManifest.xml'),
+      path.join(app, 'AndroidManifest.xml'),
+    );
+    renameSync(path.join(dir, 'base/resources.pb'), path.join(app, 'resources.pb'));
+    execFileSync('zip', ['-qr', '../proto.apk', '.'], { cwd: app });
+    const apk = path.join(dir, 'app.apk');
+    execFileSync(aapt(), ['convert', '--output-format', 'binary', '-o', apk, `${dir}/proto.apk`]);
+    checkBuilt(apk, file);
+  } finally {
+    rmSync(dir, { recursive: true, force: true });
+  }
+} else if (flag === '--ipa') {
+  const dir = mkdtempSync(path.join(tmpdir(), 'permissions-'));
+  try {
+    execFileSync('unzip', ['-qo', path.resolve(file), 'Payload/*.app/Info.plist', '-d', dir]);
+    const [app] = readdirSync(path.join(dir, 'Payload'));
+    checkIos(file, readPlist(path.join(dir, 'Payload', app, 'Info.plist')));
+  } finally {
+    rmSync(dir, { recursive: true, force: true });
+  }
 } else if (flag === '--plist') {
-  const args = ['-convert', 'json', '-o', '-', file];
-  checkIos(file, JSON.parse(execFileSync('plutil', args, { encoding: 'utf8' })));
+  checkIos(file, readPlist(file));
 } else {
+  // --config <file> reads an introspected config from a file (the test of this script).
   const args = ['expo', 'config', '--type', 'introspect', '--json'];
-  const out = execFileSync('npx', args, {
-    encoding: 'utf8',
-    maxBuffer: 64 * 1024 * 1024,
-    stdio: ['ignore', 'pipe', 'ignore'],
-  });
+  const out =
+    flag === '--config'
+      ? readFileSync(file, 'utf8')
+      : execFileSync('npx', args, {
+          encoding: 'utf8',
+          maxBuffer: 64 * 1024 * 1024,
+          stdio: ['ignore', 'pipe', 'ignore'],
+        });
   const { android, ios } = JSON.parse(out)._internal.modResults;
   const manifest = android.manifest.manifest['uses-permission'];
+  // One plugin adds a permission, another removes it: the removal wins in the build.
+  const names = (removed) =>
+    manifest
+      .filter((p) => (p.$['tools:node'] === 'remove') === removed)
+      .map((p) => p.$['android:name']);
+  const removed = names(true);
   checkAndroid(
     'Android config',
-    manifest.filter((p) => p.$['tools:node'] !== 'remove').map((p) => p.$['android:name']),
+    names(false).filter((name) => !removed.includes(name)),
   );
   checkIos('iOS config', ios.infoPlist);
 }

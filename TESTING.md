@@ -25,7 +25,8 @@ than the API: the maintainers regenerate it with every release.
 `npm run check:permissions` compares what the app asks the phone for with the
 list in `scripts/check-permissions.mjs`, in the native configuration the plugins
 produce. CI and `scripts/release.sh` run it, and the build workflow checks the
-built Android app (`--apk <file>`) and iOS app (`--plist <Info.plist>`) too. A
+built Android app (`--apk <file>`) and iOS app (`--plist <Info.plist>`) too, and
+the release workflow the store files (`--aab <file>`, `--ipa <file>`). A
 missing permission fails like one that is not on the list.
 
 ## Portal link routing (Android)
