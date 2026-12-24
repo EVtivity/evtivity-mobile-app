@@ -23,6 +23,7 @@ import {
   Card,
   Spinner,
   EmptyState,
+  LoadError,
   Sheet,
   BackButton,
   useToast,
@@ -289,17 +290,32 @@ export default function StationDetailScreen(): React.JSX.Element {
   if (station.isLoading) {
     return (
       <Screen>
+        <BackButton fallbackHref="/charge" />
         <Spinner />
       </Screen>
     );
   }
 
-  if (station.isError || station.data == null) {
+  if (station.data == null) {
     return (
       <Screen>
-        <EmptyState
-          title={t('common.somethingWrong')}
-          action={<Button title={t('common.retry')} onPress={() => void station.refetch()} />}
+        <BackButton fallbackHref="/charge" />
+        <LoadError
+          error={station.error}
+          onRetry={() => void station.refetch()}
+          notFound={
+            <EmptyState
+              title={t('charge.notFoundTitle')}
+              description={t('charge.notFoundBody', { station: sid })}
+              action={
+                <Button
+                  testID="station-not-found-search"
+                  title={t('charge.searchCharger')}
+                  onPress={() => router.navigate('/charge')}
+                />
+              }
+            />
+          }
         />
       </Screen>
     );

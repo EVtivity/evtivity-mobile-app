@@ -12,6 +12,8 @@ export { StatusBadge, StatusDot } from './StatusBadge';
 export { Screen, ScreenBackground } from './Screen';
 export { Spinner } from './Spinner';
 export { EmptyState } from './EmptyState';
+export { LoadError } from './LoadError';
+export { ConnectionNotice } from './ConnectionNotice';
 export { FormSuccess } from './FormSuccess';
 export { Segmented } from './Segmented';
 export { Sheet } from './Sheet';

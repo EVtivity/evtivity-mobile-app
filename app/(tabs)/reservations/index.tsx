@@ -16,6 +16,7 @@ import {
   Segmented,
   Spinner,
   EmptyState,
+  LoadError,
   useToast,
   useApiErrorToast,
 } from '@/components/ui';
@@ -88,6 +89,8 @@ export default function ReservationsScreen(): React.JSX.Element {
 
       {reservations.isLoading ? (
         <Spinner />
+      ) : reservations.data == null ? (
+        <LoadError error={reservations.error} onRetry={() => void reservations.refetch()} />
       ) : items.length === 0 ? (
         <EmptyState
           icon={<CalendarClock size={40} color={hsl('mutedForeground')} />}

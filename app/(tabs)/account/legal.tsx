@@ -14,6 +14,7 @@ import {
   Screen,
   Spinner,
   Text,
+  LoadError,
 } from '@/components/ui';
 import { LegalText } from '@/components/legal/LegalText';
 import { ApiError, apiErrorMessage } from '@/lib/api';
@@ -88,20 +89,11 @@ export default function LegalInformationScreen(): React.JSX.Element {
       </Text>
       {query.isLoading ? (
         <Spinner />
-      ) : query.isError || query.data == null ? (
-        <EmptyState
-          title={
-            query.error instanceof ApiError
-              ? apiErrorMessage(query.error, t)
-              : t('common.somethingWrong')
-          }
-          action={
-            <Button
-              testID="legal-info-retry"
-              title={t('common.retry')}
-              onPress={() => void query.refetch()}
-            />
-          }
+      ) : query.data == null ? (
+        <LoadError
+          testID="legal-info-retry"
+          error={query.error}
+          onRetry={() => void query.refetch()}
         />
       ) : query.data.documents.every((d) => d.current == null) ? (
         <EmptyState

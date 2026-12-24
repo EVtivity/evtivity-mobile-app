@@ -14,6 +14,7 @@ import {
   Button,
   Spinner,
   EmptyState,
+  LoadError,
   Segmented,
   Card,
   Badge,
@@ -124,17 +125,11 @@ export default function ChargeScreen(): React.JSX.Element {
               <Text variant="h3">{t('common.search')}</Text>
               {search.isLoading || searchPending ? (
                 <Spinner />
-              ) : search.isError ? (
-                <EmptyState
-                  title={t('charge.searchError')}
-                  action={
-                    <Button
-                      testID="charge-search-retry"
-                      variant="outline"
-                      title={t('common.retry')}
-                      onPress={() => void search.refetch()}
-                    />
-                  }
+              ) : search.data == null ? (
+                <LoadError
+                  testID="charge-search-retry"
+                  error={search.error}
+                  onRetry={() => void search.refetch()}
                 />
               ) : (search.data?.length ?? 0) === 0 ? (
                 <EmptyState title={t('charge.noResults')} />
@@ -169,7 +164,9 @@ export default function ChargeScreen(): React.JSX.Element {
                 />
               ) : nearby.isLoading ? (
                 <Spinner />
-              ) : (nearby.data?.length ?? 0) === 0 ? (
+              ) : nearby.data == null ? (
+                <LoadError error={nearby.error} onRetry={() => void nearby.refetch()} />
+              ) : nearby.data.length === 0 ? (
                 <EmptyState title={t('charge.noResults')} />
               ) : (
                 nearby.data?.map((s, _i, rows) => (
@@ -215,17 +212,11 @@ export default function ChargeScreen(): React.JSX.Element {
               />
             ) : roaming.isLoading || roamingPending ? (
               <Spinner />
-            ) : roaming.isError ? (
-              <EmptyState
-                title={t('charge.searchError')}
-                action={
-                  <Button
-                    testID="charge-roaming-retry"
-                    variant="outline"
-                    title={t('common.retry')}
-                    onPress={() => void roaming.refetch()}
-                  />
-                }
+            ) : roaming.data == null ? (
+              <LoadError
+                testID="charge-roaming-retry"
+                error={roaming.error}
+                onRetry={() => void roaming.refetch()}
               />
             ) : (roaming.data?.length ?? 0) === 0 ? (
               <EmptyState title={t('charge.noResults')} />

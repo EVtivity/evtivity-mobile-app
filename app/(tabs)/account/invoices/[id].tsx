@@ -17,6 +17,7 @@ import {
   EmptyState,
   BackButton,
   useToast,
+  LoadError,
 } from '@/components/ui';
 import { DetailRow as Row } from '@/components/SessionCostRows';
 import { hsl } from '@/lib/theme';
@@ -74,13 +75,18 @@ export default function InvoiceDetailScreen(): React.JSX.Element {
   }
 
   if (data == null) {
-    const notFound = invoice.error instanceof ApiError && invoice.error.status === 404;
     return (
       <Screen>
         <BackButton />
-        <EmptyState
-          icon={<FileText size={40} color={hsl('mutedForeground')} />}
-          title={notFound ? t('invoices.notFound') : t('invoices.loadFailed')}
+        <LoadError
+          error={invoice.error}
+          onRetry={() => void invoice.refetch()}
+          notFound={
+            <EmptyState
+              icon={<FileText size={40} color={hsl('mutedForeground')} />}
+              title={t('invoices.notFound')}
+            />
+          }
         />
       </Screen>
     );

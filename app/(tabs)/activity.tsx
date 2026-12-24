@@ -7,13 +7,27 @@ import { FlashList } from '@shopify/flash-list';
 import { useRouter } from 'expo-router';
 import { useTranslation } from 'react-i18next';
 import { ChevronLeft, ChevronRight, Leaf, Receipt } from '@/components/icons';
-import { ScreenBackground, Text, Card, Segmented, Spinner, EmptyState } from '@/components/ui';
+import {
+  ScreenBackground,
+  Text,
+  Card,
+  Segmented,
+  Spinner,
+  EmptyState,
+  LoadError,
+} from '@/components/ui';
 import { AppHeader } from '@/components/AppHeader';
 import { SessionRow } from '@/components/SessionRow';
 import { hsl, useSurfaceTextVars } from '@/lib/theme';
 import { cn } from '@/lib/cn';
 import { useAuth } from '@/lib/auth';
-import { formatCurrency, formatDistance, formatEnergyWh, formatMonth } from '@/lib/format';
+import {
+  formatCurrency,
+  formatDistance,
+  formatEnergyWh,
+  formatMonth,
+  formatNumber,
+} from '@/lib/format';
 import {
   useSessionsByMonth,
   useMonthlySummary,
@@ -213,7 +227,7 @@ export default function ActivityScreen(): React.JSX.Element {
           <Leaf size={22} color={hsl('primary')} />
           <Text variant="muted">
             {t('activity.co2AvoidedLine', {
-              kg: (summary.data?.totalCo2AvoidedKg ?? 0).toFixed(1),
+              kg: formatNumber(summary.data?.totalCo2AvoidedKg ?? 0, 1),
             })}
           </Text>
         </Card>
@@ -246,7 +260,13 @@ export default function ActivityScreen(): React.JSX.Element {
         renderItem={renderItem}
         ListHeaderComponent={header}
         ListEmptyComponent={
-          sessions.isLoading ? <Spinner /> : <EmptyState title={t('activity.noSessions')} />
+          sessions.isLoading ? (
+            <Spinner />
+          ) : sessions.data == null ? (
+            <LoadError error={sessions.error} onRetry={() => void sessions.refetch()} />
+          ) : (
+            <EmptyState title={t('activity.noSessions')} />
+          )
         }
         contentContainerStyle={{ paddingHorizontal: 16, paddingTop: 16, paddingBottom: 24 }}
         showsVerticalScrollIndicator={false}

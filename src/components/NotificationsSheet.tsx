@@ -6,7 +6,7 @@ import { ScrollView, View, Pressable } from 'react-native';
 import { usePathname, useRouter } from 'expo-router';
 import { useTranslation } from 'react-i18next';
 import { Bell } from '@/components/icons';
-import { Sheet, Text, Spinner, EmptyState } from '@/components/ui';
+import { Sheet, Text, Spinner, EmptyState, LoadError } from '@/components/ui';
 import { hsl } from '@/lib/theme';
 import { formatRelative } from '@/lib/format';
 import { AUTOCHARGE_STARTED, openRoute } from '@/lib/push-route';
@@ -60,6 +60,8 @@ export function NotificationsSheet({
     <Sheet visible={visible} onClose={onClose} title={t('notifications.title')}>
       {notifications.isLoading ? (
         <Spinner />
+      ) : notifications.data == null ? (
+        <LoadError error={notifications.error} onRetry={() => void notifications.refetch()} />
       ) : items.length === 0 ? (
         <EmptyState
           icon={<Bell size={40} color={hsl('mutedForeground')} />}

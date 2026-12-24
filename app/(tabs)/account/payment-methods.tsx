@@ -14,6 +14,7 @@ import {
   AddButton,
   Spinner,
   EmptyState,
+  LoadError,
   BackButton,
   ListItemCard,
   Card,
@@ -112,10 +113,12 @@ function CardList({
 
       {methods.isLoading ? (
         <Spinner />
+      ) : methods.data == null ? (
+        <LoadError error={methods.error} onRetry={() => void methods.refetch()} />
       ) : items.length === 0 ? (
         <EmptyState
           icon={<CreditCard size={40} color={hsl('mutedForeground')} />}
-          title={t('payments.title')}
+          title={t('payments.none')}
         />
       ) : (
         <View className="gap-3">
@@ -177,13 +180,8 @@ function PaymentMethodsBody(): React.JSX.Element {
 
   if (descriptor.isLoading) return <Spinner />;
 
-  if (descriptor.isError || descriptor.data == null) {
-    return (
-      <EmptyState
-        title={t('common.somethingWrong')}
-        action={<Button title={t('common.retry')} onPress={() => void descriptor.refetch()} />}
-      />
-    );
+  if (descriptor.data == null) {
+    return <LoadError error={descriptor.error} onRetry={() => void descriptor.refetch()} />;
   }
 
   const resolved = resolvePaymentModule(descriptor.data, REGISTERED_PAYMENT_PROVIDERS);

@@ -17,6 +17,7 @@ import {
   BackButton,
   useToast,
   useApiErrorToast,
+  LoadError,
 } from '@/components/ui';
 import { hsl } from '@/lib/theme';
 import { formatDateTime } from '@/lib/format';
@@ -82,9 +83,15 @@ export default function ReservationDetailScreen(): React.JSX.Element {
       {reservation.isLoading ? (
         <Spinner />
       ) : data == null ? (
-        <EmptyState
-          icon={<MapPin size={40} color={hsl('mutedForeground')} />}
-          title={t('reservations.notFound')}
+        <LoadError
+          error={reservation.error}
+          onRetry={() => void reservation.refetch()}
+          notFound={
+            <EmptyState
+              icon={<MapPin size={40} color={hsl('mutedForeground')} />}
+              title={t('reservations.notFound')}
+            />
+          }
         />
       ) : (
         <View className="gap-4">

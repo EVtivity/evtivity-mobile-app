@@ -9,6 +9,7 @@ import { cn } from '@/lib/cn';
 import { backdropTextVars } from '@/lib/theme';
 import { HIGH_CONTRAST_BACKDROP } from '@/lib/theme-tokens';
 import { useUiTheme } from '@/lib/ui-theme';
+import { ConnectionNotice } from './ConnectionNotice';
 
 const appBg = require('../../../assets/app-bg.jpg') as number;
 
@@ -28,6 +29,7 @@ export function ScreenBackground({
     return (
       <View style={[{ flex: 1, backgroundColor: HIGH_CONTRAST_BACKDROP }, backdropTextVars(theme)]}>
         <SafeAreaView edges={edges} className="flex-1">
+          <ConnectionNotice />
           {children}
         </SafeAreaView>
       </View>
@@ -46,6 +48,7 @@ export function ScreenBackground({
     >
       <View style={backdropTextVars(theme)} className="flex-1">
         <SafeAreaView edges={edges} className="flex-1">
+          <ConnectionNotice />
           {children}
         </SafeAreaView>
       </View>

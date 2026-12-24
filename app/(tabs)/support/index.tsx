@@ -14,6 +14,7 @@ import {
   AddButton,
   Spinner,
   EmptyState,
+  LoadError,
   BackButton,
 } from '@/components/ui';
 import { hsl } from '@/lib/theme';
@@ -40,6 +41,8 @@ export default function SupportListScreen(): React.JSX.Element {
 
       {cases.isLoading ? (
         <Spinner />
+      ) : cases.data == null ? (
+        <LoadError error={cases.error} onRetry={() => void cases.refetch()} />
       ) : items.length === 0 ? (
         <EmptyState
           icon={<LifeBuoy size={40} color={hsl('mutedForeground')} />}

@@ -62,6 +62,7 @@ import {
   Scales as PScales,
   Database as PDatabase,
   DownloadSimple as PDownloadSimple,
+  CloudSlash as PCloudSlash,
 } from 'phosphor-react-native';
 
 // App icon set, backed by Phosphor (SVG via react-native-svg). Components keep
@@ -141,3 +142,4 @@ export const Users = make(PUsers);
 export const Scale = make(PScales);
 export const Database = make(PDatabase);
 export const Download = make(PDownloadSimple);
+export const CloudSlash = make(PCloudSlash);

@@ -12,6 +12,7 @@ import {
   Card,
   Spinner,
   EmptyState,
+  LoadError,
   StatusDot,
   BackButton,
   useToast,
@@ -60,6 +61,8 @@ export default function WatchingScreen(): React.JSX.Element {
 
       {watches.isLoading ? (
         <Spinner />
+      ) : watches.data == null ? (
+        <LoadError error={watches.error} onRetry={() => void watches.refetch()} />
       ) : items.length === 0 ? (
         <EmptyState
           icon={<Eye size={40} color={hsl('mutedForeground')} />}

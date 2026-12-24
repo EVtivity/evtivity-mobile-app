@@ -4,6 +4,7 @@
 import { useEffect, useRef } from 'react';
 import { useQuery, useQueries, useMutation, useQueryClient } from '@tanstack/react-query';
 import { api } from '@/lib/api';
+import { useScreenQuery } from '@/lib/use-screen-query';
 import { createSettleTracker, isSessionSettled, sessionListStateKey } from '@/lib/session-refresh';
 import type { ChargingSession } from '@/lib/types';
 import type { SessionAccountBilling } from '@/lib/fleet-billing';
@@ -34,7 +35,7 @@ interface StopSessionResult {
 }
 
 export function useActiveSessions() {
-  return useQuery({
+  return useScreenQuery({
     queryKey: ['sessions', 'active'],
     queryFn: () => api.getData<ActiveSession>('/v1/portal/chargers/sessions/active'),
     refetchInterval: 10_000,
@@ -42,7 +43,7 @@ export function useActiveSessions() {
 }
 
 export function useRecentSessions(limit = 3) {
-  return useQuery({
+  return useScreenQuery({
     queryKey: ['sessions', 'recent', limit],
     queryFn: () => api.getData<ChargingSession>(`/v1/portal/sessions?limit=${String(limit)}`),
     refetchInterval: 30_000,
@@ -171,7 +172,7 @@ const settleTracker = createSettleTracker();
 // recent, active) refetch so their rows match the detail.
 export function useSession(id: string) {
   const qc = useQueryClient();
-  const query = useQuery({
+  const query = useScreenQuery({
     queryKey: ['session', id],
     queryFn: () => api.get<SessionDetail>(`/v1/portal/sessions/${id}`),
     enabled: id.length > 0,
@@ -273,7 +274,7 @@ export function useMonthlyStatement(month: string) {
 // Both poll every 10s while the session is active; the API prepends a synthetic
 // 0-point at startedAt so a chart renders from the first real reading.
 export function useSessionPowerHistory(id: string, active: boolean) {
-  return useQuery({
+  return useScreenQuery({
     queryKey: ['session', id, 'power-history'],
     queryFn: () => api.getData<PowerPoint>(`/v1/portal/sessions/${id}/power-history`),
     enabled: id.length > 0,
@@ -282,7 +283,7 @@ export function useSessionPowerHistory(id: string, active: boolean) {
 }
 
 export function useSessionEnergyHistory(id: string, active: boolean) {
-  return useQuery({
+  return useScreenQuery({
     queryKey: ['session', id, 'energy-history'],
     queryFn: () => api.getData<EnergyPoint>(`/v1/portal/sessions/${id}/energy-history`),
     enabled: id.length > 0,

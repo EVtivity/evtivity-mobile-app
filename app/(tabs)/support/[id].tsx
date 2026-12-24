@@ -16,6 +16,7 @@ import {
   Input,
   Spinner,
   EmptyState,
+  LoadError,
   ScreenBackground,
   BackButton,
   Button,
@@ -149,7 +150,11 @@ export default function SupportCaseDetailScreen(): React.JSX.Element {
         {detail.isLoading ? (
           <Spinner />
         ) : detail.data == null ? (
-          <EmptyState title={t('common.somethingWrong')} />
+          <LoadError
+            error={detail.error}
+            onRetry={() => void detail.refetch()}
+            notFound={<EmptyState title={t('errors.SUPPORT_CASE_NOT_FOUND')} />}
+          />
         ) : (
           <ScrollView
             ref={scrollRef}

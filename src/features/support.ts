@@ -3,6 +3,7 @@
 
 import { useQuery, useMutation, useQueryClient } from '@tanstack/react-query';
 import { api } from '@/lib/api';
+import { useScreenQuery } from '@/lib/use-screen-query';
 import { SUPPORTED_LANGUAGES, type LanguageCode } from '@/lib/config';
 import type { SupportCase, SupportMessage } from '@/lib/types';
 import { useFeatures, type Features } from './app-info';
@@ -134,7 +135,7 @@ export function useSupportCases() {
 }
 
 export function useSupportCase(id: string) {
-  return useQuery({
+  return useScreenQuery({
     queryKey: ['support-case', id],
     queryFn: () => api.get<SupportCaseDetail>(`/v1/portal/support-cases/${encodeURIComponent(id)}`),
     enabled: id.length > 0,

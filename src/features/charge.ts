@@ -2,7 +2,8 @@
 // SPDX-License-Identifier: BUSL-1.1
 
 import { useQuery, useMutation, useQueryClient } from '@tanstack/react-query';
-import { api } from '@/lib/api';
+import { api, ApiError } from '@/lib/api';
+import { useScreenQuery } from '@/lib/use-screen-query';
 import type { ConnectorStatus } from '@/lib/types';
 import type { DriverBilling } from '@/lib/fleet-billing';
 import type { StationUnit } from '@/lib/station-units';
@@ -200,7 +201,7 @@ export function useSearchRoaming(query: string) {
 }
 
 export function useStation(stationId: string) {
-  return useQuery({
+  return useScreenQuery({
     queryKey: ['station', stationId],
     queryFn: () => api.get<StationDetail>(`/v1/portal/chargers/${encodeURIComponent(stationId)}`),
     enabled: stationId.length > 0,
@@ -209,7 +210,9 @@ export function useStation(stationId: string) {
     // screen is open so plug/unplug reflects within ~4s; polling stops on
     // unmount and pauses when the app is backgrounded (focusManager). Override
     // the global staleTime so focus always refetches.
-    refetchInterval: 4000,
+    // A charger that does not exist is asked for once.
+    refetchInterval: (q) =>
+      q.state.error instanceof ApiError && q.state.error.status === 404 ? false : 4000,
     staleTime: 0,
   });
 }

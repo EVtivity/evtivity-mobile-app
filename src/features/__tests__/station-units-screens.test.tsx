@@ -105,6 +105,9 @@ jest.mock('@/components/ui', () => {
     Spinner: () => null,
     EmptyState: ({ title, action }: { title: string; action?: React.ReactNode }) =>
       React.createElement(RN.View, null, React.createElement(Text, null, title), action),
+    LoadError:
+      jest.requireActual<typeof import('@/test-utils/ui-mock')>('@/test-utils/ui-mock').uiMock
+        .LoadError,
     Sheet: () => null,
     BackButton: () => null,
     Input: ({
@@ -581,7 +584,7 @@ describe('charge search states', () => {
     mockSearchError.current = true;
     await render(<ChargeScreen />);
     await fireEvent.changeText(screen.getByTestId('charge-search'), 'garage');
-    expect(screen.getByText('Could not search chargers. Please try again.')).toBeTruthy();
+    expect(screen.getByText('Something went wrong. Please try again.')).toBeTruthy();
     expect(screen.queryByText('No chargers found')).toBeNull();
     await fireEvent.press(screen.getByTestId('charge-search-retry'));
     expect(mockSearchRefetch).toHaveBeenCalledTimes(1);

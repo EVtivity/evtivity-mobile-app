@@ -16,6 +16,7 @@ import {
   Sheet,
   Spinner,
   EmptyState,
+  LoadError,
   BackButton,
   ListItemCard,
   useToast,
@@ -193,6 +194,8 @@ export default function RfidScreen(): React.JSX.Element {
 
       {tokens.isLoading ? (
         <Spinner />
+      ) : tokens.data == null ? (
+        <LoadError error={tokens.error} onRetry={() => void tokens.refetch()} />
       ) : items.length === 0 ? (
         <EmptyState
           icon={<Nfc size={40} color={hsl('mutedForeground')} />}

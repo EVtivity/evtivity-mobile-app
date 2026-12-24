@@ -14,6 +14,7 @@ import {
   Sheet,
   Spinner,
   EmptyState,
+  LoadError,
   BackButton,
   ChipGroup,
   ListItemCard,
@@ -311,6 +312,8 @@ export default function VehiclesScreen(): React.JSX.Element {
 
       {vehicles.isLoading ? (
         <Spinner />
+      ) : vehicles.data == null ? (
+        <LoadError error={vehicles.error} onRetry={() => void vehicles.refetch()} />
       ) : items.length === 0 ? (
         <EmptyState
           icon={<Car size={40} color={hsl('mutedForeground')} />}

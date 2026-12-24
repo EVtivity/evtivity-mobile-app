@@ -13,6 +13,7 @@ import {
   Button,
   Skeleton,
   EmptyState,
+  LoadError,
   useToast,
   useConfirm,
 } from '@/components/ui';
@@ -228,14 +229,16 @@ export default function HomeScreen(): React.JSX.Element {
           <Skeleton className="h-16" />
           <Skeleton className="h-16" />
         </View>
-      ) : (recent.data?.length ?? 0) === 0 ? (
+      ) : recent.data == null ? (
+        <LoadError error={recent.error} onRetry={() => void recent.refetch()} />
+      ) : recent.data.length === 0 ? (
         <EmptyState
           icon={<Zap size={26} color={hsl('mutedForeground')} />}
           title={t('activity.noSessions')}
         />
       ) : (
         <Card className="py-0">
-          {recent.data?.map((s, i) => (
+          {recent.data.map((s, i) => (
             <View key={s.id} className={i > 0 ? 'border-t border-muted-foreground/30' : undefined}>
               <SessionRow
                 session={s}

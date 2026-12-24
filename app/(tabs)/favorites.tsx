@@ -12,6 +12,7 @@ import {
   Card,
   Spinner,
   EmptyState,
+  LoadError,
   StatusDot,
   BackButton,
   useToast,
@@ -60,6 +61,8 @@ export default function FavoritesScreen(): React.JSX.Element {
 
       {favorites.isLoading ? (
         <Spinner />
+      ) : favorites.data == null ? (
+        <LoadError error={favorites.error} onRetry={() => void favorites.refetch()} />
       ) : items.length === 0 ? (
         <EmptyState
           icon={<Star size={40} color={hsl('mutedForeground')} />}

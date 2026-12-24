@@ -4,7 +4,15 @@
 import React from 'react';
 import { View, Switch } from 'react-native';
 import { useTranslation } from 'react-i18next';
-import { Screen, Text, Card, Spinner, BackButton, useApiErrorToast } from '@/components/ui';
+import {
+  Screen,
+  Text,
+  Card,
+  Spinner,
+  BackButton,
+  useApiErrorToast,
+  LoadError,
+} from '@/components/ui';
 import { Lock } from '@/components/icons';
 import { hsl } from '@/lib/theme';
 import { useNotificationPrefs, useUpdateNotificationPrefs } from '@/features/account';
@@ -51,7 +59,11 @@ export default function NotificationSettingsScreen(): React.JSX.Element {
         <Text variant="h1" className="mb-4">
           {t('account.notifications')}
         </Text>
-        <Spinner />
+        {prefs.isLoading ? (
+          <Spinner />
+        ) : (
+          <LoadError error={prefs.error} onRetry={() => void prefs.refetch()} />
+        )}
       </Screen>
     );
   }

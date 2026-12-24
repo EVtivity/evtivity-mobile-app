@@ -15,6 +15,7 @@ import {
   Card,
   Spinner,
   EmptyState,
+  LoadError,
   Segmented,
   BackButton,
 } from '@/components/ui';
@@ -61,12 +62,14 @@ export default function LocationDetailScreen(): React.JSX.Element {
     );
   }
 
-  if (detail.isError || detail.data == null) {
+  if (detail.data == null) {
     return (
       <Screen>
-        <EmptyState
-          title={t('common.somethingWrong')}
-          action={<Button title={t('common.retry')} onPress={() => void detail.refetch()} />}
+        <BackButton fallbackHref="/charge" />
+        <LoadError
+          error={detail.error}
+          onRetry={() => void detail.refetch()}
+          notFound={<EmptyState title={t('errors.SITE_NOT_FOUND')} />}
         />
       </Screen>
     );

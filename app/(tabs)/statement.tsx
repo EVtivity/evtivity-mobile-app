@@ -6,10 +6,24 @@ import { View, ScrollView, RefreshControl } from 'react-native';
 import { useLocalSearchParams } from 'expo-router';
 import { useTranslation } from 'react-i18next';
 import { Leaf } from '@/components/icons';
-import { ScreenBackground, Text, Card, Spinner, EmptyState, BackButton } from '@/components/ui';
+import {
+  ScreenBackground,
+  Text,
+  Card,
+  Spinner,
+  EmptyState,
+  LoadError,
+  BackButton,
+} from '@/components/ui';
 import { hsl } from '@/lib/theme';
 import { cn } from '@/lib/cn';
-import { formatCurrency, formatEnergyWh, formatDate, formatMonth } from '@/lib/format';
+import {
+  formatCurrency,
+  formatEnergyWh,
+  formatDate,
+  formatMonth,
+  formatNumber,
+} from '@/lib/format';
 import { useMonthlyStatement } from '@/features/sessions';
 import { StatementCostHeader, statementCostLabelKey } from '@/components/StatementCostHeader';
 import { usePullToRefresh } from '@/lib/use-pull-to-refresh';
@@ -56,6 +70,8 @@ export default function StatementScreen(): React.JSX.Element {
 
           {statement.isLoading ? (
             <Spinner />
+          ) : statement.data == null ? (
+            <LoadError error={statement.error} onRetry={() => void statement.refetch()} />
           ) : sessions.length === 0 ? (
             <EmptyState title={t('statement.empty')} />
           ) : (
@@ -90,7 +106,7 @@ export default function StatementScreen(): React.JSX.Element {
                         <View className="mt-1 flex-row items-center gap-1.5">
                           <Leaf size={14} color={hsl('primary')} />
                           <Text variant="muted">
-                            {t('statement.co2Row', { kg: (s.co2AvoidedKg ?? 0).toFixed(1) })}
+                            {t('statement.co2Row', { kg: formatNumber(s.co2AvoidedKg ?? 0, 1) })}
                           </Text>
                         </View>
                       )}
@@ -120,7 +136,7 @@ export default function StatementScreen(): React.JSX.Element {
                 <TotalRow
                   label={t('activity.co2Avoided')}
                   value={t('statement.co2Row', {
-                    kg: (data?.totals.totalCo2AvoidedKg ?? 0).toFixed(1),
+                    kg: formatNumber(data?.totals.totalCo2AvoidedKg ?? 0, 1),
                   })}
                 />
               </Card>

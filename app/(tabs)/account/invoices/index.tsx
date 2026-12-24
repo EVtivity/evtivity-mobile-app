@@ -15,6 +15,7 @@ import {
   Spinner,
   EmptyState,
   BackButton,
+  LoadError,
 } from '@/components/ui';
 import { hsl } from '@/lib/theme';
 import { formatCurrency, formatDate } from '@/lib/format';
@@ -41,11 +42,8 @@ export default function InvoicesScreen(): React.JSX.Element {
 
       {invoices.isLoading ? (
         <Spinner />
-      ) : invoices.isError && items.length === 0 ? (
-        <EmptyState
-          icon={<FileText size={40} color={hsl('mutedForeground')} />}
-          title={t('invoices.loadFailed')}
-        />
+      ) : invoices.data == null ? (
+        <LoadError error={invoices.error} onRetry={() => void invoices.refetch()} />
       ) : items.length === 0 ? (
         <EmptyState
           icon={<FileText size={40} color={hsl('mutedForeground')} />}

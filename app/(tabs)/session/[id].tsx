@@ -33,6 +33,7 @@ import {
   Card,
   Spinner,
   EmptyState,
+  LoadError,
   Metric,
   Badge,
   ListRow,
@@ -57,6 +58,8 @@ import {
   formatCurrency,
   formatDistance,
   formatEnergyWh,
+  formatNumber,
+  formatPercent,
   formatDuration,
   formatDateTime,
 } from '@/lib/format';
@@ -235,12 +238,14 @@ export default function SessionScreen(): React.JSX.Element {
     );
   }
 
-  if (session.isError || data == null) {
+  if (data == null) {
     return (
       <Screen>
-        <EmptyState
-          title={t('common.somethingWrong')}
-          action={<Button title={t('common.retry')} onPress={() => void session.refetch()} />}
+        <BackButton fallbackHref="/(tabs)/activity" />
+        <LoadError
+          error={session.error}
+          onRetry={() => void session.refetch()}
+          notFound={<EmptyState title={t('errors.SESSION_NOT_FOUND')} />}
         />
       </Screen>
     );
@@ -348,7 +353,7 @@ export default function SessionScreen(): React.JSX.Element {
           <View className="flex-1">
             <Text variant="overline">{t('charge.detail.co2')}</Text>
             <Text variant="h3" tabular>
-              {t('charge.detail.co2Value', { value: data.co2AvoidedKg.toFixed(1) })}
+              {t('charge.detail.co2Value', { value: formatNumber(data.co2AvoidedKg, 1) })}
             </Text>
           </View>
         </Card>
@@ -429,7 +434,7 @@ export default function SessionScreen(): React.JSX.Element {
         ) : null}
         <Row label={t('charge.live.energy')} value={formatEnergyWh(data.energyDeliveredWh)} />
         {data.batteryPercent != null ? (
-          <Row label={t('charge.detail.battery')} value={`${Math.round(data.batteryPercent)}%`} />
+          <Row label={t('charge.detail.battery')} value={formatPercent(data.batteryPercent)} />
         ) : null}
         <SessionCostRows
           costCents={cost}

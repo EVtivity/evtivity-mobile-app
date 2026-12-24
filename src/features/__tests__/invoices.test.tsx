@@ -87,6 +87,9 @@ jest.mock('@/components/ui', () => {
     Screen: Box,
     BackButton: () => null,
     EmptyState: ({ title }: { title: string }) => React.createElement(Text, null, title),
+    LoadError:
+      jest.requireActual<typeof import('@/test-utils/ui-mock')>('@/test-utils/ui-mock').uiMock
+        .LoadError,
     Button: Pressable,
     ListRow: Pressable,
     Field: ({

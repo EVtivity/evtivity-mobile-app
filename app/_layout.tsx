@@ -22,6 +22,7 @@ import { useAuth } from '@/lib/auth';
 import { bootstrapLanguage, applyDriverLanguage } from '@/lib/i18n';
 import { registerPushToken } from '@/lib/push';
 import { useAppFonts } from '@/lib/fonts';
+import { useConnectionWatch } from '@/features/connection';
 import { BiometricLock } from '@/components/BiometricLock';
 import { AnimatedSplash } from '@/components/AnimatedSplash';
 import { LegalGate } from '@/components/legal/LegalGate';
@@ -138,6 +139,7 @@ function RootNavigator(): React.JSX.Element {
     }
   }, [status, locked]);
 
+  useConnectionWatch();
   useAuthRedirect();
   usePendingQrLink(
     status === 'unauthenticated' || (status === 'authenticated' && !locked && legal === 'clear'),

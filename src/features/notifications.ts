@@ -3,6 +3,7 @@
 
 import { useQuery, useMutation, useQueryClient } from '@tanstack/react-query';
 import { api } from '@/lib/api';
+import { useScreenQuery } from '@/lib/use-screen-query';
 
 // The portal notifications endpoint returns the push-channel rows. It does not
 // include a body field, only subject/eventType (the drawer shows the summary).
@@ -26,7 +27,7 @@ export function useNotifications(enabled = true) {
 }
 
 export function useUnreadCount() {
-  return useQuery({
+  return useScreenQuery({
     queryKey: ['notifications', 'unread-count'],
     queryFn: () =>
       api.get<{ count: number }>('/v1/portal/notifications/unread-count').then((r) => r.count),

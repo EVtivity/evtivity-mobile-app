@@ -8,6 +8,8 @@
 
 import React from 'react';
 import { Pressable, Text as RNText, TextInput, View } from 'react-native';
+import { useTranslation } from 'react-i18next';
+import { apiErrorMessage } from '@/lib/api';
 
 /** The toast of every screen under test: `toastShow(text, tone)`. */
 export const toastShow = jest.fn();
@@ -141,6 +143,27 @@ function EmptyState({ title, action }: { title: string; action?: React.ReactNode
   );
 }
 
+function LoadError({
+  error,
+  onRetry,
+  testID = 'load-error-retry',
+  notFound,
+}: {
+  error: unknown;
+  onRetry: () => void;
+  testID?: string;
+  notFound?: React.ReactElement;
+}) {
+  const { t } = useTranslation();
+  if (notFound != null && (error as { status?: number } | null)?.status === 404) return notFound;
+  return (
+    <EmptyState
+      title={apiErrorMessage(error, t)}
+      action={<Button testID={testID} title={t('common.retry')} onPress={onRetry} />}
+    />
+  );
+}
+
 export const uiMock = {
   Text,
   Screen: Box,
@@ -151,6 +174,7 @@ export const uiMock = {
   Sheet,
   Segmented,
   EmptyState,
+  LoadError,
   BackButton: () => null,
   Spinner: () => <View testID="spinner" />,
   Badge: ({ label }: { label: string }) => <RNText>{label}</RNText>,
