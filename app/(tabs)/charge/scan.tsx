@@ -9,7 +9,7 @@ import { useTranslation } from 'react-i18next';
 import { CameraView, useCameraPermissions } from 'expo-camera';
 import type { Href } from 'expo-router';
 import { X } from '@/components/icons';
-import { Text, Button, Spinner } from '@/components/ui';
+import { Text, Button, Screen, Spinner } from '@/components/ui';
 import { hsl } from '@/lib/theme';
 import { scannerLinkUrl } from '@/lib/qr-link';
 import { useQrLinkStore } from '@/lib/qr-link-store';
@@ -48,15 +48,15 @@ export default function ScanScreen(): React.JSX.Element {
 
   if (permission == null) {
     return (
-      <SafeAreaView className="flex-1 bg-background">
+      <Screen>
         <Spinner />
-      </SafeAreaView>
+      </Screen>
     );
   }
 
   if (!permission.granted) {
     return (
-      <SafeAreaView className="flex-1 items-center justify-center gap-4 bg-background px-6">
+      <Screen className="items-center justify-center gap-4 px-6">
         <Text variant="h3" className="text-center">
           {t('charge.scan.permissionTitle')}
         </Text>
@@ -78,7 +78,7 @@ export default function ScanScreen(): React.JSX.Element {
           />
         )}
         <Button title={t('common.back')} variant="outline" onPress={() => router.back()} />
-      </SafeAreaView>
+      </Screen>
     );
   }
 
