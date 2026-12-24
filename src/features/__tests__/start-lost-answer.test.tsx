@@ -17,13 +17,9 @@ jest.mock('@/lib/api', () => ({
 import React from 'react';
 import { act, renderHook } from '@testing-library/react-native';
 import { QueryClient, QueryClientProvider } from '@tanstack/react-query';
-import {
-  LOST_START_INTERVAL_MS,
-  LOST_START_SEARCH_MS,
-  StartUnknownError,
-  useStartCharging,
-} from '@/features/charge';
+import { StartUnknownError, useStartCharging } from '@/features/charge';
 import { ApiError } from '@/lib/api';
+import { LOOKUP_INTERVAL_MS, LOOKUP_MS } from '@/lib/lost-answer';
 
 const lost = new ApiError(0, { code: 'NETWORK_ERROR' });
 const onLostAnswer = jest.fn();
@@ -60,7 +56,7 @@ it('opens the session the start made', async () => {
     .mockResolvedValueOnce([{ id: 'ses_1', stationId: 'CS-1' }]);
   const [started] = (await start()) as unknown as [Promise<unknown>];
   expect(onLostAnswer).toHaveBeenCalled();
-  await wait(LOST_START_INTERVAL_MS * 3);
+  await wait(LOOKUP_INTERVAL_MS * 3);
   await expect(started).resolves.toEqual({ sessionId: 'ses_1' });
   expect(mockPost).toHaveBeenCalledTimes(1);
 });
@@ -69,7 +65,7 @@ it('says that it does not know when no session shows up', async () => {
   mockPost.mockRejectedValue(lost);
   mockGetData.mockResolvedValue([{ id: 'ses_9', stationId: 'ANOTHER' }]);
   const [started] = (await start()) as unknown as [Promise<unknown>];
-  await wait(LOST_START_SEARCH_MS + LOST_START_INTERVAL_MS);
+  await wait(LOOKUP_MS + LOOKUP_INTERVAL_MS);
   await expect(started).resolves.toBeInstanceOf(StartUnknownError);
 });
 

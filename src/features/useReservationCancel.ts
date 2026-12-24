@@ -6,7 +6,11 @@ import { useTranslation } from 'react-i18next';
 import { useApiErrorToast, useConfirm, useToast } from '@/components/ui';
 import { useFeatures } from '@/features/app-info';
 import { usePaymentMethods } from '@/features/payments';
-import { useCancelReservation, type ReservationItem } from '@/features/reservations';
+import {
+  useCancelReservation,
+  type CancelOutcome,
+  type ReservationItem,
+} from '@/features/reservations';
 import { creditCardLabel } from '@/lib/card-label';
 import { formatCurrency } from '@/lib/format';
 import { inCancellationWindow, reservationFeeLabel } from '@/lib/reservation-fee';
@@ -56,6 +60,18 @@ export function useReservationCancel(): {
           : t('reservations.cancellationFeeWarning', { fee: label });
       };
 
+      const outcomeText = (outcome: CancelOutcome): [string, 'success' | 'error'] => {
+        if (outcome.state === 'over') return [t('errors.RESERVATION_NOT_ACTIVE'), 'error'];
+        if (outcome.state === 'open') return [t('reservations.notCancelled'), 'error'];
+        if (outcome.state === 'unknown') return [t('reservations.cancelUnknown'), 'error'];
+        const { fee } = outcome;
+        if (fee?.status === 'failed') return [t('reservations.cancelledFeeOpen'), 'error'];
+        if (fee?.status === 'pending') return [t('reservations.cancelledFeePending'), 'success'];
+        if (fee == null || features == null) return [t('reservations.cancelled'), 'success'];
+        const amount = formatCurrency(fee.amountCents, features.currency);
+        return [t('reservations.cancelledCharged', { fee: amount }), 'success'];
+      };
+
       const ok = await confirm({
         title: t('reservations.confirmCancelTitle'),
         message: costs() ?? t('reservations.costsUnavailable'),
@@ -66,17 +82,13 @@ export function useReservationCancel(): {
       if (!ok) return false;
       setCancellingId(reservation.id);
       try {
-        const reply = await mutateAsync(reservation.id);
-        const charged = reply?.cancellationFeeChargedCents ?? 0;
-        if (reply?.feeChargeFailed === true) {
-          toast.show(t('reservations.cancelledFeeOpen'), 'error');
-        } else if (charged > 0 && features != null) {
-          const fee = formatCurrency(charged, features.currency);
-          toast.show(t('reservations.cancelledCharged', { fee }), 'success');
-        } else {
-          toast.show(t('reservations.cancelled'), 'success');
-        }
-        return true;
+        const outcome = await mutateAsync({
+          id: reservation.id,
+          onLostAnswer: () => toast.show(t('reservations.checking')),
+        });
+        const [text, tone] = outcomeText(outcome);
+        toast.show(text, tone);
+        return outcome.state === 'cancelled';
       } catch (err) {
         showApiError(err);
         return false;

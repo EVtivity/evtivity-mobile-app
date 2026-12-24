@@ -5,6 +5,7 @@ import { useQuery, useMutation, useQueryClient } from '@tanstack/react-query';
 import { api, ApiError } from '@/lib/api';
 import { useScreenQuery } from '@/lib/use-screen-query';
 import type { ConnectorStatus } from '@/lib/types';
+import { isLostAnswer, lookUp } from '@/lib/lost-answer';
 import type { DriverBilling } from '@/lib/fleet-billing';
 import type { StationUnit } from '@/lib/station-units';
 import type { TariffRestrictions } from '@/lib/restrictions';
@@ -270,11 +271,6 @@ interface StartResult {
   chargingSessionId: string;
 }
 
-// How long the app looks for the session of a start whose answer was lost. The
-// server waits up to half a minute for the charger.
-export const LOST_START_SEARCH_MS = 60_000;
-export const LOST_START_INTERVAL_MS = 3_000;
-
 /** The answer of a start was lost, and whether charging started is not known. */
 export class StartUnknownError extends Error {}
 
@@ -283,20 +279,14 @@ export class StartUnknownError extends Error {}
  * running session at this charger is the one.
  */
 async function findStartedSession(stationId: string): Promise<string> {
-  const until = Date.now() + LOST_START_SEARCH_MS;
-  while (Date.now() < until) {
-    await new Promise((resolve) => setTimeout(resolve, LOST_START_INTERVAL_MS));
-    try {
-      const rows = await api.getData<{ id: string; stationId: string | null }>(
-        '/v1/portal/chargers/sessions/active',
-      );
-      const started = rows.find((s) => s.stationId === stationId);
-      if (started != null) return started.id;
-    } catch (err) {
-      if (!(err instanceof ApiError && err.isUnreachable)) throw err;
-    }
-  }
-  throw new StartUnknownError('No answer to the start');
+  const found = await lookUp(async () => {
+    const rows = await api.getData<{ id: string; stationId: string | null }>(
+      '/v1/portal/chargers/sessions/active',
+    );
+    return rows.find((s) => s.stationId === stationId)?.id ?? null;
+  });
+  if (found.kind !== 'found') throw new StartUnknownError('No answer to the start');
+  return found.value;
 }
 
 interface StartInput {
@@ -319,7 +309,7 @@ export function useStartCharging() {
         return { sessionId: reply.chargingSessionId };
       } catch (err) {
         // The request may have arrived: never offer a second start before that is clear.
-        if (!(err instanceof ApiError && err.isUnreachable)) throw err;
+        if (!isLostAnswer(err)) throw err;
         input.onLostAnswer?.();
         return { sessionId: await findStartedSession(input.stationId) };
       }

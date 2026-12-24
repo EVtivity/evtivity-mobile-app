@@ -55,13 +55,14 @@ export function isEvseSelectable(
   return !reservedByOther && (isStartable(connectorStatus) || evse.reservedByMe);
 }
 
-// Whether the driver can reserve an EVSE: the charger is online and nobody
-// holds the EVSE. A car on it now may be gone by then.
+// Whether the driver can reserve an EVSE of an online charger. A car on it now
+// may be gone by then. A reservation that holds it now stands in the way only
+// of one for now: for a later time the server knows the reservations of then.
 export function isEvseReservable(
   evse: SelectableEvse,
-  opts: { isOnline: boolean; maintenanceActive: boolean },
+  opts: { isOnline: boolean; maintenanceActive: boolean; now: boolean },
 ): boolean {
-  return opts.isOnline && !opts.maintenanceActive && !evse.reserved;
+  return opts.isOnline && !opts.maintenanceActive && !(opts.now && evse.reserved);
 }
 
 // Statuses that mean a cable is physically connected. The pre-start flow uses

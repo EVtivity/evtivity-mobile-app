@@ -19,6 +19,7 @@ import {
   BackButton,
   useToast,
   useApiErrorToast,
+  useConfirm,
 } from '@/components/ui';
 import { hsl } from '@/lib/theme';
 import { formatDayKey, formatTime, formatWeekday, isOtherTimeZone } from '@/lib/format';
@@ -26,7 +27,13 @@ import { upcomingSlots } from '@/lib/reservation-slots';
 import { ReservationCosts } from '@/components/ReservationCosts';
 import { usePriceDisplay } from '@/features/price-display';
 import { useFeatures } from '@/features/app-info';
-import { useCreateReservation } from '@/features/reservations';
+import { useScreenFocused } from '@/lib/use-screen-query';
+import {
+  quoteState,
+  ReservationLostError,
+  useCreateReservation,
+  useReservationQuote,
+} from '@/features/reservations';
 import {
   useSearchChargers,
   useStationInfo,
@@ -46,6 +53,7 @@ export default function NewReservationScreen(): React.JSX.Element {
   const router = useRouter();
   const toast = useToast();
   const showApiError = useApiErrorToast();
+  const confirm = useConfirm();
   const params = useLocalSearchParams<{ stationId?: string }>();
   const create = useCreateReservation();
   const features = useFeatures().data;
@@ -64,6 +72,14 @@ export default function NewReservationScreen(): React.JSX.Element {
   // When the form opened. Render must stay pure, so slot filtering and the
   // submit button use this snapshot; onSubmit reads the live clock.
   const [openedAt] = React.useState(() => Date.now());
+  // A reservation for now is priced at the price of now: quoted again each minute.
+  const [minute, setMinute] = React.useState(openedAt);
+  const focused = useScreenFocused();
+  React.useEffect(() => {
+    if (!focused) return;
+    const h = setInterval(() => setMinute(Date.now()), MS_PER_MINUTE);
+    return () => clearInterval(h);
+  }, [focused]);
 
   // The times count on the clock of the site, wherever the phone is.
   const station = useStationInfo(stationId).data;
@@ -80,6 +96,7 @@ export default function NewReservationScreen(): React.JSX.Element {
     isEvseReservable(evse, {
       isOnline: station.isOnline,
       maintenanceActive: station.maintenance?.active === true,
+      now: startMs == null,
     });
   const ports = (station?.evses ?? []).filter(canReserve);
   const chosenPort =
@@ -89,8 +106,14 @@ export default function NewReservationScreen(): React.JSX.Element {
     stationId,
     ...(chosenPort != null ? { evseId: chosenPort.evseId } : {}),
     ...(startMs != null ? { startsAt: new Date(startMs).toISOString() } : {}),
-    expiresAt: new Date((startMs ?? openedAt) + durationMinutes * MS_PER_MINUTE).toISOString(),
+    expiresAt: new Date((startMs ?? minute) + durationMinutes * MS_PER_MINUTE).toISOString(),
   };
+
+  const quote = useReservationQuote(window, chosenPort != null);
+  const costs = quoteState(quote);
+  // Never a booking without its price, or with the price of another window.
+  const canConfirm =
+    chosenPort != null && priceDisplay != null && (costs === 'known' || costs === 'not_offered');
 
   const onSubmit = async (): Promise<void> => {
     const nowMs = Date.now();
@@ -101,11 +124,26 @@ export default function NewReservationScreen(): React.JSX.Element {
     }
     const expiresMs = (startMs ?? nowMs) + durationMinutes * MS_PER_MINUTE;
     try {
-      await create.mutateAsync({ ...window, expiresAt: new Date(expiresMs).toISOString() });
-      toast.show(t('reservations.createSuccess'), 'success');
+      const made = await create.mutateAsync({
+        input: { ...window, expiresAt: new Date(expiresMs).toISOString() },
+        onLostAnswer: () => toast.show(t('reservations.checking')),
+      });
+      toast.show(
+        t(made === 'made' ? 'reservations.createSuccess' : 'reservations.madeBefore'),
+        'success',
+      );
       router.back();
     } catch (err) {
-      showApiError(err);
+      if (!(err instanceof ReservationLostError)) {
+        showApiError(err);
+        return;
+      }
+      await confirm({
+        title: t('common.connectionLost'),
+        message: t(err.lookup === 'absent' ? 'reservations.notMade' : 'reservations.createUnknown'),
+        confirmText: t('common.ok'),
+        notice: true,
+      });
     }
   };
 
@@ -275,15 +313,15 @@ export default function NewReservationScreen(): React.JSX.Element {
         </Text>
       ) : null}
 
-      {stationId !== '' && priceDisplay != null ? (
-        <ReservationCosts window={window} priceDisplay={priceDisplay} />
+      {chosenPort != null && priceDisplay != null ? (
+        <ReservationCosts quote={quote} priceDisplay={priceDisplay} />
       ) : null}
 
       <Button
         testID="reservation-submit"
         title={t('common.confirm')}
         loading={create.isPending}
-        disabled={chosenPort == null}
+        disabled={!canConfirm}
         onPress={() => void onSubmit()}
         className="mt-2"
       />

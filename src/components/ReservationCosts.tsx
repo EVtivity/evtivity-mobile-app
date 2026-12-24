@@ -5,14 +5,13 @@ import React from 'react';
 import { View } from 'react-native';
 import { useTranslation } from 'react-i18next';
 import { Button, Card, Text } from '@/components/ui';
-import { ApiError } from '@/lib/api';
+import { cn } from '@/lib/cn';
 import { creditCardLabel } from '@/lib/card-label';
 import { formatUnitPrice } from '@/lib/format';
 import { priceForDisplay, resolveTaxBasis, type PriceDisplay } from '@/lib/price-display';
 import { formatWindow, reservationFeeLabel } from '@/lib/reservation-fee';
 import { usePaymentMethods } from '@/features/payments';
-import type { QuoteWindow } from '@/features/reservations';
-import { useReservationQuote } from '@/features/reservations';
+import { quoteState, type useReservationQuote } from '@/features/reservations';
 
 /**
  * What a reservation for the chosen window costs, before it is made: the fee
@@ -21,19 +20,19 @@ import { useReservationQuote } from '@/features/reservations';
  * the engine that charges them. Mirrors ReservationCosts of the driver portal.
  */
 export function ReservationCosts({
-  window,
+  quote,
   priceDisplay,
 }: {
-  window: QuoteWindow;
+  quote: ReturnType<typeof useReservationQuote>;
   priceDisplay: PriceDisplay;
 }): React.JSX.Element | null {
   const { t } = useTranslation();
-  const { data, error, refetch } = useReservationQuote(window);
+  const { data, refetch } = quote;
   const { data: cards } = usePaymentMethods();
+  const state = quoteState(quote);
 
-  if (data == null) {
-    // An older server has no quote (404): nothing is claimed about the costs.
-    if (error == null || (error instanceof ApiError && error.status === 404)) return null;
+  if (state === 'not_offered') return null;
+  if (state === 'failed') {
     // Never a booking without its price: fees that could not be read are named so.
     return (
       <Card testID="reservation-costs-error" className="gap-3">
@@ -47,11 +46,13 @@ export function ReservationCosts({
       </Card>
     );
   }
+  if (data == null) return null;
 
   const { reservationFee, cancellationFee, currency } = data;
   const card = cards?.find((c) => c.isDefault);
   return (
-    <Card testID="reservation-costs" className="gap-2.5">
+    // The amounts of the window before are dimmed until the ones of this window are here.
+    <Card testID="reservation-costs" className={cn('gap-2.5', state === 'loading' && 'opacity-50')}>
       <Text variant="title" accessibilityRole="header">
         {t('reservations.costsTitle')}
       </Text>

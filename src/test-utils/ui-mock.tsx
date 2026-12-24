@@ -14,6 +14,9 @@ import { apiErrorMessage } from '@/lib/api';
 /** The toast of every screen under test: `toastShow(text, tone)`. */
 export const toastShow = jest.fn();
 
+/** The error toast of every screen under test. */
+export const apiErrorShow = jest.fn();
+
 /** The dialog of every screen under test: `confirmAsk({ title, ... })`, answered yes. */
 export const confirmAsk = jest.fn(async (_options: object) => true);
 
@@ -44,6 +47,7 @@ function Button({
       testID={testID}
       accessibilityRole="button"
       accessibilityState={{ disabled: off }}
+      disabled={off}
       onPress={off ? undefined : onPress}
     >
       <RNText>{title}</RNText>
@@ -208,4 +212,6 @@ export const uiMock = {
   Badge: ({ label }: { label: string }) => <RNText>{label}</RNText>,
   useToast: () => ({ show: toastShow }),
   useConfirm: () => confirmAsk,
+  AddButton: Button,
+  useApiErrorToast: () => apiErrorShow,
 };
