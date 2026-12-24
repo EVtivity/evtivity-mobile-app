@@ -1,7 +1,7 @@
 // Copyright (c) 2024-2027 EVtivity. All rights reserved.
 // SPDX-License-Identifier: BUSL-1.1
 
-import i18next from 'i18next';
+import { t } from 'i18next';
 import { localTimeText } from '@/lib/local-time-text';
 import { initTestI18n } from '@/test-utils/i18n';
 
@@ -13,5 +13,5 @@ it.each([
   ['Etc/UTC', 'Times are in UTC'],
   ['UTC', 'Times are in UTC'],
 ])('names %s in words', (zone, text) => {
-  expect(localTimeText(zone, i18next.t.bind(i18next))).toBe(text);
+  expect(localTimeText(zone, t)).toBe(text);
 });

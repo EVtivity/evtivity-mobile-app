@@ -90,7 +90,6 @@ import { FIRST_RENDER_TIMEOUT_MS } from '@/test-utils/timeouts';
 import NewReservationScreen from '../../../app/(tabs)/reservations/new';
 
 const NOW = Date.parse('2026-12-24T18:10:00Z');
-const RESERVATIONS = '/v1/portal/reservations';
 const lost = new ApiError(0, { code: 'NETWORK_ERROR' });
 const CHECKING =
   'The connection was interrupted. The app is finding out what happened to your reservation.';
