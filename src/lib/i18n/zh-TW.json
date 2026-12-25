@@ -759,6 +759,10 @@
     "closeConfirmDescription": "客服團隊會看到您已關閉此案件。您隨時可以傳送訊息重新開啟。",
     "closeFailed": "無法關閉案件，請再試一次。",
     "reopenNote": "傳送訊息即可重新開啟此案件。",
+    "system": {
+      "driverClosed": "您已關閉該請求",
+      "driverReopened": "您已重新開啟該請求"
+    },
     "status": {
       "open": "待處理",
       "in_progress": "處理中",

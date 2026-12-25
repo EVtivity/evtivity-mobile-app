@@ -3,16 +3,19 @@
 
 import React from 'react';
 import { View } from 'react-native';
+import { useTranslation } from 'react-i18next';
 import { Text } from '@/components/ui';
 import { useSurfaceTextVars } from '@/lib/theme';
 import { cn } from '@/lib/cn';
 import { formatDateTime } from '@/lib/format';
+import { supportSystemMessageLabel } from '@/lib/support-system-message';
 import type { SupportMessage } from '@/lib/types';
 
 // A driver, operator or system message of a support case. Every bubble has an
 // opaque background from the theme tokens with its paired text color, so the
 // text keeps WCAG AA contrast over the branded backdrop in both color schemes.
 export function MessageBubble({ message }: { message: SupportMessage }): React.JSX.Element {
+  const { t } = useTranslation();
   const surfaceVars = useSurfaceTextVars();
   if (message.senderType === 'system') {
     return (
@@ -22,7 +25,9 @@ export function MessageBubble({ message }: { message: SupportMessage }): React.J
           style={surfaceVars}
           className="rounded-full bg-muted px-3 py-1.5"
         >
-          <Text className="text-xs text-foreground">{message.body}</Text>
+          <Text className="text-xs text-foreground">
+            {supportSystemMessageLabel(t, message.body)}
+          </Text>
         </View>
       </View>
     );

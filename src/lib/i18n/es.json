@@ -759,6 +759,10 @@
     "closeConfirmDescription": "El equipo de soporte verá que lo cerró. Envíe un mensaje en cualquier momento para volver a abrirlo.",
     "closeFailed": "No se pudo cerrar el caso. Inténtelo de nuevo.",
     "reopenNote": "Si envía un mensaje, este caso se vuelve a abrir.",
+    "system": {
+      "driverClosed": "Usted cerró la solicitud",
+      "driverReopened": "Usted reabrió la solicitud"
+    },
     "status": {
       "open": "Abierto",
       "in_progress": "En proceso",

@@ -84,3 +84,32 @@ describe('exact words', () => {
     expect(bare).toEqual([]);
   });
 });
+
+// Forms of address and words the texts do not use (`frontend/i18n.md` in the CSMS repo).
+describe('rejected words', () => {
+  const texts = (node: unknown, prefix = ''): [string, string][] =>
+    typeof node === 'string'
+      ? [[prefix, node]]
+      : Object.entries(node as object).flatMap(([k, v]) => texts(v, prefix ? `${prefix}.${k}` : k));
+
+  const REJECTED: Record<string, RegExp> = {
+    // du, never Sie (at the start of a sentence "Sie" is also "she" or "they").
+    de: /Flottenverwalter|Gutschrift|(?<![.!?:] )(?<!\p{L})(?<!^)(?:Sie|Ihnen|Ihr(?:e[mnrs]?)?)(?!\p{L})/u,
+    // usted, never tú.
+    es: /(?<!\p{L})(?:tus?|tuy[oa]s?|tú|ti|te|contigo|puedes|quieres|tienes|estás|necesitas|inténtalo|déjalo)(?!\p{L})/iu,
+  };
+  it.each(Object.keys(REJECTED))('are not in %s', (lang) => {
+    expect(texts(LOCALES[lang]).filter(([, text]) => REJECTED[lang]?.test(text))).toEqual([]);
+  });
+
+  it.each([
+    ['zh', zh, '充电站'],
+    ['zh-TW', zhTW, '充電站'],
+  ])('say "site" in %s only where the English text means a site', (_lang, locale, site) => {
+    const english = new Map(texts(en));
+    const wrong = texts(locale).filter(
+      ([key, text]) => text.includes(site) && !/\bsites?\b|location/i.test(english.get(key) ?? ''),
+    );
+    expect(wrong).toEqual([]);
+  });
+});

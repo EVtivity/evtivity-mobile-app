@@ -759,6 +759,10 @@
     "closeConfirmDescription": "Das Support-Team sieht, dass du ihn geschlossen hast. Mit einer neuen Nachricht öffnest du ihn jederzeit wieder.",
     "closeFailed": "Der Fall konnte nicht geschlossen werden. Bitte versuche es erneut.",
     "reopenNote": "Eine neue Nachricht öffnet diesen Fall wieder.",
+    "system": {
+      "driverClosed": "Du hast die Anfrage geschlossen",
+      "driverReopened": "Du hast die Anfrage wieder geöffnet"
+    },
     "status": {
       "open": "Offen",
       "in_progress": "In Bearbeitung",
