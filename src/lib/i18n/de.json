@@ -166,7 +166,7 @@
   },
   "charge": {
     "title": "Laden",
-    "searchPlaceholder": "Nach Station oder Adresse suchen",
+    "searchPlaceholder": "Station oder Adresse",
     "scanQr": "QR-Code scannen",
     "scan": {
       "permissionTitle": "Kamerazugriff erforderlich",

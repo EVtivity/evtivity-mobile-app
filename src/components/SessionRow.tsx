@@ -73,7 +73,10 @@ export const SessionRow = React.memo(function SessionRow({
     formatDate(session.startedAt),
     formatDuration(session.startedAt, session.endedAt),
     formatEnergyWh(session.energyDeliveredWh),
-  ].join(' · ');
+  ]
+    // A line breaks between the parts, never between an amount and its unit.
+    .map((part) => part.replace(/ /g, '\u00a0'))
+    .join(' · ');
   return (
     <Pressable
       testID={`session-row-${session.id}`}
