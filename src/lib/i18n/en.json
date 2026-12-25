@@ -418,6 +418,7 @@
       "port_in_use": "A car was already plugged in at your port when the reservation started, so the station could not hold it. If it is your car, you can start charging. Nothing was charged.",
       "station_unavailable": "The station was offline or reported a fault. Nothing was charged.",
       "not_confirmed": "The station did not confirm the reservation. Nothing was charged.",
+      "not_available": "The charger was not available. Nothing was charged.",
       "operator": "The operator cancelled this reservation."
     },
     "title": "Reservations",

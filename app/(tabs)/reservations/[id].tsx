@@ -102,7 +102,10 @@ export default function ReservationDetailScreen(): React.JSX.Element {
           {data.status === 'cancelled' && data.cancelCause != null ? (
             <Card flat testID="reservation-cancel-cause">
               <Text className="text-sm">
-                {t(`reservations.cancelledBecause.${data.cancelCause}`)}
+                {/* A newer server may know another cause. */}
+                {t(`reservations.cancelledBecause.${data.cancelCause}`, {
+                  defaultValue: t('reservations.cancelledBecause.not_available'),
+                })}
               </Text>
             </Card>
           ) : null}

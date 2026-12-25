@@ -10,7 +10,7 @@ import type { ReservationCharge, ReservationFee, ReservationQuote } from '@/lib/
 
 /** Why a reservation was cancelled, as far as its driver needs to know. */
 export type ReservationCancelCause =
-  'port_in_use' | 'station_unavailable' | 'not_confirmed' | 'operator';
+  'port_in_use' | 'station_unavailable' | 'not_confirmed' | 'not_available' | 'operator';
 
 /** What a cancel costs now, tax included. */
 export type CancelPrice = ReservationFee & { currency: string };

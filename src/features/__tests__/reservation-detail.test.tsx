@@ -90,3 +90,11 @@ it('says why the reservation was cancelled, and nothing for the own cancel', asy
   await open({ status: 'cancelled', cancelCause: null }, 0);
   expect(screen.queryByTestId('reservation-cancel-cause')).toBeNull();
 });
+
+it.each(['not_available', 'a_cause_of_tomorrow'])(
+  'gives a neutral reason for %s',
+  async (cause) => {
+    await open({ status: 'cancelled', cancelCause: cause }, 0);
+    expect(screen.getByText('The charger was not available. Nothing was charged.')).toBeTruthy();
+  },
+);

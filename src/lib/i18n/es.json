@@ -418,6 +418,7 @@
       "port_in_use": "Cuando empezó la reserva ya había un coche conectado en su puerto, por lo que la estación no pudo reservarlo. Si es su coche, puede empezar a cargar. No se le ha cobrado nada.",
       "station_unavailable": "La estación estaba sin conexión o informó de un fallo. No se le ha cobrado nada.",
       "not_confirmed": "La estación no confirmó la reserva. No se le ha cobrado nada.",
+      "not_available": "El cargador no estaba disponible. No se le ha cobrado nada.",
       "operator": "El operador canceló esta reserva."
     },
     "title": "Reservas",
