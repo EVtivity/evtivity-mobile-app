@@ -945,7 +945,7 @@
     "FLEET_CHARGE_SCOPE_NOT_ALLOWED": "Your fleet does not allow charging at this station. Contact your fleet manager.",
     "PAYMENT_METHOD_REQUIRED": "Add a new payment method and try again.",
     "PAYMENT_METHOD_NOT_FOUND": "Payment method not found",
-    "PAYMENT_METHOD_IN_USE": "Payment method is in use by an active charging session",
+    "PAYMENT_METHOD_IN_USE": "This payment method is in use by a charging session, or it is your only one and a reservation can still cost a fee. Add another payment method first, or wait until the reservation is over.",
     "DRIVER_NOT_FOUND": "Driver not found",
     "FORBIDDEN": "Forbidden",
     "VALIDATION_ERROR": "Something you entered is not valid. Check it and try again.",

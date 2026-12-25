@@ -945,7 +945,7 @@
     "FLEET_CHARGE_SCOPE_NOT_ALLOWED": "Su flota no permite cargar en esta estación. Contacte al responsable de su flota.",
     "PAYMENT_METHOD_REQUIRED": "Agregue un nuevo método de pago e inténtelo de nuevo.",
     "PAYMENT_METHOD_NOT_FOUND": "Método de pago no encontrado",
-    "PAYMENT_METHOD_IN_USE": "El método de pago está en uso por una sesión de carga activa",
+    "PAYMENT_METHOD_IN_USE": "Este método de pago está en uso por una sesión de carga, o es el único que tiene y una reserva todavía puede generar un cargo. Agregue primero otro método de pago o espere a que termine la reserva.",
     "DRIVER_NOT_FOUND": "Conductor no encontrado",
     "FORBIDDEN": "Prohibido",
     "VALIDATION_ERROR": "Un dato introducido no es válido. Revíselo e inténtelo de nuevo.",

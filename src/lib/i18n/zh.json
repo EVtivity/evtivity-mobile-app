@@ -945,7 +945,7 @@
     "FLEET_CHARGE_SCOPE_NOT_ALLOWED": "您的车队不允许在此充电桩充电。请联系您的车队管理员。",
     "PAYMENT_METHOD_REQUIRED": "请添加新的支付方式后重试。",
     "PAYMENT_METHOD_NOT_FOUND": "未找到支付方式",
-    "PAYMENT_METHOD_IN_USE": "支付方式正被活跃充电会话使用",
+    "PAYMENT_METHOD_IN_USE": "此支付方式正被充电会话使用，或者它是您唯一的支付方式，而预约仍可能产生费用。请先添加其他支付方式，或等待预约结束。",
     "DRIVER_NOT_FOUND": "未找到驾驶员",
     "FORBIDDEN": "禁止访问",
     "VALIDATION_ERROR": "输入的内容无效。请检查后重试。",

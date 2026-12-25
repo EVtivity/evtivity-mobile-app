@@ -945,7 +945,7 @@
     "FLEET_CHARGE_SCOPE_NOT_ALLOWED": "Deine Flotte erlaubt das Laden an dieser Station nicht. Wende dich an deinen Flottenmanager.",
     "PAYMENT_METHOD_REQUIRED": "Füge eine neue Zahlungsmethode hinzu und versuche es erneut.",
     "PAYMENT_METHOD_NOT_FOUND": "Zahlungsmethode nicht gefunden",
-    "PAYMENT_METHOD_IN_USE": "Zahlungsmethode wird von einem aktiven Ladevorgang verwendet",
+    "PAYMENT_METHOD_IN_USE": "Diese Zahlungsmethode wird von einem Ladevorgang verwendet, oder sie ist deine einzige und für eine Reservierung kann noch eine Gebühr anfallen. Füge zuerst eine andere Zahlungsmethode hinzu oder warte, bis die Reservierung vorbei ist.",
     "DRIVER_NOT_FOUND": "Fahrer nicht gefunden",
     "FORBIDDEN": "Zugriff verweigert",
     "VALIDATION_ERROR": "Eine Eingabe ist ungültig. Prüfe sie und versuche es erneut.",
