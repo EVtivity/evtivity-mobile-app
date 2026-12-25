@@ -26,23 +26,26 @@ export type Lookup<T> =
 /**
  * Asks `find` until it finds something or the time is over. `find` gives null
  * when the server answered without it, and throws when it could not be asked.
+ * With `answers`, so many answers without it are enough.
  */
 export async function lookUp<T>(
   find: () => Promise<T | null>,
-  forMs: number = LOOKUP_MS,
+  { forMs = LOOKUP_MS, answers = Infinity }: { forMs?: number; answers?: number } = {},
 ): Promise<Lookup<T>> {
   const until = Date.now() + forMs;
   let answered = false;
+  let count = 0;
   do {
     await new Promise((resolve) => setTimeout(resolve, LOOKUP_INTERVAL_MS));
     try {
       const value = await find();
       if (value != null) return { kind: 'found', value };
       answered = true;
+      count += 1;
     } catch (err) {
       if (!isLostAnswer(err)) throw err;
       answered = false;
     }
-  } while (Date.now() < until);
+  } while (Date.now() < until && count < answers);
   return { kind: answered ? 'absent' : 'unknown' };
 }

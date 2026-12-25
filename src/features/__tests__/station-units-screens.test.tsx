@@ -155,7 +155,9 @@ jest.mock('@/features/station-watch', () => ({
 jest.mock('@/features/payments', () => ({
   usePaymentMethods: () => ({ data: [], refetch: jest.fn() }),
 }));
-jest.mock('@/features/sessions', () => ({ useActiveSessions: () => ({ data: [] }) }));
+jest.mock('@/features/sessions', () => ({
+  useActiveSessions: () => ({ data: [], refetch: jest.fn() }),
+}));
 jest.mock('@/features/price-display', () => ({ usePriceDisplay: () => null }));
 jest.mock('@/features/account', () => ({ useDriverBilling: () => ({ data: null }) }));
 jest.mock('@/features/app-info', () => ({

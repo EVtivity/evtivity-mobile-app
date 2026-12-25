@@ -50,6 +50,8 @@ export interface MfaRequired {
   mfaMethod: 'email' | 'sms' | 'totp';
   mfaToken: string;
   challengeId?: number;
+  /** Where the code went, masked (absent from older servers). */
+  sentTo?: string;
 }
 
 export type LoginResult = AuthSuccess | MfaRequired;
@@ -73,6 +75,16 @@ export type ConnectorStatus =
   | 'discharging'
   | 'ev_connected';
 
+/** The prices a running session is charged with now, in the session's currency. */
+export interface SessionCurrentPrice {
+  pricePerKwh: string | null;
+  pricePerMinute: string | null;
+  pricePerSession: string | null;
+  idleFeePricePerMinute: string | null;
+  taxRate: string | null;
+  taxBasis: string;
+}
+
 export interface ChargingSession {
   id: string;
   stationId: string;
@@ -84,7 +96,7 @@ export interface ChargingSession {
   evseId?: number | null;
   connectorId?: number | null;
   connectorType?: string | null;
-  status: 'active' | 'completed' | 'failed' | 'pending';
+  status: 'active' | 'completed' | 'failed' | 'faulted' | 'pending';
   startedAt: string;
   endedAt?: string | null;
   energyDeliveredWh?: number;
@@ -97,6 +109,8 @@ export interface ChargingSession {
   taxCents?: number | null;
   idleStartedAt?: string | null;
   co2AvoidedKg?: number | null;
+  // Why it ended (absent from the lists of older servers).
+  stoppedReason?: string | null;
   // Set when the session is billed to a fleet (charge on account).
   accountBilling?: SessionAccountBilling | null;
 }

@@ -27,6 +27,15 @@ interface ChargerRowUnit {
   unitName?: string | null;
 }
 
+/** The prices of now of a charger in a list, for this driver. */
+export interface ListPricing {
+  currency: string;
+  taxBasis: string;
+  isFree: boolean;
+  /** One entry, or one each for AC and DC where they differ. Empty at free vend. */
+  prices: (PriceParts & { chargingKind: 'ac' | 'dc' | null })[];
+}
+
 export interface NearbyStation extends ChargerRowUnit {
   stationId: string;
   model: string | null;
@@ -38,6 +47,8 @@ export interface NearbyStation extends ChargerRowUnit {
   evseCount: number;
   availableCount: number;
   connectors: ConnectorSummary[];
+  /** Null when no price is set, absent from older servers. */
+  pricing?: ListPricing | null;
 }
 
 export interface SearchStation extends ChargerRowUnit {
@@ -50,6 +61,8 @@ export interface SearchStation extends ChargerRowUnit {
   evseCount: number;
   availableCount: number;
   connectors: ConnectorSummary[];
+  /** Null when no price is set, absent from older servers. */
+  pricing?: ListPricing | null;
 }
 
 export interface StationConnector {
@@ -273,22 +286,38 @@ interface StartResult {
   chargingSessionId: string;
 }
 
-/** The answer of a start was lost, and whether charging started is not known. */
-export class StartUnknownError extends Error {}
+/** The answer of a start was lost, and no session of the driver runs at the charger. */
+export class StartNotConfirmedError extends Error {}
+
+/** The answer of a start was lost, and the server could not be asked what became of it. */
+export class StartUncheckedError extends Error {}
+
+/** How many answers without a session end the search: the server records a session at once. */
+const START_ANSWERS = 2;
+
+/** Whether the start may have worked: no answer, or a failure in the middle of the work. */
+function mayHaveStarted(err: unknown): boolean {
+  return isLostAnswer(err) || (err instanceof ApiError && err.code === 'INTERNAL_ERROR');
+}
 
 /**
  * The session a start with a lost answer made. A driver has at most one, so a
  * running session at this charger is the one.
  */
 async function findStartedSession(stationId: string): Promise<string> {
-  const found = await lookUp(async () => {
-    const rows = await api.getData<{ id: string; stationId: string | null }>(
-      '/v1/portal/chargers/sessions/active',
-    );
-    return rows.find((s) => s.stationId === stationId)?.id ?? null;
-  });
-  if (found.kind !== 'found') throw new StartUnknownError('No answer to the start');
-  return found.value;
+  const found = await lookUp(
+    async () => {
+      const rows = await api.getData<{ id: string; stationId: string | null }>(
+        '/v1/portal/chargers/sessions/active',
+      );
+      return rows.find((s) => s.stationId === stationId)?.id ?? null;
+    },
+    { answers: START_ANSWERS },
+  );
+  if (found.kind === 'found') return found.value;
+  throw found.kind === 'absent'
+    ? new StartNotConfirmedError('No session after the start')
+    : new StartUncheckedError('No answer to the start');
 }
 
 interface StartInput {
@@ -311,12 +340,13 @@ export function useStartCharging() {
         return { sessionId: reply.chargingSessionId };
       } catch (err) {
         // The request may have arrived: never offer a second start before that is clear.
-        if (!isLostAnswer(err)) throw err;
+        if (!mayHaveStarted(err)) throw err;
         input.onLostAnswer?.();
         return { sessionId: await findStartedSession(input.stationId) };
       }
     },
-    onSuccess: () => {
+    // Also after a start that is not clear: Home and the charger show what runs.
+    onSettled: () => {
       void qc.invalidateQueries({ queryKey: ['sessions', 'active'] });
     },
   });

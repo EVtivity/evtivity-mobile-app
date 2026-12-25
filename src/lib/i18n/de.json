@@ -38,7 +38,9 @@
     "hours_other": "{{value}} Stunden",
     "showPassword": "Passwort anzeigen",
     "hidePassword": "Passwort verbergen",
-    "connectionLost": "Verbindung verloren"
+    "connectionLost": "Verbindung verloren",
+    "amountPlusTax": "{{amount}} zzgl. Steuern",
+    "notCharged": "Nicht berechnet"
   },
   "auth": {
     "signIn": "Anmelden",
@@ -123,7 +125,8 @@
     "recoveryCodeInvalid": "Ungültiger oder bereits verwendeter Wiederherstellungscode. Versuche es erneut.",
     "recoveryCodesLeft_one": "Noch {{count}} Wiederherstellungscode übrig",
     "recoveryCodesLeft_other": "Noch {{count}} Wiederherstellungscodes übrig",
-    "recoveryCodeRequired": "Gib einen Wiederherstellungscode ein."
+    "recoveryCodeRequired": "Gib einen Wiederherstellungscode ein.",
+    "mfaCodeSentTo": "Wir haben einen 6-stelligen Bestätigungscode an {{sentTo}} gesendet. Gib ihn unten ein."
   },
   "tabs": {
     "home": "Start",
@@ -271,7 +274,20 @@
       "taxContained": "Enthaltene Steuer ({{rate}} %)",
       "taxContainedNoRate": "Enthaltene Steuer",
       "endedByFault": "Durch Störung beendet",
-      "idleSince": "Lädt nicht mehr seit"
+      "idleSince": "Lädt nicht mehr seit",
+      "currentPrice": "Aktueller Preis",
+      "limitReached": {
+        "cost": "Laden pausiert: Der Ladevorgang hat sein Kostenlimit erreicht.",
+        "energy": "Laden pausiert: Der Ladevorgang hat sein Energielimit erreicht.",
+        "time": "Laden pausiert: Der Ladevorgang hat sein Zeitlimit erreicht."
+      },
+      "limitEnded": {
+        "cost": "Laden beendet: Der Ladevorgang hat sein Kostenlimit erreicht.",
+        "energy": "Laden beendet: Der Ladevorgang hat sein Energielimit erreicht.",
+        "time": "Laden beendet: Der Ladevorgang hat sein Zeitlimit erreicht."
+      },
+      "idleFeeFrom": "Dein Auto lädt nicht. Die Standgebühr beginnt am {{time}}. Stecke das Auto vorher ab, um sie zu vermeiden.",
+      "idleFeeSince": "Dein Auto lädt nicht. Die Standgebühr läuft seit {{time}}. Stecke das Auto ab, um sie zu beenden."
     },
     "taxIncluded": "Preise inkl. {{rate}} % Steuer",
     "taxExcluded": "Preise zzgl. {{rate}} % Steuer, die zum abgerechneten Betrag hinzukommt",
@@ -362,9 +378,16 @@
     "offlineNotice": "Diese Station ist offline. Das Laden kann erst starten, wenn sie wieder verbunden ist.",
     "creditCard": "Kreditkarte",
     "startChecking": "Die Verbindung wurde unterbrochen. Die App prüft, ob das Laden gestartet ist.",
-    "startUnknown": "Die App konnte nicht feststellen, ob das Laden gestartet ist. Sieh an der Ladestation nach und auf der Startseite, sobald du wieder online bist.",
     "chargerNumber": "Ladestation {{station}}",
-    "restrictionTimezoneUtc": "Zeiten sind in {{timezone}} angegeben"
+    "restrictionTimezoneUtc": "Zeiten sind in {{timezone}} angegeben",
+    "openActivity": "Aktivität öffnen",
+    "askAgain": "Noch einmal prüfen",
+    "startNotConfirmed": "Der Start ist nicht bestätigt, und an dieser Ladestation läuft kein Ladevorgang von dir. Tippe auf „Ladevorgang starten“, um es erneut zu versuchen.",
+    "startUnchecked": "Es besteht weiterhin keine Verbindung. Deshalb konnten wir nicht feststellen, ob das Laden gestartet ist. Sieh an der Ladestation oder in deiner Aktivität nach, bevor du erneut startest.",
+    "portInUse": "Dieser Anschluss wird bereits verwendet. Bitte wähle einen anderen oder versuche es später erneut.",
+    "addPaymentPrompt": "Füge eine Zahlungsmethode hinzu, um mit dem Laden zu beginnen.",
+    "maintenanceUntil": "Voraussichtliche Wiederaufnahme: {{time}}",
+    "timeAtSite": "An diesem Standort ist es jetzt {{time}}. Prüfe vor dem Start, ob er geöffnet ist."
   },
   "activity": {
     "title": "Aktivität",
@@ -870,7 +893,9 @@
     "co2Row": "{{kg}} kg CO₂",
     "cost": "Kosten",
     "costInclTax": "Kosten (inkl. Steuer)",
-    "total": "Summe (inkl. Steuer)"
+    "total": "Summe (inkl. Steuer)",
+    "otherCurrencyNote_one": "{{count}} Ladevorgang, der in einer früheren Währung abgerechnet wurde, ist nicht in der Summe ({{currency}}) enthalten.",
+    "otherCurrencyNote_other": "{{count}} Ladevorgänge, die in einer früheren Währung abgerechnet wurden, sind nicht in der Summe ({{currency}}) enthalten."
   },
   "watch": {
     "notifyWhenFree": "Benachrichtigen, wenn frei",
@@ -893,7 +918,7 @@
     "STATUS_CHECK_TIMEOUT": "Zeitüberschreitung bei der Statusabfrage. Stecke den Anschluss neu ein und versuche es erneut.",
     "PAYMENT_FAILED": "Deine Bank hat die Kreditkarte abgelehnt. Verwende eine andere.",
     "PAYMENT_PROVIDER_NOT_CONFIGURED": "Zahlungen sind gerade nicht verfügbar. Versuche es später erneut.",
-    "PAYMENT_PREAUTH_FAILED": "Deine Bank hat die Kreditkarte abgelehnt, daher ist das Laden nicht gestartet. Verwende eine andere Kreditkarte.",
+    "PAYMENT_PREAUTH_FAILED": "Der Betrag konnte auf deiner Kreditkarte nicht reserviert werden, deshalb hat das Laden nicht begonnen. Wähle eine andere Zahlungsmethode oder frage deine Bank nach dem Grund.",
     "FLEET_CREDIT_LIMIT_REACHED": "Das Kreditlimit der Flotte, über die dein Laden abgerechnet wird, ist erreicht. Wende dich an deinen Flottenverwalter.",
     "FLEET_USAGE_LIMIT_REACHED": "Ein Nutzungslimit der Flotte, über die dein Laden abgerechnet wird, ist erreicht. Wende dich an deinen Flottenverwalter.",
     "FLEET_CHARGE_SCOPE_NOT_ALLOWED": "Deine Flotte erlaubt das Laden an dieser Station nicht. Wende dich an deinen Flottenverwalter.",
@@ -911,7 +936,7 @@
     "TOKEN_DUPLICATE": "Diese RFID-Karte ist bereits registriert",
     "TOKEN_BLOCKED_BY_OPERATOR": "Der Betreiber hat diese RFID-Karte deaktiviert. Wende dich an den Betreiber, um sie wieder zu aktivieren.",
     "VEHICLE_NOT_FOUND": "Fahrzeug nicht gefunden",
-    "MFA_ALREADY_ENABLED": "MFA ist bereits aktiviert. Deaktiviere sie zuerst, bevor du eine neue Methode einrichtest.",
+    "MFA_ALREADY_ENABLED": "Zwei-Faktor-Authentifizierung ist bereits aktiviert. Deaktiviere sie zuerst, bevor du eine neue Methode einrichtest.",
     "ACCOUNT_DISABLED": "Konto deaktiviert",
     "INVALID_PASSWORD": "Aktuelles Passwort ist falsch",
     "SESSION_NO_VEHICLE_ID": "Die Ladestation hat für diesen Ladevorgang keine Fahrzeugkennung gesendet.",
@@ -935,13 +960,13 @@
     "DRIVER_HAS_ACTIVE_SESSION": "Du hast einen laufenden Ladevorgang. Versuche es erneut, sobald er beendet ist.",
     "DRIVER_HAS_OPEN_PAYMENT_HOLD": "Eine Zahlung ist noch offen. Versuche es erneut, sobald sie abgeschlossen ist.",
     "DRIVER_HAS_UNPAID_BALANCE": "Du hast eine unbezahlte Rechnung. Bezahle sie, bevor du dein Konto löschst.",
-    "DRIVER_HAS_UNSETTLED_CHARGES": "Einige deiner Gebühren sind noch nicht abgerechnet. Lösche dein Konto, sobald sie bezahlt sind.",
+    "DRIVER_HAS_UNSETTLED_CHARGES": "Einige deiner Zahlungen sind noch nicht abgerechnet. Wende dich an den Support, um sie zu klären, und lösche dann dein Konto.",
     "DRIVER_ERASED": "Die Daten des Fahrers wurden gelöscht",
     "MFA_CODE_INVALID": "Ungültiger Verifizierungscode",
     "MFA_CHALLENGE_EXHAUSTED": "Zu viele fehlgeschlagene Versuche. Fordere einen neuen Bestätigungscode an.",
     "MFA_RESEND_LIMITED": "Zu viele Bestätigungscodes gesendet. Warte, bevor du einen weiteren anforderst.",
     "MFA_LOCKED": "Zu viele falsche Bestätigungscodes. Warte, bevor du es erneut versuchst.",
-    "MFA_NOT_CONFIGURED": "MFA nicht konfiguriert",
+    "MFA_NOT_CONFIGURED": "Zwei-Faktor-Authentifizierung nicht konfiguriert",
     "ACCOUNT_DEACTIVATED": "Dein Konto ist deaktiviert. Wende dich an den Betreiber.",
     "AI_ATTACHMENT_REJECTED": "Dieses Bild konnte nicht verwendet werden. Wähle ein anderes.",
     "AI_ATTACHMENT_TOO_LARGE": "Dieses Bild ist zu groß. Wähle eines mit weniger als 1 MB.",
@@ -1239,7 +1264,7 @@
       "DRIVER_HAS_ACTIVE_SESSION": "Ein Ladevorgang läuft. Beende ihn zuerst.",
       "DRIVER_HAS_OPEN_PAYMENT_HOLD": "Eine Zahlung ist noch offen. Versuche es erneut, sobald sie abgeschlossen ist.",
       "DRIVER_HAS_UNPAID_BALANCE": "Du hast eine unbezahlte Rechnung. Bezahle sie zuerst.",
-      "DRIVER_HAS_UNSETTLED_CHARGES": "Einige Gebühren sind noch nicht abgerechnet. Warte, bis sie bezahlt sind."
+      "DRIVER_HAS_UNSETTLED_CHARGES": "Einige Zahlungen sind noch nicht abgerechnet. Wende dich an den Support, um sie zu klären."
     },
     "deleted": "Dein Konto und deine persönlichen Daten wurden gelöscht.",
     "deleteFailed": "Dein Konto konnte nicht gelöscht werden. Versuche es erneut.",

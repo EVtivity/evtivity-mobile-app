@@ -38,7 +38,9 @@
     "hours_other": "{{value}} 小时",
     "showPassword": "显示密码",
     "hidePassword": "隐藏密码",
-    "connectionLost": "连接已中断"
+    "connectionLost": "连接已中断",
+    "amountPlusTax": "{{amount}}，另加税",
+    "notCharged": "未收费"
   },
   "auth": {
     "signIn": "登录",
@@ -123,7 +125,8 @@
     "recoveryCodeInvalid": "恢复码无效或已使用，请重试。",
     "recoveryCodesLeft_one": "剩余 {{count}} 个恢复码",
     "recoveryCodesLeft_other": "剩余 {{count}} 个恢复码",
-    "recoveryCodeRequired": "请输入恢复代码。"
+    "recoveryCodeRequired": "请输入恢复代码。",
+    "mfaCodeSentTo": "我们已将 6 位验证码发送至 {{sentTo}}，请在下方输入。"
   },
   "tabs": {
     "home": "首页",
@@ -271,7 +274,20 @@
       "taxContained": "其中税费（{{rate}}%）",
       "taxContainedNoRate": "其中税费",
       "endedByFault": "因故障结束",
-      "idleSince": "停止充电时间"
+      "idleSince": "停止充电时间",
+      "currentPrice": "当前价格",
+      "limitReached": {
+        "cost": "充电已暂停：会话已达到费用上限。",
+        "energy": "充电已暂停：会话已达到电量上限。",
+        "time": "充电已暂停：会话已达到时间上限。"
+      },
+      "limitEnded": {
+        "cost": "充电已结束：会话已达到费用上限。",
+        "energy": "充电已结束：会话已达到电量上限。",
+        "time": "充电已结束：会话已达到时间上限。"
+      },
+      "idleFeeFrom": "您的车辆未在充电。闲置费将于 {{time}} 开始计费。请在此之前拔下充电枪以避免收费。",
+      "idleFeeSince": "您的车辆未在充电。闲置费自 {{time}} 起计费。请拔下充电枪以停止计费。"
     },
     "taxIncluded": "价格含 {{rate}}% 税",
     "taxExcluded": "价格不含 {{rate}}% 税，税费计入实际扣款金额",
@@ -362,9 +378,16 @@
     "offlineNotice": "此充电桩处于离线状态。重新连接之前无法开始充电。",
     "creditCard": "信用卡",
     "startChecking": "连接已中断。应用正在确认是否已开始充电。",
-    "startUnknown": "应用无法确认是否已开始充电。请查看充电桩，并在恢复联网后查看首页。",
     "chargerNumber": "充电桩 {{station}}",
-    "restrictionTimezoneUtc": "时间为 {{timezone}}"
+    "restrictionTimezoneUtc": "时间为 {{timezone}}",
+    "openActivity": "打开记录",
+    "askAgain": "再次查询",
+    "startNotConfirmed": "我们无法确认启动，此充电桩上没有您的充电会话。请点击“开始充电”重试。",
+    "startUnchecked": "连接仍未恢复，因此我们无法确认充电是否已开始。再次启动前，请查看充电桩或您的活动记录。",
+    "portInUse": "此连接器正在使用中。请选择其他连接器或稍后再试。",
+    "addPaymentPrompt": "添加支付方式以开始充电。",
+    "maintenanceUntil": "预计恢复时间: {{time}}",
+    "timeAtSite": "此充电站现在是 {{time}}。开始前请确认充电站正在营业。"
   },
   "activity": {
     "title": "记录",
@@ -542,7 +565,7 @@
     "language": "语言",
     "theme": "主题",
     "biometricLock": "锁定应用",
-    "mfa": "两步验证",
+    "mfa": "双重验证",
     "mfaEnabled": "已启用",
     "mfaDisabled": "已停用",
     "changePassword": "修改密码",
@@ -591,16 +614,16 @@
     "mfaSms": "短信",
     "mfaSetup": "设置",
     "mfaSetupPrompt": "登录时增加一步验证。",
-    "mfaSetupSuccess": "两步验证已启用",
+    "mfaSetupSuccess": "双重验证已启用",
     "mfaCodeSent": "我们已发送 6 位验证码，请在下方输入。",
     "mfaDisable": "停用",
     "portalTitle": "在驾驶员门户中继续",
     "openPortal": "打开门户",
     "portalGeneric": "此更改需在驾驶员门户中进行。",
     "portalMfaEnrollment": "此次登录需要本应用无法完成的步骤。请登录驾驶员门户，在其中设置或使用第二重验证，然后在此重新登录。",
-    "mfaPortalDisable": "请在驾驶员门户中关闭两步验证。门户会要求您的第二重验证，本应用无法进行此检查。",
+    "mfaPortalDisable": "请在驾驶员门户中关闭双重验证。门户会要求您的第二重验证，本应用无法进行此检查。",
     "mfaPortalSetup": "您已使用第二重验证登录。请在驾驶员门户中添加其他验证方式，门户会要求验证您现有的方式。",
-    "phonePortalChange": "您的账户已启用两步验证。请在驾驶员门户中更改电话号码，门户会要求您的第二重验证。",
+    "phonePortalChange": "您的账户已启用双重验证。请在驾驶员门户中更改电话号码，门户会要求您的第二重验证。",
     "recoveryCodesTitle": "保存您的恢复码",
     "recoveryCodesPrompt": "如果丢失第二重验证，每个恢复码可用于登录一次。请将其妥善保存。恢复码不会再次显示。",
     "recoveryCodesCopy": "复制恢复码",
@@ -672,7 +695,7 @@
     "rfidYourFleet": "您的车队",
     "rfidFleetCardRefused": "车队管理已关闭，充电桩目前拒绝此 RFID 卡。如需使用此 RFID 卡充电，请联系您的运营商。",
     "portalMfaReasons": {
-      "enrollment": "您的账户需要两步验证。请在驾驶员门户中设置，然后在此重新登录。",
+      "enrollment": "您的账户需要双重验证。请在驾驶员门户中设置，然后在此重新登录。",
       "factor": "您的账户使用的第二重验证方式暂不受此应用支持。请在驾驶员门户中设置身份验证器应用、电子邮件或短信验证码，然后在此重新登录。",
       "method_disabled": "您的登录方式已被关闭。请在驾驶员门户中设置其他方式，然后在此重新登录。"
     },
@@ -870,7 +893,9 @@
     "co2Row": "{{kg}} kg CO₂",
     "cost": "费用",
     "costInclTax": "费用（含税）",
-    "total": "合计（含税）"
+    "total": "合计（含税）",
+    "otherCurrencyNote_one": "{{count}} 个以先前货币计费的会话未计入总计（{{currency}}）。",
+    "otherCurrencyNote_other": "{{count}} 个以先前货币计费的会话未计入总计（{{currency}}）。"
   },
   "watch": {
     "notifyWhenFree": "空闲时通知我",
@@ -893,7 +918,7 @@
     "STATUS_CHECK_TIMEOUT": "状态检查超时。请重新插入连接器后重试。",
     "PAYMENT_FAILED": "您的银行拒绝了这张信用卡。请使用其他信用卡。",
     "PAYMENT_PROVIDER_NOT_CONFIGURED": "目前无法支付。请稍后再试。",
-    "PAYMENT_PREAUTH_FAILED": "您的银行拒绝了这张信用卡，因此未开始充电。请使用其他信用卡。",
+    "PAYMENT_PREAUTH_FAILED": "无法在您的信用卡上预授权该金额，因此充电未开始。请选择其他支付方式，或向您的银行询问原因。",
     "FLEET_CREDIT_LIMIT_REACHED": "为您的充电付费的车队已达到信用额度。请联系您的车队管理员。",
     "FLEET_USAGE_LIMIT_REACHED": "为您的充电付费的车队已达到使用限额。请联系您的车队管理员。",
     "FLEET_CHARGE_SCOPE_NOT_ALLOWED": "您的车队不允许在此充电站充电。请联系您的车队管理员。",
@@ -911,7 +936,7 @@
     "TOKEN_DUPLICATE": "此 RFID 卡已注册",
     "TOKEN_BLOCKED_BY_OPERATOR": "此 RFID 卡已被运营商停用。请联系运营商重新启用。",
     "VEHICLE_NOT_FOUND": "未找到车辆",
-    "MFA_ALREADY_ENABLED": "MFA 已启用。请先停用，再设置新的方法。",
+    "MFA_ALREADY_ENABLED": "双重验证已启用。请先停用，再设置新的方法。",
     "ACCOUNT_DISABLED": "账户已禁用",
     "INVALID_PASSWORD": "当前密码不正确",
     "SESSION_NO_VEHICLE_ID": "充电桩未为此会话发送车辆标识。",
@@ -935,13 +960,13 @@
     "DRIVER_HAS_ACTIVE_SESSION": "您有正在进行的充电会话。请在会话结束后重试。",
     "DRIVER_HAS_OPEN_PAYMENT_HOLD": "仍有未完成的付款。请在付款结算后重试。",
     "DRIVER_HAS_UNPAID_BALANCE": "您有未支付的发票。请在删除账户前付款。",
-    "DRIVER_HAS_UNSETTLED_CHARGES": "您有部分费用尚未结清。请在付清后再删除账户。",
+    "DRIVER_HAS_UNSETTLED_CHARGES": "您有部分费用尚未结清。请联系客服结清费用，然后再删除账户。",
     "DRIVER_ERASED": "驾驶员数据已被清除",
     "MFA_CODE_INVALID": "验证码无效",
     "MFA_CHALLENGE_EXHAUSTED": "尝试失败次数过多。请请求新的验证码。",
     "MFA_RESEND_LIMITED": "发送的验证码过多。请稍后再请求。",
     "MFA_LOCKED": "错误验证码过多。请稍后再试。",
-    "MFA_NOT_CONFIGURED": "MFA 未配置",
+    "MFA_NOT_CONFIGURED": "双重验证未配置",
     "ACCOUNT_DEACTIVATED": "您的账户已停用。请联系运营商。",
     "AI_ATTACHMENT_REJECTED": "无法使用此图片。请选择其他图片。",
     "AI_ATTACHMENT_TOO_LARGE": "此图片过大。请选择小于 1 MB 的图片。",
@@ -963,12 +988,12 @@
     "INVOICE_NOT_FOUND": "未找到发票",
     "MAINTENANCE_ACTIVE": "该充电站正在维护。请稍后再试或选择其他充电桩。",
     "MFA_EMAIL_REQUIRED": "请先添加电子邮件地址，再开启电子邮件验证码。",
-    "MFA_ENROLLMENT_REQUIRED": "您的账户需要两步验证。请在驾驶员门户中设置，然后在此重新登录。",
+    "MFA_ENROLLMENT_REQUIRED": "您的账户需要双重验证。请在驾驶员门户中设置，然后在此重新登录。",
     "MFA_METHOD_DISABLED": "运营商已关闭此登录方式。",
     "MFA_PHONE_REQUIRED": "请先添加电话号码，再开启短信验证码。",
     "MFA_POLICY_UNAVAILABLE": "无法检查登录设置。请几分钟后重试。",
     "MFA_REQUIRED": "请使用验证码完成登录。",
-    "MFA_SETUP_UNAVAILABLE": "您的账户需要两步验证，但没有可用的方式。请联系运营商。",
+    "MFA_SETUP_UNAVAILABLE": "您的账户需要双重验证，但没有可用的方式。请联系运营商。",
     "MFA_TOKEN_EXPIRED": "登录已超时。请重新登录。",
     "MFA_TOKEN_INVALID": "此登录已失效。请重新登录。",
     "MFA_TOTP_NO_RESEND": "验证码来自您的身份验证器应用，无法重新发送。",
@@ -1239,7 +1264,7 @@
       "DRIVER_HAS_ACTIVE_SESSION": "有充电会话正在进行。请先停止。",
       "DRIVER_HAS_OPEN_PAYMENT_HOLD": "仍有未完成的付款。请在付款结算后重试。",
       "DRIVER_HAS_UNPAID_BALANCE": "您有未支付的发票。请先付款。",
-      "DRIVER_HAS_UNSETTLED_CHARGES": "部分费用尚未结清。请等待付清。"
+      "DRIVER_HAS_UNSETTLED_CHARGES": "部分费用尚未结清。请联系客服处理。"
     },
     "deleted": "您的账户和个人数据已删除。",
     "deleteFailed": "无法删除您的账户。请重试。",

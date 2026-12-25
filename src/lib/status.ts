@@ -12,6 +12,36 @@ export function connectorStatusLabel(status: ConnectorStatus): string {
     .join(' ');
 }
 
+// Mirrors @evtivity/lib/evse-status of the CSMS: statuses of a port in use, strongest first.
+const IN_USE_ORDER: readonly ConnectorStatus[] = [
+  'charging',
+  'discharging',
+  'suspended_ev',
+  'suspended_evse',
+  'idle',
+  'occupied',
+  'ev_connected',
+  'preparing',
+  'finishing',
+];
+
+/**
+ * The status of a port from all its connectors, of which one is used at a time:
+ * one in use wins, then a reservation, then an available one.
+ */
+export function evseDisplayStatus(evse: {
+  connectors: readonly { status: ConnectorStatus }[];
+}): ConnectorStatus {
+  const statuses = evse.connectors.map((c) => c.status);
+  const order = [...IN_USE_ORDER, 'reserved', 'available', 'faulted'] as const;
+  return order.find((status) => statuses.includes(status)) ?? 'unavailable';
+}
+
+/** A session runs at the port: it is in use, not broken. */
+export function isPortBusy(status: ConnectorStatus): boolean {
+  return ['charging', 'discharging', 'suspended_ev', 'suspended_evse', 'idle'].includes(status);
+}
+
 // Statuses that allow a remote start (mirrors the API's startable set).
 const STARTABLE = new Set<ConnectorStatus>([
   'available',
@@ -61,7 +91,7 @@ function chargerUsable(charger: ChargerState): boolean {
 // portal's isEvseSelectable so both clients gate selection the same way.
 export function isEvseSelectable(evse: SelectableEvse, charger: ChargerState): boolean {
   if (!chargerUsable(charger)) return false;
-  const connectorStatus = evse.connectors[0]?.status ?? 'unavailable';
+  const connectorStatus = evseDisplayStatus(evse);
   const reservedByOther = evse.reserved && !evse.reservedByMe;
   return !reservedByOther && (isStartable(connectorStatus) || evse.reservedByMe);
 }

@@ -38,7 +38,9 @@
     "hours_other": "{{value}} 小時",
     "showPassword": "顯示密碼",
     "hidePassword": "隱藏密碼",
-    "connectionLost": "連線已中斷"
+    "connectionLost": "連線已中斷",
+    "amountPlusTax": "{{amount}}，另加稅",
+    "notCharged": "未收費"
   },
   "auth": {
     "signIn": "登入",
@@ -123,7 +125,8 @@
     "recoveryCodeInvalid": "復原碼無效或已使用，請重試。",
     "recoveryCodesLeft_one": "剩餘 {{count}} 組復原碼",
     "recoveryCodesLeft_other": "剩餘 {{count}} 組復原碼",
-    "recoveryCodeRequired": "請輸入復原代碼。"
+    "recoveryCodeRequired": "請輸入復原代碼。",
+    "mfaCodeSentTo": "我們已將 6 位數驗證碼傳送至 {{sentTo}}，請在下方輸入。"
   },
   "tabs": {
     "home": "首頁",
@@ -271,7 +274,20 @@
       "taxContained": "其中稅額（{{rate}}%）",
       "taxContainedNoRate": "其中稅額",
       "endedByFault": "因故障結束",
-      "idleSince": "停止充電時間"
+      "idleSince": "停止充電時間",
+      "currentPrice": "目前價格",
+      "limitReached": {
+        "cost": "充電已暫停：工作階段已達到費用上限。",
+        "energy": "充電已暫停：工作階段已達到電量上限。",
+        "time": "充電已暫停：工作階段已達到時間上限。"
+      },
+      "limitEnded": {
+        "cost": "充電已結束：工作階段已達到費用上限。",
+        "energy": "充電已結束：工作階段已達到電量上限。",
+        "time": "充電已結束：工作階段已達到時間上限。"
+      },
+      "idleFeeFrom": "您的車輛未在充電。閒置費將於 {{time}} 開始計費。請在此之前拔下充電槍以避免收費。",
+      "idleFeeSince": "您的車輛未在充電。閒置費自 {{time}} 起計費。請拔下充電槍以停止計費。"
     },
     "taxIncluded": "價格含 {{rate}}% 稅",
     "taxExcluded": "價格未含 {{rate}}% 稅，稅額計入實際扣款金額",
@@ -362,9 +378,16 @@
     "offlineNotice": "此充電樁目前離線。重新連線之前無法開始充電。",
     "creditCard": "信用卡",
     "startChecking": "連線已中斷。應用程式正在確認是否已開始充電。",
-    "startUnknown": "應用程式無法確認是否已開始充電。請查看充電樁，並在恢復連線後查看首頁。",
     "chargerNumber": "充電樁 {{station}}",
-    "restrictionTimezoneUtc": "時間為 {{timezone}}"
+    "restrictionTimezoneUtc": "時間為 {{timezone}}",
+    "openActivity": "開啟紀錄",
+    "askAgain": "再次查詢",
+    "startNotConfirmed": "我們無法確認啟動，此充電樁上沒有您的充電工作階段。請點選「開始充電」重試。",
+    "startUnchecked": "連線仍未恢復，因此我們無法確認充電是否已開始。再次啟動前，請查看充電樁或您的活動紀錄。",
+    "portInUse": "此連接器正在使用中。請選擇其他連接器或稍後再試。",
+    "addPaymentPrompt": "新增支付方式以開始充電。",
+    "maintenanceUntil": "預計恢復時間: {{time}}",
+    "timeAtSite": "此充電站現在是 {{time}}。開始前請確認充電站正在營業。"
   },
   "activity": {
     "title": "紀錄",
@@ -542,7 +565,7 @@
     "language": "語言",
     "theme": "主題",
     "biometricLock": "鎖定應用程式",
-    "mfa": "多重要素驗證",
+    "mfa": "雙重驗證",
     "mfaEnabled": "已啟用",
     "mfaDisabled": "已停用",
     "changePassword": "變更密碼",
@@ -591,16 +614,16 @@
     "mfaSms": "簡訊",
     "mfaSetup": "設定",
     "mfaSetupPrompt": "登入時新增第二道驗證步驟。",
-    "mfaSetupSuccess": "多重要素驗證已啟用",
+    "mfaSetupSuccess": "雙重驗證已啟用",
     "mfaCodeSent": "我們已傳送 6 位數驗證碼，請在下方輸入。",
     "mfaDisable": "停用",
     "portalTitle": "在駕駛員入口網站中繼續",
     "openPortal": "開啟入口網站",
     "portalGeneric": "此變更需在駕駛員入口網站中進行。",
     "portalMfaEnrollment": "此次登入需要本應用程式無法完成的步驟。請登入駕駛員入口網站，在其中設定或使用第二重驗證，然後在此重新登入。",
-    "mfaPortalDisable": "請在駕駛員入口網站中關閉多重要素驗證。入口網站會要求您的第二重驗證，本應用程式無法進行此檢查。",
+    "mfaPortalDisable": "請在駕駛員入口網站中關閉雙重驗證。入口網站會要求您的第二重驗證，本應用程式無法進行此檢查。",
     "mfaPortalSetup": "您已使用第二重驗證登入。請在駕駛員入口網站中新增其他驗證方式，入口網站會要求驗證您現有的方式。",
-    "phonePortalChange": "您的帳戶已啟用多重要素驗證。請在駕駛員入口網站中變更電話號碼，入口網站會要求您的第二重驗證。",
+    "phonePortalChange": "您的帳戶已啟用雙重驗證。請在駕駛員入口網站中變更電話號碼，入口網站會要求您的第二重驗證。",
     "recoveryCodesTitle": "儲存您的復原碼",
     "recoveryCodesPrompt": "如果遺失第二重驗證，每個復原碼可用於登入一次。請妥善保存。復原碼不會再次顯示。",
     "recoveryCodesCopy": "複製復原碼",
@@ -672,7 +695,7 @@
     "rfidYourFleet": "您的車隊",
     "rfidFleetCardRefused": "車隊管理已關閉，充電樁目前拒絕此 RFID 卡。如需使用此 RFID 卡充電，請聯絡您的營運商。",
     "portalMfaReasons": {
-      "enrollment": "您的帳號需要多重要素驗證。請在駕駛員入口網站中設定，然後在此重新登入。",
+      "enrollment": "您的帳號需要雙重驗證。請在駕駛員入口網站中設定，然後在此重新登入。",
       "factor": "您的帳號使用的第二重驗證方式尚不受此應用程式支援。請在駕駛員入口網站中設定驗證器應用程式、電子郵件或簡訊驗證碼，然後在此重新登入。",
       "method_disabled": "您的登入方式已關閉。請在駕駛員入口網站中設定其他方式，然後在此重新登入。"
     },
@@ -870,7 +893,9 @@
     "co2Row": "{{kg}} kg CO₂",
     "cost": "費用",
     "costInclTax": "費用（含稅）",
-    "total": "合計（含稅）"
+    "total": "合計（含稅）",
+    "otherCurrencyNote_one": "{{count}} 個以先前貨幣計費的工作階段未計入總計（{{currency}}）。",
+    "otherCurrencyNote_other": "{{count}} 個以先前貨幣計費的工作階段未計入總計（{{currency}}）。"
   },
   "watch": {
     "notifyWhenFree": "空閒時通知我",
@@ -893,7 +918,7 @@
     "STATUS_CHECK_TIMEOUT": "狀態檢查逾時。請重新插入連接器後再試一次。",
     "PAYMENT_FAILED": "您的銀行拒絕了這張信用卡。請使用其他信用卡。",
     "PAYMENT_PROVIDER_NOT_CONFIGURED": "目前無法付款。請稍後再試。",
-    "PAYMENT_PREAUTH_FAILED": "您的銀行拒絕了這張信用卡，因此未開始充電。請使用其他信用卡。",
+    "PAYMENT_PREAUTH_FAILED": "無法在您的信用卡上預授權該金額，因此充電未開始。請選擇其他付款方式，或向您的銀行詢問原因。",
     "FLEET_CREDIT_LIMIT_REACHED": "為您的充電付費的車隊已達到信用額度。請聯絡您的車隊管理員。",
     "FLEET_USAGE_LIMIT_REACHED": "為您的充電付費的車隊已達到使用限額。請聯絡您的車隊管理員。",
     "FLEET_CHARGE_SCOPE_NOT_ALLOWED": "您的車隊不允許在此充電站充電。請聯絡您的車隊管理員。",
@@ -911,7 +936,7 @@
     "TOKEN_DUPLICATE": "此 RFID 卡已註冊",
     "TOKEN_BLOCKED_BY_OPERATOR": "此 RFID 卡已被營運商停用。請聯絡營運商重新啟用。",
     "VEHICLE_NOT_FOUND": "找不到車輛",
-    "MFA_ALREADY_ENABLED": "MFA 已啟用。請先停用，再設定新的方法。",
+    "MFA_ALREADY_ENABLED": "雙重驗證已啟用。請先停用，再設定新的方法。",
     "ACCOUNT_DISABLED": "帳號已停用",
     "INVALID_PASSWORD": "目前密碼不正確",
     "SESSION_NO_VEHICLE_ID": "充電樁未為此工作階段傳送車輛識別碼。",
@@ -935,13 +960,13 @@
     "DRIVER_HAS_ACTIVE_SESSION": "您有進行中的充電工作階段。請在工作階段結束後再試一次。",
     "DRIVER_HAS_OPEN_PAYMENT_HOLD": "仍有未完成的付款。請在付款結算後重試。",
     "DRIVER_HAS_UNPAID_BALANCE": "您有未付款的發票。請在刪除帳戶前付款。",
-    "DRIVER_HAS_UNSETTLED_CHARGES": "您有部分費用尚未結清。請在付清後再刪除帳戶。",
+    "DRIVER_HAS_UNSETTLED_CHARGES": "您有部分費用尚未結清。請聯絡客服結清費用，然後再刪除帳戶。",
     "DRIVER_ERASED": "駕駛員資料已被清除",
     "MFA_CODE_INVALID": "驗證碼無效",
     "MFA_CHALLENGE_EXHAUSTED": "驗證失敗次數過多，請重新申請新驗證碼。",
     "MFA_RESEND_LIMITED": "傳送的驗證碼過多。請稍後再請求。",
     "MFA_LOCKED": "錯誤驗證碼過多。請稍後再試。",
-    "MFA_NOT_CONFIGURED": "尚未設定 MFA",
+    "MFA_NOT_CONFIGURED": "尚未設定雙重驗證",
     "ACCOUNT_DEACTIVATED": "您的帳號已停用。請聯絡營運商。",
     "AI_ATTACHMENT_REJECTED": "無法使用此圖片。請選擇其他圖片。",
     "AI_ATTACHMENT_TOO_LARGE": "此圖片過大。請選擇小於 1 MB 的圖片。",
@@ -963,12 +988,12 @@
     "INVOICE_NOT_FOUND": "找不到發票",
     "MAINTENANCE_ACTIVE": "此充電站正在維護。請稍後再試或選擇其他充電樁。",
     "MFA_EMAIL_REQUIRED": "請先新增電子郵件地址，再開啟電子郵件驗證碼。",
-    "MFA_ENROLLMENT_REQUIRED": "您的帳號需要多重要素驗證。請在駕駛員入口網站中設定，然後在此重新登入。",
+    "MFA_ENROLLMENT_REQUIRED": "您的帳號需要雙重驗證。請在駕駛員入口網站中設定，然後在此重新登入。",
     "MFA_METHOD_DISABLED": "營運商已關閉此登入方式。",
     "MFA_PHONE_REQUIRED": "請先新增電話號碼，再開啟簡訊驗證碼。",
     "MFA_POLICY_UNAVAILABLE": "無法檢查登入設定。請幾分鐘後再試一次。",
     "MFA_REQUIRED": "請使用驗證碼完成登入。",
-    "MFA_SETUP_UNAVAILABLE": "您的帳號需要多重要素驗證，但沒有可用的方式。請聯絡營運商。",
+    "MFA_SETUP_UNAVAILABLE": "您的帳號需要雙重驗證，但沒有可用的方式。請聯絡營運商。",
     "MFA_TOKEN_EXPIRED": "登入已逾時。請重新登入。",
     "MFA_TOKEN_INVALID": "此登入已失效。請重新登入。",
     "MFA_TOTP_NO_RESEND": "驗證碼來自您的驗證器應用程式，無法重新傳送。",
@@ -1239,7 +1264,7 @@
       "DRIVER_HAS_ACTIVE_SESSION": "有充電工作階段正在進行。請先停止。",
       "DRIVER_HAS_OPEN_PAYMENT_HOLD": "仍有未完成的付款。請在付款結算後重試。",
       "DRIVER_HAS_UNPAID_BALANCE": "您有未付款的發票。請先付款。",
-      "DRIVER_HAS_UNSETTLED_CHARGES": "部分費用尚未結清。請等待付清。"
+      "DRIVER_HAS_UNSETTLED_CHARGES": "部分費用尚未結清。請聯絡客服處理。"
     },
     "deleted": "您的帳戶和個人資料已刪除。",
     "deleteFailed": "無法刪除您的帳戶。請重試。",

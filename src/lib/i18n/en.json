@@ -38,7 +38,9 @@
     "hours_other": "{{value}} hours",
     "showPassword": "Show password",
     "hidePassword": "Hide password",
-    "connectionLost": "Connection Lost"
+    "connectionLost": "Connection Lost",
+    "amountPlusTax": "{{amount}} plus tax",
+    "notCharged": "Not Charged"
   },
   "auth": {
     "signIn": "Sign In",
@@ -123,7 +125,8 @@
     "recoveryCodeInvalid": "Invalid or already used recovery code. Try again.",
     "recoveryCodesLeft_one": "{{count}} recovery code left",
     "recoveryCodesLeft_other": "{{count}} recovery codes left",
-    "recoveryCodeRequired": "Enter a recovery code."
+    "recoveryCodeRequired": "Enter a recovery code.",
+    "mfaCodeSentTo": "We sent a 6-digit verification code to {{sentTo}}. Enter it below."
   },
   "tabs": {
     "home": "Home",
@@ -271,7 +274,20 @@
       "taxContained": "Tax included ({{rate}}%)",
       "taxContainedNoRate": "Tax included",
       "endedByFault": "Ended by a Fault",
-      "idleSince": "Not charging since"
+      "idleSince": "Not charging since",
+      "currentPrice": "Current price",
+      "limitReached": {
+        "cost": "Charging paused: the session reached its cost limit.",
+        "energy": "Charging paused: the session reached its energy limit.",
+        "time": "Charging paused: the session reached its time limit."
+      },
+      "limitEnded": {
+        "cost": "Charging ended: the session reached its cost limit.",
+        "energy": "Charging ended: the session reached its energy limit.",
+        "time": "Charging ended: the session reached its time limit."
+      },
+      "idleFeeFrom": "Your car is not charging. The idle fee starts at {{time}}. Unplug the car before then to avoid it.",
+      "idleFeeSince": "Your car is not charging. The idle fee has been counting since {{time}}. Unplug the car to end it."
     },
     "taxIncluded": "Prices include {{rate}}% tax",
     "taxExcluded": "Prices exclude {{rate}}% tax, which is added to the amount charged",
@@ -362,9 +378,16 @@
     "offlineNotice": "This station is offline. Charging cannot start until it reconnects.",
     "creditCard": "Credit card",
     "startChecking": "The connection was interrupted. The app is finding out whether charging started.",
-    "startUnknown": "The app could not find out whether charging started. Look at the charger, and at Home once you are online again.",
     "chargerNumber": "Charger {{station}}",
-    "restrictionTimezoneUtc": "Times are in {{timezone}}"
+    "restrictionTimezoneUtc": "Times are in {{timezone}}",
+    "openActivity": "Open Activity",
+    "askAgain": "Ask Again",
+    "startNotConfirmed": "We could not confirm the start, and no charging session of yours is running at this charger. Tap Start Charging to try again.",
+    "startUnchecked": "There is still no connection, so we could not find out whether charging started. Look at the charger or at your activity before you start again.",
+    "portInUse": "This connector is already in use. Please choose another one or try again later.",
+    "addPaymentPrompt": "Add a payment method to start charging.",
+    "maintenanceUntil": "Expected to resume around {{time}}",
+    "timeAtSite": "It is now {{time}} at this site. Check that it is open before you start."
   },
   "activity": {
     "title": "Activity",
@@ -870,7 +893,9 @@
     "co2Row": "{{kg}} kg CO₂",
     "cost": "Cost",
     "costInclTax": "Cost (incl. tax)",
-    "total": "Total (incl. tax)"
+    "total": "Total (incl. tax)",
+    "otherCurrencyNote_one": "{{count}} session billed in an earlier currency is not included in the total ({{currency}}).",
+    "otherCurrencyNote_other": "{{count}} sessions billed in an earlier currency are not included in the total ({{currency}})."
   },
   "watch": {
     "notifyWhenFree": "Notify Me When Free",
@@ -893,7 +918,7 @@
     "STATUS_CHECK_TIMEOUT": "Status check timed out. Replug the connector and try again.",
     "PAYMENT_FAILED": "Your bank refused the credit card. Use another one.",
     "PAYMENT_PROVIDER_NOT_CONFIGURED": "Payments are not available right now. Try again later.",
-    "PAYMENT_PREAUTH_FAILED": "Your bank refused the credit card, so charging did not start. Use another credit card.",
+    "PAYMENT_PREAUTH_FAILED": "The amount could not be held on your credit card, so charging did not start. Choose another payment method, or ask your bank for the reason.",
     "FLEET_CREDIT_LIMIT_REACHED": "The credit limit of the fleet your charging is billed to is reached. Contact your fleet manager.",
     "FLEET_USAGE_LIMIT_REACHED": "A usage limit of the fleet your charging is billed to is reached. Contact your fleet manager.",
     "FLEET_CHARGE_SCOPE_NOT_ALLOWED": "Your fleet does not allow charging at this station. Contact your fleet manager.",
@@ -911,7 +936,7 @@
     "TOKEN_DUPLICATE": "This RFID card is already registered",
     "TOKEN_BLOCKED_BY_OPERATOR": "This RFID card was deactivated by the operator. Contact the operator to reactivate it.",
     "VEHICLE_NOT_FOUND": "Vehicle not found",
-    "MFA_ALREADY_ENABLED": "MFA is already enabled. Disable it first before setting up a new method.",
+    "MFA_ALREADY_ENABLED": "Two-factor authentication is already on. Turn it off before you set up a new method.",
     "ACCOUNT_DISABLED": "Account disabled",
     "INVALID_PASSWORD": "Current password is incorrect",
     "SESSION_NO_VEHICLE_ID": "The charger sent no vehicle id for this session.",
@@ -935,13 +960,13 @@
     "DRIVER_HAS_ACTIVE_SESSION": "You have a charging session in progress. Try again once it has ended.",
     "DRIVER_HAS_OPEN_PAYMENT_HOLD": "A payment is still open. Try again once it is settled.",
     "DRIVER_HAS_UNPAID_BALANCE": "You have an unpaid invoice. Pay it before you delete your account.",
-    "DRIVER_HAS_UNSETTLED_CHARGES": "Some of your charges are not settled yet. Delete your account once they are paid.",
+    "DRIVER_HAS_UNSETTLED_CHARGES": "Some of your charges are not settled yet. Contact support to settle them, then delete your account.",
     "DRIVER_ERASED": "The driver was erased",
     "MFA_CODE_INVALID": "Invalid verification code",
     "MFA_CHALLENGE_EXHAUSTED": "Too many failed attempts. Request a new verification code.",
     "MFA_RESEND_LIMITED": "Too many verification codes sent. Wait before you request another one.",
     "MFA_LOCKED": "Too many wrong verification codes. Wait before you try again.",
-    "MFA_NOT_CONFIGURED": "MFA not configured",
+    "MFA_NOT_CONFIGURED": "Two-factor authentication is not set up",
     "ACCOUNT_DEACTIVATED": "Your account is deactivated. Contact the operator.",
     "AI_ATTACHMENT_REJECTED": "This image could not be used. Choose another one.",
     "AI_ATTACHMENT_TOO_LARGE": "This image is too large. Choose one smaller than 1 MB.",
@@ -1239,7 +1264,7 @@
       "DRIVER_HAS_ACTIVE_SESSION": "A charging session is in progress. Stop it first.",
       "DRIVER_HAS_OPEN_PAYMENT_HOLD": "A payment is still open. Try again once it is settled.",
       "DRIVER_HAS_UNPAID_BALANCE": "You have an unpaid invoice. Pay it first.",
-      "DRIVER_HAS_UNSETTLED_CHARGES": "Some charges are not settled yet. Wait until they are paid."
+      "DRIVER_HAS_UNSETTLED_CHARGES": "Some charges are not settled yet. Contact support to settle them."
     },
     "deleted": "Your account and your personal data were deleted.",
     "deleteFailed": "Your account could not be deleted. Try again.",

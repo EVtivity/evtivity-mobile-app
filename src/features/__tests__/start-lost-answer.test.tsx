@@ -17,7 +17,7 @@ jest.mock('@/lib/api', () => ({
 import React from 'react';
 import { act, renderHook } from '@testing-library/react-native';
 import { QueryClient, QueryClientProvider } from '@tanstack/react-query';
-import { StartUnknownError, useStartCharging } from '@/features/charge';
+import { StartNotConfirmedError, StartUncheckedError, useStartCharging } from '@/features/charge';
 import { ApiError } from '@/lib/api';
 import { LOOKUP_INTERVAL_MS, LOOKUP_MS } from '@/lib/lost-answer';
 
@@ -61,12 +61,32 @@ it('opens the session the start made', async () => {
   expect(mockPost).toHaveBeenCalledTimes(1);
 });
 
-it('says that it does not know when no session shows up', async () => {
+it('offers another start only after two answers without a session', async () => {
   mockPost.mockRejectedValue(lost);
   mockGetData.mockResolvedValue([{ id: 'ses_9', stationId: 'ANOTHER' }]);
   const [started] = (await start()) as unknown as [Promise<unknown>];
+  await wait(LOOKUP_INTERVAL_MS * 2);
+  await expect(started).resolves.toBeInstanceOf(StartNotConfirmedError);
+  expect(mockGetData).toHaveBeenCalledTimes(2);
+});
+
+it('says that nobody could be asked while the connection stays away', async () => {
+  mockPost.mockRejectedValue(lost);
+  mockGetData.mockRejectedValue(lost);
+  const [started] = (await start()) as unknown as [Promise<unknown>];
   await wait(LOOKUP_MS + LOOKUP_INTERVAL_MS);
-  await expect(started).resolves.toBeInstanceOf(StartUnknownError);
+  await expect(started).resolves.toBeInstanceOf(StartUncheckedError);
+});
+
+it.each([
+  [500, { code: 'INTERNAL_ERROR' }],
+  [502, undefined],
+])('looks for the session after a %i in the middle of the start', async (status, body) => {
+  mockPost.mockRejectedValue(new ApiError(status, body));
+  mockGetData.mockResolvedValue([{ id: 'ses_1', stationId: 'CS-1' }]);
+  const [started] = (await start()) as unknown as [Promise<unknown>];
+  await wait(LOOKUP_INTERVAL_MS);
+  await expect(started).resolves.toEqual({ sessionId: 'ses_1' });
 });
 
 it('passes a refusal on and looks for nothing', async () => {

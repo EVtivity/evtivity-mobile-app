@@ -12,7 +12,7 @@ afterEach(() => jest.useRealTimers());
 
 /** The result of three tries. */
 async function look(find: () => Promise<string | null>): Promise<unknown> {
-  const result = lookUp(find, LOOKUP_INTERVAL_MS * 3).catch((err: unknown) => err);
+  const result = lookUp(find, { forMs: LOOKUP_INTERVAL_MS * 3 }).catch((err: unknown) => err);
   await jest.advanceTimersByTimeAsync(LOOKUP_INTERVAL_MS * 4);
   return result;
 }
@@ -39,4 +39,12 @@ it('passes a refusal on', async () => {
   const find = jest.fn().mockRejectedValue(refused);
   expect(await look(find)).toBe(refused);
   expect(find).toHaveBeenCalledTimes(1);
+});
+
+it('stops after enough answers without it', async () => {
+  const find = jest.fn().mockRejectedValueOnce(lost).mockResolvedValue(null);
+  const result = lookUp(find, { answers: 2 });
+  await jest.advanceTimersByTimeAsync(LOOKUP_INTERVAL_MS * 3);
+  await expect(result).resolves.toEqual({ kind: 'absent' });
+  expect(find).toHaveBeenCalledTimes(3);
 });

@@ -38,7 +38,9 @@
     "hours_other": "{{value}} horas",
     "showPassword": "Mostrar contraseña",
     "hidePassword": "Ocultar contraseña",
-    "connectionLost": "Se perdió la conexión"
+    "connectionLost": "Se perdió la conexión",
+    "amountPlusTax": "{{amount}} más impuestos",
+    "notCharged": "Sin Cargo"
   },
   "auth": {
     "signIn": "Iniciar sesión",
@@ -123,7 +125,8 @@
     "recoveryCodeInvalid": "Código de recuperación no válido o ya usado. Inténtalo de nuevo.",
     "recoveryCodesLeft_one": "Queda {{count}} código de recuperación",
     "recoveryCodesLeft_other": "Quedan {{count}} códigos de recuperación",
-    "recoveryCodeRequired": "Introduzca un código de recuperación."
+    "recoveryCodeRequired": "Introduzca un código de recuperación.",
+    "mfaCodeSentTo": "Enviamos un código de verificación de 6 dígitos a {{sentTo}}. Ingréselo a continuación."
   },
   "tabs": {
     "home": "Inicio",
@@ -271,7 +274,20 @@
       "taxContained": "Impuestos incluidos ({{rate}} %)",
       "taxContainedNoRate": "Impuestos incluidos",
       "endedByFault": "Finalizada por un fallo",
-      "idleSince": "Sin cargar desde"
+      "idleSince": "Sin cargar desde",
+      "currentPrice": "Precio actual",
+      "limitReached": {
+        "cost": "Carga en pausa: la sesión alcanzó su límite de costo.",
+        "energy": "Carga en pausa: la sesión alcanzó su límite de energía.",
+        "time": "Carga en pausa: la sesión alcanzó su límite de tiempo."
+      },
+      "limitEnded": {
+        "cost": "Carga finalizada: la sesión alcanzó su límite de costo.",
+        "energy": "Carga finalizada: la sesión alcanzó su límite de energía.",
+        "time": "Carga finalizada: la sesión alcanzó su límite de tiempo."
+      },
+      "idleFeeFrom": "Su vehículo no está cargando. La tarifa por inactividad comienza el {{time}}. Desenchufe el vehículo antes para evitarla.",
+      "idleFeeSince": "Su vehículo no está cargando. La tarifa por inactividad corre desde el {{time}}. Desenchufe el vehículo para detenerla."
     },
     "taxIncluded": "Precios con impuestos del {{rate}} % incluidos",
     "taxExcluded": "Precios sin el {{rate}} % de impuestos, que se suma al importe cobrado",
@@ -362,9 +378,16 @@
     "offlineNotice": "Esta estación está fuera de línea. La carga no puede iniciarse hasta que se vuelva a conectar.",
     "creditCard": "Tarjeta de crédito",
     "startChecking": "Se interrumpió la conexión. La aplicación está comprobando si comenzó la carga.",
-    "startUnknown": "La aplicación no pudo averiguar si comenzó la carga. Mire el cargador y la página de inicio cuando vuelva a tener conexión.",
     "chargerNumber": "Cargador {{station}}",
-    "restrictionTimezoneUtc": "Las horas están en {{timezone}}"
+    "restrictionTimezoneUtc": "Las horas están en {{timezone}}",
+    "openActivity": "Abrir Actividad",
+    "askAgain": "Comprobar de nuevo",
+    "startNotConfirmed": "No pudimos confirmar el inicio y no hay ninguna sesión de carga suya en este cargador. Toque Iniciar carga para intentarlo de nuevo.",
+    "startUnchecked": "Sigue sin haber conexión, así que no pudimos averiguar si la carga ha comenzado. Mire el cargador o su actividad antes de volver a iniciar.",
+    "portInUse": "Este conector ya está en uso. Elija otro o inténtelo de nuevo más tarde.",
+    "addPaymentPrompt": "Agregue un método de pago para comenzar a cargar.",
+    "maintenanceUntil": "Reanudación prevista: {{time}}",
+    "timeAtSite": "Ahora son las {{time}} en este sitio. Compruebe que esté abierto antes de iniciar."
   },
   "activity": {
     "title": "Actividad",
@@ -870,7 +893,9 @@
     "co2Row": "{{kg}} kg de CO₂",
     "cost": "Costo",
     "costInclTax": "Costo (impuestos incluidos)",
-    "total": "Total (impuestos incluidos)"
+    "total": "Total (impuestos incluidos)",
+    "otherCurrencyNote_one": "{{count}} sesión facturada en una moneda anterior no está incluida en el total ({{currency}}).",
+    "otherCurrencyNote_other": "{{count}} sesiones facturadas en una moneda anterior no están incluidas en el total ({{currency}})."
   },
   "watch": {
     "notifyWhenFree": "Avisarme Cuando Esté Libre",
@@ -893,7 +918,7 @@
     "STATUS_CHECK_TIMEOUT": "La verificación de estado expiró. Vuelva a conectar el conector e inténtelo de nuevo.",
     "PAYMENT_FAILED": "Su banco rechazó la tarjeta de crédito. Use otra.",
     "PAYMENT_PROVIDER_NOT_CONFIGURED": "Los pagos no están disponibles en este momento. Inténtelo más tarde.",
-    "PAYMENT_PREAUTH_FAILED": "Su banco rechazó la tarjeta de crédito, por lo que la carga no comenzó. Use otra tarjeta de crédito.",
+    "PAYMENT_PREAUTH_FAILED": "No se pudo retener el importe en su tarjeta de crédito, por lo que la carga no se inició. Elija otro método de pago o pregunte a su banco por el motivo.",
     "FLEET_CREDIT_LIMIT_REACHED": "Se alcanzó el límite de crédito de la flota a la que se factura su carga. Contacte al responsable de su flota.",
     "FLEET_USAGE_LIMIT_REACHED": "Se alcanzó un límite de uso de la flota a la que se factura su carga. Contacte al responsable de su flota.",
     "FLEET_CHARGE_SCOPE_NOT_ALLOWED": "Su flota no permite cargar en esta estación. Contacte al responsable de su flota.",
@@ -911,7 +936,7 @@
     "TOKEN_DUPLICATE": "Esta tarjeta RFID ya está registrada",
     "TOKEN_BLOCKED_BY_OPERATOR": "El operador desactivó esta tarjeta RFID. Contacte al operador para reactivarla.",
     "VEHICLE_NOT_FOUND": "Vehículo no encontrado",
-    "MFA_ALREADY_ENABLED": "La MFA ya está habilitada. Deshabilítela antes de configurar un nuevo método.",
+    "MFA_ALREADY_ENABLED": "La autenticación de dos factores ya está activada. Desactívela antes de configurar un método nuevo.",
     "ACCOUNT_DISABLED": "Cuenta deshabilitada",
     "INVALID_PASSWORD": "La contraseña actual es incorrecta",
     "SESSION_NO_VEHICLE_ID": "El cargador no envió ningún identificador de vehículo para esta sesión.",
@@ -935,13 +960,13 @@
     "DRIVER_HAS_ACTIVE_SESSION": "Tiene una sesión de carga en curso. Inténtelo de nuevo cuando haya terminado.",
     "DRIVER_HAS_OPEN_PAYMENT_HOLD": "Hay un pago pendiente. Inténtelo de nuevo cuando se haya liquidado.",
     "DRIVER_HAS_UNPAID_BALANCE": "Tiene una factura sin pagar. Páguela antes de eliminar su cuenta.",
-    "DRIVER_HAS_UNSETTLED_CHARGES": "Algunos de sus cargos aún no están liquidados. Elimine su cuenta cuando estén pagados.",
+    "DRIVER_HAS_UNSETTLED_CHARGES": "Algunos de sus cargos aún no están liquidados. Contacte con soporte para liquidarlos y luego elimine su cuenta.",
     "DRIVER_ERASED": "Los datos del conductor se han borrado",
     "MFA_CODE_INVALID": "Código de verificación inválido",
     "MFA_CHALLENGE_EXHAUSTED": "Demasiados intentos fallidos. Solicite un nuevo código de verificación.",
     "MFA_RESEND_LIMITED": "Se enviaron demasiados códigos de verificación. Espere antes de solicitar otro.",
     "MFA_LOCKED": "Demasiados códigos de verificación incorrectos. Espere antes de volver a intentarlo.",
-    "MFA_NOT_CONFIGURED": "MFA no configurado",
+    "MFA_NOT_CONFIGURED": "La autenticación de dos factores no está configurada",
     "ACCOUNT_DEACTIVATED": "Su cuenta está desactivada. Contacte al operador.",
     "AI_ATTACHMENT_REJECTED": "No se pudo usar esta imagen. Elija otra.",
     "AI_ATTACHMENT_TOO_LARGE": "Esta imagen es demasiado grande. Elija una de menos de 1 MB.",
@@ -1239,7 +1264,7 @@
       "DRIVER_HAS_ACTIVE_SESSION": "Hay una sesión de carga en curso. Deténgala primero.",
       "DRIVER_HAS_OPEN_PAYMENT_HOLD": "Hay un pago pendiente. Inténtelo de nuevo cuando se haya liquidado.",
       "DRIVER_HAS_UNPAID_BALANCE": "Tiene una factura sin pagar. Páguela primero.",
-      "DRIVER_HAS_UNSETTLED_CHARGES": "Algunos cargos aún no están liquidados. Espere hasta que estén pagados."
+      "DRIVER_HAS_UNSETTLED_CHARGES": "Algunos cargos aún no están liquidados. Contacte con soporte para liquidarlos."
     },
     "deleted": "Su cuenta y sus datos personales se eliminaron.",
     "deleteFailed": "No se pudo eliminar su cuenta. Inténtelo de nuevo.",

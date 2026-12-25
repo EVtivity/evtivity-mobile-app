@@ -386,11 +386,16 @@ export const ROUTE_ERROR_CODES: Readonly<Record<string, readonly string[]>> = {
   'POST /v1/portal/driver/mfa/recovery-codes/webauthn-options': ['MFA_NOT_CONFIGURED'],
   'POST /v1/portal/driver/mfa/setup': [
     'DRIVER_NOT_FOUND',
+    'INVALID_PASSWORD',
     'MFA_ALREADY_ENABLED',
+    'MFA_CHALLENGE_EXHAUSTED',
+    'MFA_CODE_INVALID',
     'MFA_EMAIL_REQUIRED',
     'MFA_METHOD_DISABLED',
     'MFA_PHONE_REQUIRED',
     'MFA_RESEND_LIMITED',
+    'WEBAUTHN_CHALLENGE_EXPIRED',
+    'WEBAUTHN_VERIFICATION_FAILED',
   ],
   'POST /v1/portal/driver/phone-verification': [
     'DRIVER_NOT_FOUND',

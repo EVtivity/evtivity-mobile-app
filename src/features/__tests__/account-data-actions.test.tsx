@@ -158,7 +158,7 @@ describe('Delete Account', () => {
     ['DRIVER_HAS_UNPAID_BALANCE', '• You have an unpaid invoice. Pay it first.'],
     [
       'DRIVER_HAS_UNSETTLED_CHARGES',
-      '• Some charges are not settled yet. Wait until they are paid.',
+      '• Some charges are not settled yet. Contact support to settle them.',
     ],
   ] as const)('disables Delete Account and shows why beside it with %s', async (blocker, text) => {
     status = { proofKinds: ['password'], codeMethod: null, blockers: [blocker] };

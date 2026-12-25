@@ -34,7 +34,17 @@ import { ConnectorTile } from '@/components/ConnectorTile';
 import { openEmail, openPhone } from '@/lib/safe-link';
 import { hsl } from '@/lib/theme';
 import { cn } from '@/lib/cn';
-import { isStartable, isCableDetected, isEvseSelectable, portDisplayStatus } from '@/lib/status';
+import {
+  evseDisplayStatus,
+  isStartable,
+  isCableDetected,
+  isEvseSelectable,
+  isPortBusy,
+  portDisplayStatus,
+} from '@/lib/status';
+import { formatDateTime, formatTime } from '@/lib/format';
+import type { ConnectorStatus } from '@/lib/types';
+import { portRefusalKey } from '@/lib/port-refusal';
 import { PricingCard } from '@/components/PricingCard';
 import { QrCheckedCard } from '@/components/QrCheckedCard';
 import { useCheckedQrCode } from '@/lib/qr-link-store';
@@ -45,7 +55,8 @@ import {
   usePricing,
   checkConnectorStatus,
   evseIsFree,
-  StartUnknownError,
+  StartNotConfirmedError,
+  StartUncheckedError,
   type StationEvse,
   type StationConnector,
 } from '@/features/charge';
@@ -71,6 +82,9 @@ interface SelectedConnector {
 function firstStartableConnector(evse: StationEvse): StationConnector | undefined {
   return evse.connectors.find((c) => isStartable(c.status));
 }
+
+/** Opening hours that name no closing time. */
+const ALWAYS_OPEN = /24\s*\/\s*7/;
 
 export default function StationDetailScreen(): React.JSX.Element {
   const { t } = useTranslation();
@@ -117,6 +131,11 @@ export default function StationDetailScreen(): React.JSX.Element {
   const [warnVisible, setWarnVisible] = React.useState(false);
   const [checking, setChecking] = React.useState(false);
   const [lostAnswer, setLostAnswer] = React.useState(false);
+  // What is known of a start whose answer was lost, and since when.
+  const [openStart, setOpenStart] = React.useState<{
+    known: 'not_confirmed' | 'unchecked';
+    at: number;
+  } | null>(null);
   const [cardSheetVisible, setCardSheetVisible] = React.useState(false);
   const [selectedCardId, setSelectedCardId] = React.useState<number | null>(null);
 
@@ -235,6 +254,7 @@ export default function StationDetailScreen(): React.JSX.Element {
 
   const runStart = React.useCallback(
     (sel: SelectedConnector) => {
+      setOpenStart(null);
       start.mutate(
         {
           stationId: sid,
@@ -247,12 +267,10 @@ export default function StationDetailScreen(): React.JSX.Element {
             router.replace({ pathname: '/session/[id]', params: { id: sessionId } });
           },
           onError: (err) => {
-            if (err instanceof StartUnknownError) {
-              void confirm({
-                title: t('charge.starting'),
-                message: t('charge.startUnknown'),
-                confirmText: t('common.ok'),
-                notice: true,
+            if (err instanceof StartNotConfirmedError || err instanceof StartUncheckedError) {
+              setOpenStart({
+                known: err instanceof StartUncheckedError ? 'unchecked' : 'not_confirmed',
+                at: Date.now(),
               });
               return;
             }
@@ -301,6 +319,24 @@ export default function StationDetailScreen(): React.JSX.Element {
     }
   }, [selected, sid, runStart, toast, t]);
 
+  // The port the screen is about: the picked one, else the one of the QR code.
+  const shownEvseId = selected?.evseId ?? (focused ? focusedEvseId : null);
+  const shownEvse = shownEvses.find((e) => e.evseId === shownEvseId);
+  const portStatus = shownEvse != null ? evseDisplayStatus(shownEvse) : null;
+  // When the port took this status. Whose session makes it busy is said only with
+  // an answer newer than that: it may be the driver's own.
+  const [portSince, setPortSince] = React.useState<{
+    status: ConnectorStatus | null;
+    at: number;
+  }>({ status: null, at: 0 });
+  if (portSince.status !== portStatus) {
+    setPortSince({ status: portStatus, at: station.dataUpdatedAt });
+  }
+  const refetchSessions = activeSessions.refetch;
+  React.useEffect(() => {
+    if (portStatus != null && isPortBusy(portStatus)) void refetchSessions();
+  }, [portStatus, refetchSessions]);
+
   if (station.isLoading) {
     return (
       <Screen>
@@ -338,6 +374,7 @@ export default function StationDetailScreen(): React.JSX.Element {
   const data = station.data;
   const maintenanceActive = data.maintenance?.active === true;
   const starting = start.isPending || checking;
+  const chargerUsable = data.isOnline && !maintenanceActive && data.stationUnavailable !== true;
   const portIsFree = evseIsFree(pricing.data, selected?.evseId ?? null) === true;
   const isFavorited = favorite.data?.isFavorite ?? false;
   const address = [data.siteAddress, data.siteCity, data.siteState].filter(Boolean).join(', ');
@@ -350,6 +387,34 @@ export default function StationDetailScreen(): React.JSX.Element {
   const sessions = activeSessions.data ?? [];
   const otherActiveSession = sessions.find((s) => s.stationId !== sid);
   const hasActiveSession = sessions.length > 0 && sessions.every((s) => s.stationId !== sid);
+
+  const ownSession = sessions.find((s) => s.stationId === sid);
+  // An answer of the server after the lost start: without a session none began.
+  const startUnchecked =
+    openStart?.known === 'unchecked' && activeSessions.dataUpdatedAt <= openStart.at;
+  const portRefusal =
+    chargerUsable && !starting && shownEvse != null
+      ? portRefusalKey(shownEvse, {
+          selectable: isEvseSelectable(shownEvse, {
+            isOnline: data.isOnline,
+            maintenanceActive,
+            stationUnavailable: data.stationUnavailable,
+          }),
+          sessions:
+            activeSessions.data != null && activeSessions.dataUpdatedAt >= portSince.at
+              ? 'known'
+              : activeSessions.isError
+                ? 'unknown'
+                : 'asking',
+        })
+      : null;
+  // Only when it is sure that this port costs money and no credit card is saved.
+  const cardMissing =
+    data.paymentEnabled &&
+    fleetName == null &&
+    paymentMethods.data?.length === 0 &&
+    evseIsFree(pricing.data, shownEvseId) === false;
+  const plannedEnd = data.maintenance?.plannedEndAt;
 
   // The whole view of a station with units lists its chargers one under the
   // other, each titled by its unit name (the EVSEs without a unit by the
@@ -376,7 +441,7 @@ export default function StationDetailScreen(): React.JSX.Element {
         key={evse.evseId}
         testID={connectorTileTestId(evse.evseId)}
         connectors={evse.connectors}
-        status={portDisplayStatus(connector.status, selectable)}
+        status={portDisplayStatus(evseDisplayStatus(evse), selectable)}
         port={evse.evseId}
         selected={isSelected}
         disabled={!selectable}
@@ -440,6 +505,12 @@ export default function StationDetailScreen(): React.JSX.Element {
           <View className="flex-1">
             <Text className="text-sm text-muted-foreground">{t('location.hoursOfOperation')}</Text>
             <Text className="text-sm text-muted-foreground">{data.hoursOfOperation}</Text>
+            {/* Free text of the operator: the app cannot tell whether the site is closed. */}
+            {data.timezone != null && !ALWAYS_OPEN.test(data.hoursOfOperation) ? (
+              <Text testID="station-hours-now" className="text-sm text-muted-foreground">
+                {t('charge.timeAtSite', { time: formatTime(station.dataUpdatedAt, data.timezone) })}
+              </Text>
+            ) : null}
           </View>
         </View>
       ) : null}
@@ -453,12 +524,29 @@ export default function StationDetailScreen(): React.JSX.Element {
         </Card>
       ) : null}
 
-      {maintenanceActive ? (
-        <Card className="flex-row items-center gap-3 border-warning">
+      {data.stationUnavailable === true ? (
+        <Card testID="station-unavailable" className="flex-row items-center gap-3 border-warning">
           <AlertTriangle size={20} color={hsl('warningText')} />
-          <Text className="flex-1 text-sm text-foreground">
-            {data.maintenance?.message ?? t('charge.maintenance')}
-          </Text>
+          <Text className="flex-1 text-sm text-foreground">{t('errors.STATION_UNAVAILABLE')}</Text>
+        </Card>
+      ) : null}
+
+      {maintenanceActive ? (
+        <Card testID="station-maintenance" className="flex-row items-center gap-3 border-warning">
+          <AlertTriangle size={20} color={hsl('warningText')} />
+          <View className="flex-1 gap-1">
+            <Text weight="semibold" className="text-sm">
+              {t('charge.maintenance')}
+            </Text>
+            {plannedEnd != null ? (
+              <Text className="text-sm">
+                {t('charge.maintenanceUntil', { time: formatDateTime(plannedEnd) })}
+              </Text>
+            ) : null}
+            {data.maintenance?.message != null && data.maintenance.message !== '' ? (
+              <Text className="text-sm">{data.maintenance.message}</Text>
+            ) : null}
+          </View>
         </Card>
       ) : null}
 
@@ -573,7 +661,10 @@ export default function StationDetailScreen(): React.JSX.Element {
         </Card>
       ) : null}
 
-      {fleetName != null && pricing.data?.isFreeVend !== true && !hasActiveSession ? (
+      {fleetName != null &&
+      pricing.data?.isFreeVend !== true &&
+      !hasActiveSession &&
+      portRefusal == null ? (
         <Card testID="fleet-billing" className="flex-row items-center gap-3">
           <Building size={20} color={hsl('primary')} />
           <View className="flex-1 gap-0.5">
@@ -593,6 +684,7 @@ export default function StationDetailScreen(): React.JSX.Element {
       fleetName == null &&
       selectedCard != null &&
       !hasActiveSession &&
+      portRefusal == null &&
       !portIsFree ? (
         <Card testID="station-payment-card" className="flex-row items-center gap-3">
           <CreditCard size={20} color={hsl('primary')} />
@@ -609,7 +701,35 @@ export default function StationDetailScreen(): React.JSX.Element {
         </Card>
       ) : null}
 
-      {hasActiveSession ? null : (
+      {cardMissing && !hasActiveSession && portRefusal == null ? (
+        <Card testID="station-add-card" className="gap-3">
+          <Text className="text-sm">{t('charge.addPaymentPrompt')}</Text>
+          <Button
+            testID="station-add-card-button"
+            title={t('payments.addCard')}
+            variant="outline"
+            onPress={() => router.push('/account/payment-methods')}
+          />
+        </Card>
+      ) : null}
+
+      {hasActiveSession ? null : ownSession != null &&
+        !starting &&
+        (portRefusal != null || openStart != null) ? (
+        <Button
+          testID="station-view-session"
+          title={t('reservations.viewSession')}
+          onPress={() => router.push({ pathname: '/session/[id]', params: { id: ownSession.id } })}
+        />
+      ) : portRefusal != null ? (
+        <Text
+          testID="station-port-refusal"
+          accessibilityLiveRegion="polite"
+          className="text-center text-sm"
+        >
+          {t(portRefusal)}
+        </Text>
+      ) : cardMissing ? null : (
         <>
           {lostAnswer ? (
             <Text
@@ -620,16 +740,42 @@ export default function StationDetailScreen(): React.JSX.Element {
               {t('charge.startChecking')}
             </Text>
           ) : null}
+          {startUnchecked ? (
+            <Card testID="station-start-unchecked" className="gap-3 border-warning">
+              <Text accessibilityLiveRegion="polite" className="text-sm">
+                {t('charge.startUnchecked')}
+              </Text>
+              <View className="flex-row flex-wrap gap-2">
+                <Button
+                  testID="station-start-ask-again"
+                  title={t('charge.askAgain')}
+                  size="sm"
+                  variant="outline"
+                  loading={activeSessions.isRefetching}
+                  onPress={() => void activeSessions.refetch()}
+                />
+                <Button
+                  title={t('charge.openActivity')}
+                  size="sm"
+                  variant="outline"
+                  onPress={() => router.push('/(tabs)/activity')}
+                />
+              </View>
+            </Card>
+          ) : openStart != null ? (
+            <Text
+              testID="station-start-not-confirmed"
+              accessibilityLiveRegion="polite"
+              className="text-center text-sm"
+            >
+              {t('charge.startNotConfirmed')}
+            </Text>
+          ) : null}
           <Button
             testID="station-start"
             title={starting ? t('charge.starting') : t('charge.start')}
             loading={starting}
-            disabled={
-              selected == null ||
-              maintenanceActive ||
-              !data.isOnline ||
-              data.stationUnavailable === true
-            }
+            disabled={selected == null || !chargerUsable || startUnchecked}
             onPress={() => void onStart()}
           />
         </>
