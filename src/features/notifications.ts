@@ -5,13 +5,21 @@ import { useQuery, useMutation, useQueryClient } from '@tanstack/react-query';
 import { api } from '@/lib/api';
 import { useScreenQuery } from '@/lib/use-screen-query';
 
-// The portal notifications endpoint returns the push-channel rows. It does not
-// include a body field, only subject/eventType (the drawer shows the summary).
+// What a push notification said, for the drawer. The text and what it is about
+// are absent from older servers.
 export interface PortalNotification {
   id: number;
   channel: string;
   subject: string | null;
   eventType: string | null;
+  /** The message as plain text. */
+  body?: string | null;
+  reservationId?: string | null;
+  sessionId?: string | null;
+  supportCaseId?: string | null;
+  invoiceId?: string | null;
+  /** The charger that is free again, by its OCPP station id. */
+  stationId?: string | null;
   createdAt: string;
 }
 

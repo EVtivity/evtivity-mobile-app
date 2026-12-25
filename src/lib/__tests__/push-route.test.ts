@@ -1,7 +1,7 @@
 // Copyright (c) 2024-2027 EVtivity. All rights reserved.
 // SPDX-License-Identifier: BUSL-1.1
 
-import { openRoute, pushTarget } from '@/lib/push-route';
+import { openRoute, pushTarget, notificationTarget } from '@/lib/push-route';
 
 describe('pushTarget', () => {
   it('opens the watched station', () => {
@@ -82,5 +82,37 @@ describe('openRoute', () => {
     expect(router.push).toHaveBeenNthCalledWith(1, '/support', { withAnchor: true });
     expect(router.push).toHaveBeenNthCalledWith(2, '/account/vehicles', { withAnchor: true });
     expect(router.dismissTo).not.toHaveBeenCalled();
+  });
+});
+
+describe('a notification of the list', () => {
+  const none = { eventType: 'session.Completed' };
+
+  it.each([
+    [{ reservationId: 'rsv_1' }, '/reservations/[id]', { id: 'rsv_1' }],
+    [{ supportCaseId: 'cas_1' }, '/support/[id]', { id: 'cas_1' }],
+    [{ invoiceId: 'inv_1' }, '/account/invoices/[id]', { id: 'inv_1' }],
+    [{ sessionId: 'ses_1' }, '/session/[id]', { id: 'ses_1' }],
+    [{ stationId: 'CS-1' }, '/charge/[stationId]', { stationId: 'CS-1' }],
+  ])('opens what it is about: %j', (about, pathname, params) => {
+    expect(notificationTarget({ ...none, ...about })).toEqual({ pathname, params });
+  });
+
+  it('opens the list it belongs to when the server names nothing', () => {
+    expect(notificationTarget(none)).toBe('/(tabs)/activity');
+    expect(notificationTarget({ eventType: 'reservation.Created', reservationId: null })).toBe(
+      '/reservations',
+    );
+    expect(notificationTarget({ eventType: 'supportCase.Created' })).toBe('/support');
+    expect(notificationTarget({ eventType: 'fleet.InvitationExistingDriver' })).toBe(
+      '/account/fleet-invitations',
+    );
+    expect(notificationTarget({ eventType: null })).toBeNull();
+  });
+
+  it('opens the vehicles for an Autocharge start, where the driver turns it off', () => {
+    expect(notificationTarget({ eventType: 'session.AutochargeStarted', sessionId: 'ses_1' })).toBe(
+      '/account/vehicles',
+    );
   });
 });

@@ -9,24 +9,12 @@ import { Bell } from '@/components/icons';
 import { Sheet, Text, Spinner, EmptyState, LoadError } from '@/components/ui';
 import { hsl } from '@/lib/theme';
 import { formatRelative } from '@/lib/format';
-import { AUTOCHARGE_STARTED, openRoute } from '@/lib/push-route';
+import { notificationTarget, openRoute } from '@/lib/push-route';
 import {
   useNotifications,
   useMarkAllRead,
   type PortalNotification,
 } from '@/features/notifications';
-
-type NotificationRoute = '/support' | '/reservations' | '/(tabs)/activity' | '/account/vehicles';
-
-function routeFor(eventType: string | null): NotificationRoute | null {
-  const evt = eventType ?? '';
-  if (evt.startsWith('support')) return '/support';
-  if (evt.startsWith('reservation')) return '/reservations';
-  // Same target as the push: the driver turns Autocharge off there.
-  if (evt === AUTOCHARGE_STARTED) return '/account/vehicles';
-  if (evt.startsWith('session') || evt.startsWith('payment')) return '/(tabs)/activity';
-  return null;
-}
 
 export function NotificationsSheet({
   visible,
@@ -52,7 +40,7 @@ export function NotificationsSheet({
 
   const onTap = (n: PortalNotification): void => {
     onClose();
-    const path = routeFor(n.eventType);
+    const path = notificationTarget(n);
     if (path != null) openRoute(router, path, pathname);
   };
 
@@ -72,12 +60,14 @@ export function NotificationsSheet({
           {items.map((n) => (
             <Pressable
               key={n.id}
+              accessibilityRole="button"
               onPress={() => onTap(n)}
               className="gap-1 border-b border-muted-foreground/30 pb-3 active:opacity-70"
             >
-              <Text variant="label" numberOfLines={1}>
-                {n.subject ?? n.eventType ?? t('notifications.title')}
-              </Text>
+              <Text variant="label">{n.subject ?? t('notifications.title')}</Text>
+              {n.body != null && n.body !== '' && n.body !== n.subject ? (
+                <Text variant="muted">{n.body}</Text>
+              ) : null}
               <Text className="text-xs text-muted-foreground">{formatRelative(n.createdAt)}</Text>
             </Pressable>
           ))}

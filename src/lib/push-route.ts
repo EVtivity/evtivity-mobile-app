@@ -57,6 +57,45 @@ export function pushTarget(data: PushData | null | undefined): PushTarget {
   return '/(tabs)/account';
 }
 
+/** The part of a notification of the list that says what it is about. */
+export interface NotificationSubject {
+  eventType: string | null;
+  reservationId?: string | null;
+  sessionId?: string | null;
+  supportCaseId?: string | null;
+  invoiceId?: string | null;
+  stationId?: string | null;
+}
+
+/**
+ * Where a tap on a notification of the list opens the app: what it is about,
+ * as in the portal, else (an older server names nothing) the list it belongs
+ * to. Null when there is nothing to open.
+ */
+export function notificationTarget(n: NotificationSubject): Href | null {
+  const evt = n.eventType ?? '';
+  // Same target as the push: the driver turns Autocharge off there.
+  if (evt === AUTOCHARGE_STARTED) return '/account/vehicles';
+  if (n.reservationId != null) {
+    return { pathname: '/reservations/[id]', params: { id: n.reservationId } };
+  }
+  if (n.supportCaseId != null) {
+    return { pathname: '/support/[id]', params: { id: n.supportCaseId } };
+  }
+  if (n.invoiceId != null) {
+    return { pathname: '/account/invoices/[id]', params: { id: n.invoiceId } };
+  }
+  if (n.sessionId != null) return { pathname: '/session/[id]', params: { id: n.sessionId } };
+  if (n.stationId != null) {
+    return { pathname: '/charge/[stationId]', params: { stationId: n.stationId } };
+  }
+  if (evt === 'fleet.InvitationExistingDriver') return '/account/fleet-invitations';
+  if (evt.startsWith('support')) return '/support';
+  if (evt.startsWith('reservation')) return '/reservations';
+  if (evt.startsWith('session') || evt.startsWith('payment')) return '/(tabs)/activity';
+  return null;
+}
+
 /** The router methods openRoute calls (expo-router `useRouter()` or `router`). */
 export interface RouteOpener {
   push(href: Href, options: { withAnchor: boolean }): void;
