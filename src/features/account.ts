@@ -138,10 +138,19 @@ export interface MfaSetupResult {
   sentTo?: string;
 }
 
+/**
+ * The driver's password, sent with the setup and the confirm of a first factor: a stolen
+ * session alone cannot add one. v0.1.56 checks it with the confirm only.
+ */
+export interface PasswordProof {
+  kind: 'password';
+  password: string;
+}
+
 export function useMfaSetup() {
   return useMutation({
-    mutationFn: (method: MfaMethod) =>
-      api.post<MfaSetupResult>('/v1/portal/driver/mfa/setup', { method }),
+    mutationFn: (input: { method: MfaMethod; proof?: PasswordProof }) =>
+      api.post<MfaSetupResult>('/v1/portal/driver/mfa/setup', input),
   });
 }
 
@@ -150,7 +159,12 @@ export function useMfaConfirm() {
   return useMutation({
     // Turning MFA on ends every session of the driver and returns a new one
     // for this device.
-    mutationFn: async (input: { method: MfaMethod; code: string; challengeId?: number }) => {
+    mutationFn: async (input: {
+      method: MfaMethod;
+      code: string;
+      challengeId?: number;
+      proof?: PasswordProof;
+    }) => {
       // recoveryCodes: ten single-use codes, shown this once (absent when the
       // driver already holds codes).
       const reply = await api.post<{ success: true; recoveryCodes?: string[] } & NewSessionReply>(

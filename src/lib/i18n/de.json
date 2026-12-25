@@ -629,6 +629,7 @@
     "mfaSms": "SMS",
     "mfaSetup": "Einrichten",
     "mfaSetupPrompt": "Füge bei der Anmeldung einen zweiten Schritt hinzu.",
+    "mfaPasswordHint": "Gib dein Passwort ein, damit niemand sonst deinem Konto einen zweiten Faktor hinzufügen kann.",
     "mfaSetupSuccess": "Zwei-Faktor-Authentifizierung aktiviert",
     "mfaCodeSent": "Wir haben einen 6-stelligen Bestätigungscode gesendet. Gib ihn unten ein.",
     "mfaDisable": "Deaktivieren",

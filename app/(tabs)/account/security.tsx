@@ -27,7 +27,7 @@ import { PasswordRules } from '@/components/PasswordRules';
 import { hsl } from '@/lib/theme';
 import { useAuth } from '@/lib/auth';
 import { ApiError, apiErrorMessage, formFieldErrors, portalPageUrl } from '@/lib/api';
-import { driverHoldsFactor, PORTAL_SECURITY_PATH } from '@/lib/mfa';
+import { asksForPassword, driverHoldsFactor, PORTAL_SECURITY_PATH } from '@/lib/mfa';
 import { useBranding } from '@/features/app-info';
 import { validatePassword } from '@/lib/validation';
 import { usePasswordPolicy, useWeakPasswordReply } from '@/features/password-policy';
@@ -44,6 +44,10 @@ const MFA_METHODS: MfaMethod[] = ['totp', 'email', 'sms'];
 
 function isMfaMethod(value: string): value is MfaMethod {
   return (MFA_METHODS as string[]).includes(value);
+}
+
+function isWrongPassword(err: unknown): boolean {
+  return err instanceof ApiError && err.code === 'INVALID_PASSWORD';
 }
 
 export default function SecurityScreen(): React.JSX.Element {
@@ -98,8 +102,7 @@ export default function SecurityScreen(): React.JSX.Element {
         });
       } else {
         // At the field it belongs to, else as a message: never both.
-        const wrong = err instanceof ApiError && err.code === 'INVALID_PASSWORD';
-        const details = wrong
+        const details = isWrongPassword(err)
           ? { currentPassword: apiErrorMessage(err, t) }
           : formFieldErrors(err, t, ['currentPassword', 'newPassword']);
         if (details != null) setFieldErrors(details);
@@ -139,6 +142,28 @@ export default function SecurityScreen(): React.JSX.Element {
   const [challengeId, setChallengeId] = React.useState<number | undefined>(undefined);
   const [sentTo, setSentTo] = React.useState<string | undefined>(undefined);
   const [code, setCode] = React.useState('');
+  // Adding the first factor takes the password, kept until the setup is done or closed.
+  const needsPassword = asksForPassword(mfa.data);
+  const [mfaPassword, setMfaPassword] = React.useState('');
+  const [mfaPasswordError, setMfaPasswordError] = React.useState<string | undefined>(undefined);
+  // An older server checks it only with the code: then it is asked for again beside the code.
+  const [passwordAgain, setPasswordAgain] = React.useState(false);
+  const proof =
+    needsPassword && mfaPassword !== ''
+      ? { proof: { kind: 'password' as const, password: mfaPassword } }
+      : {};
+  const passwordMissing = (): boolean => {
+    if (!needsPassword || mfaPassword !== '') return false;
+    setMfaPasswordError(t('auth.passwordRequired'));
+    return true;
+  };
+  const closeSetup = (): void => {
+    setSetupVisible(false);
+    setCode('');
+    setMfaPassword('');
+    setMfaPasswordError(undefined);
+    setPasswordAgain(false);
+  };
 
   // Recovery codes from the MFA confirm, shown this once.
   const [recoveryCodes, setRecoveryCodes] = React.useState<string[] | null>(null);
@@ -162,12 +187,13 @@ export default function SecurityScreen(): React.JSX.Element {
       await portalNotice(t('account.mfaPortalSetup'), portalSecurityUrl);
       return;
     }
+    if (passwordMissing()) return;
     setCode('');
     setQrDataUri(undefined);
     setSecret(undefined);
     setChallengeId(undefined);
     try {
-      const result = await mfaSetup.mutateAsync(effectiveMethod);
+      const result = await mfaSetup.mutateAsync({ method: effectiveMethod, ...proof });
       setQrDataUri(result.qrDataUri);
       setSecret(result.secret);
       setChallengeId(result.challengeId);
@@ -175,6 +201,11 @@ export default function SecurityScreen(): React.JSX.Element {
       setSetupVisible(true);
       setResent(again);
     } catch (err) {
+      if (isWrongPassword(err)) {
+        setPasswordAgain(setupVisible);
+        setMfaPasswordError(apiErrorMessage(err, t));
+        return;
+      }
       showApiError(err, {
         portalPath: PORTAL_SECURITY_PATH,
         portalMessage: t('account.mfaPortalSetup'),
@@ -183,20 +214,26 @@ export default function SecurityScreen(): React.JSX.Element {
   };
 
   const onConfirmSetup = async (): Promise<void> => {
+    if (passwordMissing()) return;
     try {
       const reply = await mfaConfirm.mutateAsync({
         method: effectiveMethod,
         code: code.trim(),
         challengeId,
+        ...proof,
       });
-      setSetupVisible(false);
-      setCode('');
+      closeSetup();
       if (reply.recoveryCodes != null && reply.recoveryCodes.length > 0) {
         setRecoveryCodes(reply.recoveryCodes);
       }
       await mfa.refetch();
       toast.show(t('account.mfaSetupSuccess'), 'success');
     } catch (err) {
+      if (isWrongPassword(err)) {
+        setPasswordAgain(true);
+        setMfaPasswordError(apiErrorMessage(err, t));
+        return;
+      }
       showApiError(err, {
         portalPath: PORTAL_SECURITY_PATH,
         portalMessage: t('account.mfaPortalSetup'),
@@ -309,6 +346,21 @@ export default function SecurityScreen(): React.JSX.Element {
                 onChange={setSelectedMethod}
               />
             ) : null}
+            {needsPassword ? (
+              <Field
+                testID="security-mfa-password"
+                label={t('factorProof.passwordLabel')}
+                helper={t('account.mfaPasswordHint')}
+                value={mfaPassword}
+                onChangeText={(value) => {
+                  setMfaPassword(value);
+                  setMfaPasswordError(undefined);
+                }}
+                secureTextEntry
+                autoComplete="current-password"
+                error={mfaPasswordError}
+              />
+            ) : null}
             <Button
               testID="security-mfa-setup"
               title={t('account.mfaSetup')}
@@ -334,11 +386,7 @@ export default function SecurityScreen(): React.JSX.Element {
         />
       </Card>
 
-      <Sheet
-        visible={setupVisible}
-        onClose={() => setSetupVisible(false)}
-        title={methodLabel(effectiveMethod)}
-      >
+      <Sheet visible={setupVisible} onClose={closeSetup} title={methodLabel(effectiveMethod)}>
         {effectiveMethod === 'totp' ? (
           <View className="items-center gap-3">
             {qrDataUri != null ? (
@@ -381,6 +429,20 @@ export default function SecurityScreen(): React.JSX.Element {
           keyboardType="number-pad"
           maxLength={6}
         />
+        {passwordAgain ? (
+          <Field
+            testID="security-mfa-password-again"
+            label={t('factorProof.passwordLabel')}
+            value={mfaPassword}
+            onChangeText={(value) => {
+              setMfaPassword(value);
+              setMfaPasswordError(undefined);
+            }}
+            secureTextEntry
+            autoComplete="current-password"
+            error={mfaPasswordError}
+          />
+        ) : null}
         <Button
           title={t('auth.mfaVerify')}
           loading={mfaConfirm.isPending}

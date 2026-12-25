@@ -221,6 +221,15 @@ afterEach(() => {
   for (const client of clients.splice(0)) client.clear();
 });
 
+type Screen = Awaited<ReturnType<typeof renderScreen>>;
+const PASSWORD = 'my password';
+const PROOF = { kind: 'password', password: PASSWORD };
+
+async function openSetup(screen: Screen, password = PASSWORD): Promise<void> {
+  await fireEvent.changeText(await screen.findByTestId('security-mfa-password'), password);
+  await fireEvent.press(screen.getByTestId('security-mfa-setup'));
+}
+
 describe('Security screen', () => {
   it(
     'sends the driver to the portal security page to turn MFA off, with no request',
@@ -268,8 +277,11 @@ describe('Security screen', () => {
       return Promise.reject(new Error(`unexpected POST ${path}`));
     });
     const screen = await renderScreen(<SecurityScreen />);
-    await fireEvent.press(await screen.findByTestId('security-mfa-setup'));
-    expect(mockPost).toHaveBeenCalledWith('/v1/portal/driver/mfa/setup', { method: 'totp' });
+    await openSetup(screen);
+    expect(mockPost).toHaveBeenCalledWith('/v1/portal/driver/mfa/setup', {
+      method: 'totp',
+      proof: PROOF,
+    });
     await fireEvent.changeText(screen.getByTestId('security-mfa-code'), '123456');
     await fireEvent.press(screen.getByText('Verify'));
     await waitFor(() => expect(screen.getByTestId('security-recovery-codes')).toBeTruthy());
@@ -279,6 +291,7 @@ describe('Security screen', () => {
         method: 'totp',
         code: '123456',
         challengeId: undefined,
+        proof: PROOF,
       },
       { renewsSession: true },
     );
@@ -298,7 +311,7 @@ describe('Security screen', () => {
     mfaStatus = { ...mfaStatus, availableMethods: ['email'] };
     mockPost.mockResolvedValue({ challengeId: 1, sentTo: 'm***@example.test' });
     const screen = await renderScreen(<SecurityScreen />);
-    await fireEvent.press(await screen.findByTestId('security-mfa-setup'));
+    await openSetup(screen);
     expect(await screen.findByTestId('security-mfa-sent')).toHaveTextContent(
       'We sent a 6-digit verification code to m***@example.test. Enter it below.',
     );
@@ -316,7 +329,7 @@ describe('Security screen', () => {
       ),
     );
     const screen = await renderScreen(<SecurityScreen />);
-    await fireEvent.press(await screen.findByTestId('security-mfa-setup'));
+    await openSetup(screen);
     await fireEvent.changeText(screen.getByTestId('security-mfa-code'), '123456');
     await fireEvent.press(screen.getByText('Verify'));
     await waitFor(() => expect(screen.getByTestId('security-recovery-codes')).toBeTruthy());
@@ -347,7 +360,7 @@ describe('Security screen', () => {
         : Promise.resolve({}),
     );
     const screen = await renderScreen(<SecurityScreen />);
-    await fireEvent.press(await screen.findByTestId('security-mfa-setup'));
+    await openSetup(screen);
     await fireEvent.changeText(screen.getByTestId('security-mfa-code'), '123456');
     await fireEvent.press(screen.getByText('Verify'));
     await waitFor(() =>
@@ -356,6 +369,110 @@ describe('Security screen', () => {
         'https://portal.test/account/security',
       ),
     );
+  });
+
+  describe('the password before a second factor is added', () => {
+    const SETUP = '/v1/portal/driver/mfa/setup';
+    const CONFIRM = '/v1/portal/driver/mfa/confirm';
+    const wrongPassword = new ApiError(400, { code: 'INVALID_PASSWORD' });
+    const callsOf = (path: string): unknown[] =>
+      mockPost.mock.calls.filter(([p]) => p === path).map(([, body]) => body as unknown);
+    const typeCode = async (screen: Screen): Promise<void> => {
+      await fireEvent.changeText(screen.getByTestId('security-mfa-code'), '123456');
+      await fireEvent.press(screen.getByText('Verify'));
+    };
+
+    it('is asked for, and nothing is sent without it', async () => {
+      const screen = await renderScreen(<SecurityScreen />);
+      await fireEvent.press(await screen.findByTestId('security-mfa-setup'));
+      expect(mockPost).not.toHaveBeenCalled();
+      expect(screen.getByTestId('security-mfa-password-error')).toHaveTextContent(
+        'Password is required.',
+      );
+      await fireEvent.changeText(screen.getByTestId('security-mfa-password'), 'x');
+      expect(screen.queryByTestId('security-mfa-password-error')).toBeNull();
+    });
+
+    it('is refused under its field when it is wrong, before the setup opens', async () => {
+      mockPost.mockRejectedValueOnce(wrongPassword);
+      const screen = await renderScreen(<SecurityScreen />);
+      await openSetup(screen, 'wrong');
+      expect(await screen.findByTestId('security-mfa-password-error')).toHaveTextContent(
+        'Current password is incorrect',
+      );
+      expect(screen.queryByTestId('security-mfa-code')).toBeNull();
+      expect(mockToast).not.toHaveBeenCalled();
+    });
+
+    it('is asked for again beside the code by a server that checks it only there', async () => {
+      // v0.1.56 ignores the proof of the setup and checks it with the code.
+      let refuse = true;
+      mockPost.mockImplementation((path: string) =>
+        path === CONFIRM && refuse
+          ? Promise.reject(wrongPassword)
+          : Promise.resolve(path === SETUP ? { secret: 'S' } : { success: true }),
+      );
+      const screen = await renderScreen(<SecurityScreen />);
+      await openSetup(screen, 'wrong');
+      await typeCode(screen);
+      expect(await screen.findByTestId('security-mfa-password-again-error')).toHaveTextContent(
+        'Current password is incorrect',
+      );
+      refuse = false;
+      await fireEvent.changeText(screen.getByTestId('security-mfa-password-again'), PASSWORD);
+      await fireEvent.press(screen.getByText('Verify'));
+      await waitFor(() => expect(screen.queryByTestId('security-mfa-code')).toBeNull());
+      // The same setup: the driver scans no second QR code.
+      expect(callsOf(SETUP)).toHaveLength(1);
+      expect(callsOf(CONFIRM).at(-1)).toMatchObject({ code: '123456', proof: PROOF });
+    });
+
+    it('stays good after a wrong code, and is forgotten when the setup closes', async () => {
+      mockPost.mockImplementation((path: string) =>
+        path === CONFIRM
+          ? Promise.reject(new ApiError(400, { code: 'MFA_CODE_INVALID' }))
+          : Promise.resolve({ secret: 'S' }),
+      );
+      const screen = await renderScreen(<SecurityScreen />);
+      await openSetup(screen);
+      await typeCode(screen);
+      await typeCode(screen);
+      expect(callsOf(CONFIRM)).toEqual([
+        expect.objectContaining({ proof: PROOF }),
+        expect.objectContaining({ proof: PROOF }),
+      ]);
+      expect(screen.queryByTestId('security-mfa-password-again')).toBeNull();
+      await fireEvent.press(screen.getByTestId('sheet-close'));
+      expect(screen.getByTestId('security-mfa-password')).toHaveProp('value', '');
+    });
+
+    it('goes with a resend too', async () => {
+      mfaStatus = { ...mfaStatus, availableMethods: ['email'] };
+      mockPost.mockResolvedValue({ challengeId: 1 });
+      const screen = await renderScreen(<SecurityScreen />);
+      await openSetup(screen);
+      await fireEvent.press(screen.getByTestId('security-mfa-resend'));
+      expect(callsOf(SETUP)).toEqual(Array(2).fill({ method: 'email', proof: PROOF }));
+      // Refused there, it is asked for beside the code, not behind the sheet.
+      mockPost.mockRejectedValueOnce(wrongPassword);
+      await fireEvent.press(screen.getByTestId('security-mfa-resend'));
+      expect(await screen.findByTestId('security-mfa-password-again-error')).toBeTruthy();
+    });
+
+    it('is not asked of a driver without one: the server decides, as in the portal', async () => {
+      mfaStatus = { ...mfaStatus, factorProofKinds: [] };
+      mockPost.mockResolvedValue({ secret: 'S' });
+      const screen = await renderScreen(<SecurityScreen />);
+      expect(screen.queryByTestId('security-mfa-password')).toBeNull();
+      await fireEvent.press(await screen.findByTestId('security-mfa-setup'));
+      expect(callsOf(SETUP)).toEqual([{ method: 'totp' }]);
+    });
+
+    it('is not asked of a driver with a passkey, who proves with it in the portal', async () => {
+      mfaStatus = { ...mfaStatus, factorProofKinds: ['passkey'] };
+      const screen = await renderScreen(<SecurityScreen />);
+      expect(screen.queryByTestId('security-mfa-password')).toBeNull();
+    });
   });
 });
 

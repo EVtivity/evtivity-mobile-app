@@ -1,7 +1,12 @@
 // Copyright (c) 2024-2027 EVtivity. All rights reserved.
 // SPDX-License-Identifier: BUSL-1.1
 
-import { driverHoldsFactor, PORTAL_PERSONAL_PATH, PORTAL_SECURITY_PATH } from '../mfa';
+import {
+  asksForPassword,
+  driverHoldsFactor,
+  PORTAL_PERSONAL_PATH,
+  PORTAL_SECURITY_PATH,
+} from '../mfa';
 
 describe('driverHoldsFactor', () => {
   it('is false before the status loads', () => {
@@ -31,5 +36,22 @@ describe('driverHoldsFactor', () => {
   it('names the portal routes', () => {
     expect(PORTAL_SECURITY_PATH).toBe('/account/security');
     expect(PORTAL_PERSONAL_PATH).toBe('/account/personal');
+  });
+});
+
+describe('asksForPassword', () => {
+  it.each([
+    ['the first factor of a driver with a password', false, ['password'], true],
+    ['a server without the proof kinds', false, undefined, true],
+    ['a driver with neither', false, [], false],
+    ['a driver with a passkey', false, ['passkey'], false],
+    ['a driver with a method', true, ['totp'], false],
+  ])('%s', (_name, mfaEnabled, factorProofKinds, asks) => {
+    expect(asksForPassword({ mfaEnabled, ...(factorProofKinds ? { factorProofKinds } : {}) })).toBe(
+      asks,
+    );
+  });
+  it('waits for the status', () => {
+    expect(asksForPassword(undefined)).toBe(false);
   });
 });

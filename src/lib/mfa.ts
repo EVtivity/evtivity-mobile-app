@@ -31,3 +31,12 @@ export function driverHoldsFactor(state: MfaFactorState | null | undefined): boo
   if (state.factorProofKinds == null) return state.mfaEnabled;
   return state.mfaEnabled || state.factorProofKinds.some((k) => !NOT_FACTORS.has(k));
 }
+
+/**
+ * True when the driver confirms the first factor with the password. A driver with a factor
+ * proves with that one, and a driver with neither has nothing to prove with: the server decides.
+ */
+export function asksForPassword(state: MfaFactorState | null | undefined): boolean {
+  if (state == null || driverHoldsFactor(state)) return false;
+  return state.factorProofKinds?.includes('password') ?? true;
+}

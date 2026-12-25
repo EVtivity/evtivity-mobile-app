@@ -629,6 +629,7 @@
     "mfaSms": "SMS",
     "mfaSetup": "Configurar",
     "mfaSetupPrompt": "Agregue un segundo paso al iniciar sesión.",
+    "mfaPasswordHint": "Introduzca su contraseña para que nadie más pueda añadir un segundo factor a su cuenta.",
     "mfaSetupSuccess": "Autenticación de dos factores activada",
     "mfaCodeSent": "Enviamos un código de verificación de 6 dígitos. Ingréselo a continuación.",
     "mfaDisable": "Desactivar",

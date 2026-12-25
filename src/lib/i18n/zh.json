@@ -629,6 +629,7 @@
     "mfaSms": "短信",
     "mfaSetup": "设置",
     "mfaSetupPrompt": "登录时增加一步验证。",
+    "mfaPasswordHint": "请输入您的密码，以免他人为您的账户添加第二重验证。",
     "mfaSetupSuccess": "双重验证已启用",
     "mfaCodeSent": "我们已发送 6 位验证码，请在下方输入。",
     "mfaDisable": "停用",

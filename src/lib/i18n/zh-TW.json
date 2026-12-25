@@ -629,6 +629,7 @@
     "mfaSms": "簡訊",
     "mfaSetup": "設定",
     "mfaSetupPrompt": "登入時新增第二道驗證步驟。",
+    "mfaPasswordHint": "請輸入您的密碼，以免他人為您的帳戶新增第二重驗證。",
     "mfaSetupSuccess": "雙重驗證已啟用",
     "mfaCodeSent": "我們已傳送 6 位數驗證碼，請在下方輸入。",
     "mfaDisable": "停用",

@@ -629,6 +629,7 @@
     "mfaSms": "SMS",
     "mfaSetup": "Set Up",
     "mfaSetupPrompt": "Add a second step when you sign in.",
+    "mfaPasswordHint": "Enter your password, so that nobody else can add a second factor to your account.",
     "mfaSetupSuccess": "Two-factor authentication enabled",
     "mfaCodeSent": "We sent a 6-digit verification code. Enter it below.",
     "mfaDisable": "Disable",
