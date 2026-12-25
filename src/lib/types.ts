@@ -109,6 +109,8 @@ export interface ChargingSession {
   // Tax contained in the cost (final, else running) in cents, as the API
   // stores it with the cost. Above 0 when the cost includes tax.
   taxCents?: number | null;
+  /** Free charging (the running session only: the lists do not say it). */
+  isFree?: boolean;
   idleStartedAt?: string | null;
   co2AvoidedKg?: number | null;
   // Who paused a running session (absent from older servers, which name only idleStartedAt).

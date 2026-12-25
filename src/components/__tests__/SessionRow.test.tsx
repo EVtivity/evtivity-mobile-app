@@ -146,7 +146,7 @@ describe('SessionRow', () => {
     [{ idleStartedAt: '2026-01-02T10:30:00Z' }, 'Idle'],
     [{ pausedBy: null }, 'Charging'],
   ])('says who paused a running session: %j', async (live, text) => {
-    mockLive.current = live;
+    mockLive.current = { status: 'active', ...live };
     const { getByText } = await render(
       <SessionRow session={{ ...SESSION, status: 'active', endedAt: null }} />,
     );
@@ -214,6 +214,7 @@ describe('SessionRow', () => {
     const { getByTestId, getByText, rerender } = await render(<SessionRow session={running} />);
     expect(getByText('Charging')).toBeTruthy();
     mockLive.current = {
+      status: 'active',
       currentCostCents: 329,
       taxCents: 25,
       idleStartedAt: '2026-01-02T10:40:00Z',
@@ -221,5 +222,54 @@ describe('SessionRow', () => {
     await rerender(<SessionRow session={{ ...running }} />);
     expect(getByTestId('session-row-cost-ses_1')).toHaveTextContent('€3.29 incl. tax');
     expect(getByText('Idle')).toBeTruthy();
+  });
+
+  describe('a running session', () => {
+    const listed: ChargingSession = {
+      ...SESSION,
+      status: 'active',
+      endedAt: null,
+      energyDeliveredWh: 3050,
+    };
+    const live = { status: 'active', endedAt: null, energyDeliveredWh: 12190 };
+    const show = async (session: object): Promise<ReturnType<typeof render>> => {
+      mockLive.current = session;
+      return render(<SessionRow session={listed} />);
+    };
+    afterEach(() => {
+      mockLive.current = undefined;
+    });
+
+    it('moves on with its energy, not only its cost', async () => {
+      const { getByText, queryByText } = await show({ ...live, currentCostCents: 512 });
+      expect(getByText(/12\.19/)).toBeTruthy();
+      expect(queryByText(/3\.05/)).toBeNull();
+    });
+
+    it('keeps the energy of the list until a reading arrives', async () => {
+      const { getByText } = await show({ ...live, energyDeliveredWh: null });
+      expect(getByText(/3\.05/)).toBeTruthy();
+    });
+
+    it('says Free like the session itself', async () => {
+      const { getByTestId } = await show({ ...live, currentCostCents: 0, isFree: true });
+      expect(getByTestId('session-row-cost-ses_1')).toHaveTextContent('Free');
+    });
+
+    it('is over as soon as the session is, before the list is read again', async () => {
+      const { getByText, getByTestId, queryByText } = await show({
+        ...live,
+        status: 'failed',
+        startedAt: listed.startedAt,
+        endedAt: new Date(new Date(listed.startedAt).getTime() + 8 * 60_000).toISOString(),
+        currentCostCents: 512,
+        finalCostCents: 530,
+        stoppedReason: 'UsageLimit',
+      });
+      expect(queryByText('Charging')).toBeNull();
+      expect(getByTestId('session-row-cost-ses_1')).toHaveTextContent(/5\.30/);
+      expect(getByText(/8m/)).toBeTruthy();
+      expect(getByTestId('session-row-end-ses_1')).toBeTruthy();
+    });
   });
 });

@@ -27,14 +27,19 @@ interface SessionRowProps {
   onPress?: () => void;
 }
 
-function pickLive(
-  s: SessionDetail,
-): Pick<ChargingSession, 'currentCostCents' | 'idleStartedAt' | 'pausedBy' | 'taxCents'> {
+/** Everything the row shows that moves on while the session runs and when it ends. */
+function pickLive(s: SessionDetail, listed: ChargingSession): Partial<ChargingSession> {
   return {
+    status: s.status as ChargingSession['status'],
+    endedAt: s.endedAt,
+    energyDeliveredWh: s.energyDeliveredWh ?? listed.energyDeliveredWh,
     currentCostCents: s.currentCostCents ?? undefined,
+    finalCostCents: s.finalCostCents ?? undefined,
+    taxCents: s.taxCents,
+    isFree: s.isFree,
     idleStartedAt: s.idleStartedAt,
     pausedBy: s.pausedBy,
-    taxCents: s.taxCents,
+    stoppedReason: s.stoppedReason,
   };
 }
 
@@ -45,9 +50,10 @@ export const SessionRow = React.memo(function SessionRow({
   onPress,
 }: SessionRowProps): React.JSX.Element {
   const { t } = useTranslation();
-  // The list knows neither the running cost nor that the car stopped charging.
+  // The list is read once; a running session is read again and again.
   const running = useSession(listed.status === 'active' ? listed.id : '').data;
-  const session: ChargingSession = running != null ? { ...listed, ...pickLive(running) } : listed;
+  const session: ChargingSession =
+    running != null ? { ...listed, ...pickLive(running, listed) } : listed;
   const pausedKey = pausedLabelKey(pausedBy(session));
   const idle = pausedKey != null;
   const chargingPointPath = useChargingPointPath();
