@@ -3,7 +3,7 @@
 
 import React from 'react';
 import { ActivityIndicator, View, type PressableProps } from 'react-native';
-import { Text } from './Text';
+import { oneWordFits, Text } from './Text';
 import { PressableScale } from './PressableScale';
 import { useSurface } from './surface';
 import { cn } from '@/lib/cn';
@@ -115,7 +115,11 @@ export function Button({
       ) : (
         <>
           {icon != null ? <View>{icon}</View> : null}
-          <Text weight="semibold" className={cn('shrink text-center', TEXT_SIZE[size], label)}>
+          <Text
+            weight="semibold"
+            {...oneWordFits(title)}
+            className={cn('shrink text-center', TEXT_SIZE[size], label)}
+          >
             {title}
           </Text>
         </>

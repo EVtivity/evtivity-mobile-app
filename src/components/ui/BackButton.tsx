@@ -12,9 +12,13 @@ import { Text } from './Text';
 // chevron and label are light. Keeps every screen's back affordance identical.
 // fallbackHref is where back goes when the screen has no history, such as a
 // list a deep link opened as the first screen.
+/**
+ * Back to the screen before. Without one (a link or a notification opened the
+ * app on this screen) it goes to `fallbackHref`, Home unless the screen names another.
+ */
 export function BackButton({
   label,
-  fallbackHref,
+  fallbackHref = '/(tabs)',
 }: {
   label?: string;
   fallbackHref?: Href;
@@ -27,8 +31,8 @@ export function BackButton({
       accessibilityRole="button"
       accessibilityLabel={label ?? t('common.back')}
       onPress={() => {
-        if (fallbackHref != null && !router.canGoBack()) router.navigate(fallbackHref);
-        else router.back();
+        if (router.canGoBack()) router.back();
+        else router.navigate(fallbackHref);
       }}
       hitSlop={12}
       className="-ml-1 mb-1 flex-row items-center self-start active:opacity-70"

@@ -69,6 +69,16 @@ function colorFor(tone: Tone): string {
   return tone === 'muted' ? 'text-muted-foreground' : 'text-foreground';
 }
 
+/**
+ * A label of one word gets smaller where it does not fit (a long language, a
+ * large font): Android breaks it in the middle otherwise.
+ */
+export function oneWordFits(label: string): TextProps {
+  return /\s/.test(label.trim())
+    ? {}
+    : { numberOfLines: 1, adjustsFontSizeToFit: true, minimumFontScale: 0.6 };
+}
+
 export function Text({
   variant = 'body',
   weight,

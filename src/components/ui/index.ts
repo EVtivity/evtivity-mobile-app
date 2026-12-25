@@ -1,7 +1,7 @@
 // Copyright (c) 2024-2027 EVtivity. All rights reserved.
 // SPDX-License-Identifier: BUSL-1.1
 
-export { Text } from './Text';
+export { Text, oneWordFits } from './Text';
 export { Button } from './Button';
 export { AddButton } from './AddButton';
 export { Input } from './Input';

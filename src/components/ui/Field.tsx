@@ -7,6 +7,7 @@ import { useTranslation } from 'react-i18next';
 import { Text } from './Text';
 import { Input } from './Input';
 import { Eye, EyeSlash } from '@/components/icons';
+import { cn } from '@/lib/cn';
 import { hsl } from '@/lib/theme';
 import type { TextInputProps } from 'react-native';
 
@@ -22,15 +23,17 @@ export function Field({
   error,
   helper,
   labelClassName,
+  className,
   ...inputProps
 }: FieldProps): React.JSX.Element {
   const { t } = useTranslation();
+  const labelId = React.useId();
   const isPassword = inputProps.secureTextEntry === true;
   const [reveal, setReveal] = React.useState(false);
 
   return (
     <View className="gap-2">
-      <Text variant="label" className={labelClassName}>
+      <Text nativeID={labelId} variant="label" className={labelClassName}>
         {label}
       </Text>
       <View className="justify-center">
@@ -38,10 +41,12 @@ export function Field({
           error={error != null}
           // Read out with the field: what it is, and what is wrong with it.
           accessibilityLabel={[label, error].filter((part) => part != null).join(', ')}
+          // Android reads the placeholder of an empty field in place of its label.
+          accessibilityLabelledBy={labelId}
           accessibilityHint={helper}
           {...inputProps}
           secureTextEntry={isPassword && !reveal}
-          className={isPassword ? 'pr-12' : undefined}
+          className={cn(isPassword && 'pr-12', className)}
         />
         {isPassword ? (
           <Pressable

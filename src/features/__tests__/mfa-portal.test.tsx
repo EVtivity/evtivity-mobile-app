@@ -294,6 +294,21 @@ describe('Security screen', () => {
     expect(mockConfirm).not.toHaveBeenCalled();
   });
 
+  it('answers a resend during the setup: a new code was sent, and where', async () => {
+    mfaStatus = { ...mfaStatus, availableMethods: ['email'] };
+    mockPost.mockResolvedValue({ challengeId: 1, sentTo: 'm***@example.test' });
+    const screen = await renderScreen(<SecurityScreen />);
+    await fireEvent.press(await screen.findByTestId('security-mfa-setup'));
+    expect(await screen.findByTestId('security-mfa-sent')).toHaveTextContent(
+      'We sent a 6-digit verification code to m***@example.test. Enter it below.',
+    );
+    await fireEvent.press(screen.getByTestId('security-mfa-resend'));
+    expect(await screen.findByTestId('security-mfa-resent')).toHaveTextContent(
+      'We sent a new verification code to m***@example.test.',
+    );
+    expect(mockPost).toHaveBeenCalledTimes(2);
+  });
+
   it('asks before closing the recovery codes without "I Saved Them"', async () => {
     mockPost.mockImplementation((path: string) =>
       Promise.resolve(

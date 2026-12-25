@@ -206,6 +206,10 @@ export const uiMock = {
   EmptyState,
   LoadError,
   OptionRow,
+  FormSuccess: ({ message, testID }: { message: string; testID?: string }) => (
+    <RNText testID={testID}>{message}</RNText>
+  ),
+  oneWordFits: () => ({}),
   KeyboardAvoider: Box,
   BackButton: () => null,
   Spinner: () => <View testID="spinner" />,

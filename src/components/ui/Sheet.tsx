@@ -10,13 +10,15 @@ import { Text } from './Text';
 import { CardSurface } from './surface';
 import { Portal } from './Portal';
 import { Overlay } from './Overlay';
+import { SheetToasts } from './Toast';
 import { hsl, useSurfaceTextVars } from '@/lib/theme';
 import { useScreenFocused } from '@/lib/use-screen-query';
 
 // Bottom sheet rendered through the root Portal (not react-native Modal, which
 // renders blank / freezes on the New Architecture on this RN version). Backdrop
 // tap, the X and the Android back button close it. It belongs to its screen:
-// behind another one (a link, a push notification) it does not show.
+// behind another one (a link, a push notification) it does not show. What its
+// actions say (useToast) shows inside it, above the fields.
 export function Sheet({
   visible,
   onClose,
@@ -51,6 +53,7 @@ export function Sheet({
                   <X size={22} color={hsl('mutedForeground')} />
                 </Pressable>
               </View>
+              <SheetToasts />
               <ScrollView
                 className="shrink"
                 contentContainerClassName="gap-4 p-4"

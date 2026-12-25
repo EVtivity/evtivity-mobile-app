@@ -95,9 +95,10 @@ export function ConfirmProvider({ children }: { children: React.ReactNode }): Re
                 ) : (
                   <View className="mb-5" />
                 )}
-                <View className="flex-row gap-3">
+                {/* One under the other when the labels do not fit side by side. */}
+                <View className="flex-row flex-wrap gap-3">
                   {opts.notice === true ? null : (
-                    <View className="flex-1">
+                    <View className="max-w-full shrink-0 grow basis-auto">
                       <Button
                         title={opts.cancelText ?? t('common.cancel')}
                         variant="secondary"
@@ -105,7 +106,7 @@ export function ConfirmProvider({ children }: { children: React.ReactNode }): Re
                       />
                     </View>
                   )}
-                  <View className="flex-1">
+                  <View className="max-w-full shrink-0 grow basis-auto">
                     <Button
                       title={opts.confirmText ?? t('common.confirm')}
                       variant={opts.destructive === true ? 'destructive' : 'primary'}

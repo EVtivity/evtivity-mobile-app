@@ -55,6 +55,7 @@ export default function MfaScreen(): React.JSX.Element {
       return;
     }
     setError(null);
+    setResent(false);
     setLoading(true);
     try {
       const typed = code.trim();
@@ -131,7 +132,16 @@ export default function MfaScreen(): React.JSX.Element {
           autoFocus
           error={error ?? undefined}
         />
-        {resent ? <FormSuccess message={t('auth.mfaResend')} /> : null}
+        {resent ? (
+          <FormSuccess
+            testID="mfa-resent"
+            message={
+              pending?.sentTo != null
+                ? t('auth.mfaCodeResentTo', { sentTo: pending.sentTo })
+                : t('auth.mfaCodeResent')
+            }
+          />
+        ) : null}
         <Button
           testID="mfa-verify"
           title={t('auth.mfaVerify')}

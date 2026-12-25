@@ -28,7 +28,7 @@ export function AuthFooter(): React.JSX.Element {
   return (
     <View className="mt-8 items-center gap-2">
       {terms !== '' || privacy !== '' ? (
-        <View className="flex-row items-center gap-3">
+        <View className="flex-row flex-wrap items-center justify-center gap-x-3 gap-y-1">
           {privacy !== '' ? (
             <Pressable onPress={() => open(privacy)} hitSlop={8}>
               <Text className="text-sm text-primary">{t('account.privacyPolicy')}</Text>

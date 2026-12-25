@@ -47,7 +47,7 @@ const UI_THEME_LABEL_KEYS: Record<UiTheme, { label: string; description: string 
 const NAME_MAX_LENGTH = 100;
 
 export default function PersonalInfoScreen(): React.JSX.Element {
-  const { t } = useTranslation();
+  const { t, i18n } = useTranslation();
   const toast = useToast();
   const driver = useAuth((s) => s.driver);
   const updateProfile = useUpdateProfile();
@@ -143,7 +143,8 @@ export default function PersonalInfoScreen(): React.JSX.Element {
       // Apply the new UI language and theme only once the preference is saved.
       if (input.language != null) await setAppLanguage(language);
       if (uiTheme !== appliedUiTheme) setAppliedUiTheme(uiTheme);
-      toast.show(t('common.saved'), 'success');
+      // In the language just chosen, which this render does not know yet.
+      toast.show(i18n.t('common.saved'), 'success');
     } catch (err) {
       if (err instanceof ApiError && err.portalUrl != null) {
         // A phone change the server sends to the portal. Its message is

@@ -83,7 +83,8 @@ jest.mock('@/components/ui', () => {
   return {
     Text,
     Screen: Box,
-    FormSuccess: () => null,
+    FormSuccess: ({ message, testID }: { message: string; testID?: string }) =>
+      React.createElement(RN.Text, { testID }, message),
     useApiErrorToast: () => jest.fn(),
     useToast: () => ({ show: mockToast }),
     Button: ({
@@ -217,6 +218,20 @@ it('sends no challenge id with a TOTP code', async () => {
   await render(<MfaScreen />);
   await enterCode();
   await waitFor(() => expect(mockVerifyMfa).toHaveBeenCalledWith('mt', { code: '123456' }));
+});
+
+it('says that a new code was sent and where, until the driver enters one', async () => {
+  await initTestI18n();
+  mockAuthState.mfaPending = { mfaToken: 'mt', method: 'email', sentTo: 'j***@example.com' };
+  mockPost.mockResolvedValue({ challengeId: 8 });
+  await render(<MfaScreen />);
+  await fireEvent.press(screen.getByTestId('mfa-resend'));
+  expect(await screen.findByTestId('mfa-resent')).toHaveTextContent(
+    'We sent a new verification code to j***@example.com.',
+  );
+  await fireEvent.changeText(screen.getByTestId('mfa-code'), '123456');
+  await fireEvent.press(screen.getByTestId('mfa-verify'));
+  await waitFor(() => expect(screen.queryByTestId('mfa-resent')).toBeNull());
 });
 
 it('sends the challenge id of the resent code', async () => {

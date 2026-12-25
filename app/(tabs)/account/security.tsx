@@ -10,6 +10,7 @@ import {
   Screen,
   Text,
   Field,
+  FormSuccess,
   Button,
   Card,
   Badge,
@@ -153,7 +154,10 @@ export default function SecurityScreen(): React.JSX.Element {
     return method;
   };
 
-  const onStartSetup = async (): Promise<void> => {
+  const [resent, setResent] = React.useState(false);
+
+  const onStartSetup = async (again = false): Promise<void> => {
+    setResent(false);
     if (holdsFactor) {
       await portalNotice(t('account.mfaPortalSetup'), portalSecurityUrl);
       return;
@@ -169,6 +173,7 @@ export default function SecurityScreen(): React.JSX.Element {
       setChallengeId(result.challengeId);
       setSentTo(result.sentTo);
       setSetupVisible(true);
+      setResent(again);
     } catch (err) {
       showApiError(err, {
         portalPath: PORTAL_SECURITY_PATH,
@@ -271,7 +276,7 @@ export default function SecurityScreen(): React.JSX.Element {
       </Card>
 
       <Card className="gap-3">
-        <View className="flex-row items-center justify-between">
+        <View className="flex-row flex-wrap items-center justify-between gap-2">
           <Text variant="h3">{t('account.mfa')}</Text>
           <Badge
             label={mfaEnabled ? t('account.mfaEnabled') : t('account.mfaDisabled')}
@@ -347,15 +352,24 @@ export default function SecurityScreen(): React.JSX.Element {
           </View>
         ) : (
           <>
-            <Text testID="security-mfa-sent" variant="muted">
-              {sentTo != null ? t('auth.mfaCodeSentTo', { sentTo }) : t('account.mfaCodeSent')}
-            </Text>
+            {resent ? (
+              <FormSuccess
+                testID="security-mfa-resent"
+                message={
+                  sentTo != null ? t('auth.mfaCodeResentTo', { sentTo }) : t('auth.mfaCodeResent')
+                }
+              />
+            ) : (
+              <Text testID="security-mfa-sent" variant="muted">
+                {sentTo != null ? t('auth.mfaCodeSentTo', { sentTo }) : t('account.mfaCodeSent')}
+              </Text>
+            )}
             <Button
               testID="security-mfa-resend"
               title={t('auth.mfaResend')}
               variant="ghost"
               loading={mfaSetup.isPending}
-              onPress={() => void onStartSetup()}
+              onPress={() => void onStartSetup(true)}
             />
           </>
         )}

@@ -11,7 +11,6 @@ import {
   Screen,
   Text,
   Field,
-  Input,
   Button,
   Sheet,
   Spinner,
@@ -157,6 +156,8 @@ export default function NewSupportCaseScreen(): React.JSX.Element {
       <View className="gap-2">
         <Text variant="label">{t('support.category')}</Text>
         <Pressable
+          accessibilityRole="button"
+          accessibilityLabel={`${t('support.category')}, ${t(`support.categories.${category}`)}`}
           onPress={() => setPickerOpen(true)}
           style={surfaceVars}
           className="h-[52px] flex-row items-center justify-between rounded-xl border-2 border-border bg-muted px-4"
@@ -166,19 +167,16 @@ export default function NewSupportCaseScreen(): React.JSX.Element {
         </Pressable>
       </View>
 
-      <View className="gap-2">
-        <Text variant="label">{t('support.description')}</Text>
-        <Input
-          testID="support-description"
-          value={description}
-          onChangeText={setDescription}
-          multiline
-          numberOfLines={5}
-          maxLength={5000}
-          textAlignVertical="top"
-          className="h-32 py-3"
-        />
-      </View>
+      <Field
+        testID="support-description"
+        label={t('support.description')}
+        value={description}
+        onChangeText={setDescription}
+        multiline
+        numberOfLines={5}
+        maxLength={5000}
+        className="h-32 py-3"
+      />
 
       <Button
         testID="support-submit"
