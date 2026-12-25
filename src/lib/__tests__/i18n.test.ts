@@ -74,7 +74,7 @@ describe('setAppLanguage', () => {
   it('switches to an enabled language and remembers it', async () => {
     await setAppLanguage('es');
     expect(i18n.language).toBe('es');
-    expect(store.setItem).toHaveBeenCalledWith('app.language', 'es');
+    expect(store.setItem).toHaveBeenCalledWith('app.accountLanguage', 'es');
   });
 
   it('loads each catalogue only once', async () => {
@@ -142,11 +142,6 @@ describe('bootstrapLanguage', () => {
     await bootstrapLanguage();
     expect(i18n.language).toBe('de');
   });
-  it('keeps the explicit choice over the account language', async () => {
-    storeValues({ 'app.language': 'es', 'app.accountLanguage': 'de' });
-    await bootstrapLanguage();
-    expect(i18n.language).toBe('es');
-  });
   it('falls back to the device language when nothing is stored', async () => {
     deviceLocaleValue = 'de-AT';
     await bootstrapLanguage();
@@ -200,12 +195,14 @@ describe('applyDriverLanguage', () => {
     await applyDriverLanguage('fr');
     expect(i18n.language).toBe('en');
   });
-  it('defers to an explicit local choice', async () => {
-    store.getItem.mockResolvedValue('en');
-    await applyDriverLanguage('es');
+  it('brings the language of the next driver on a shared phone', async () => {
+    // An earlier app kept the choice of the driver before under a key of its own.
+    storeValues({ 'app.language': 'de' });
+    await setAppLanguage('de');
+    await applyDriverLanguage('en');
     expect(i18n.language).toBe('en');
   });
-  it('adopts the server preference when no local choice exists', async () => {
+  it('adopts the language of the account', async () => {
     store.getItem.mockResolvedValue(null);
     await applyDriverLanguage('de');
     expect(i18n.language).toBe('de');

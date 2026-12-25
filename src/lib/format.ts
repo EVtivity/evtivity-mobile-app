@@ -192,7 +192,8 @@ export function formatDuration(start: string, end?: string | null): string {
   const startMs = new Date(start).getTime();
   const endMs = end != null ? new Date(end).getTime() : Date.now();
   if (Number.isNaN(startMs) || Number.isNaN(endMs)) return na();
-  const totalMin = Math.max(0, Math.floor((endMs - startMs) / 60000));
+  // To the nearest minute, as the portal, the dashboard and the emails.
+  const totalMin = Math.max(0, Math.round((endMs - startMs) / 60000));
   const h = Math.floor(totalMin / 60);
   const m = totalMin % 60;
   return h > 0

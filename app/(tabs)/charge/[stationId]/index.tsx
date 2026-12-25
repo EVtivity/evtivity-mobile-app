@@ -636,6 +636,7 @@ export default function StationDetailScreen(): React.JSX.Element {
       {pricing.data != null && priceDisplay != null ? (
         <PricingCard
           pricing={pricing.data}
+          evseId={selected?.evseId ?? null}
           priceDisplay={priceDisplay}
           showReservationFee={features.data?.reservationEnabled !== false}
           holdCents={hasActiveSession || portIsFree ? null : pricing.data.holdCents}

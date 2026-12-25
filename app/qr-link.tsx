@@ -24,6 +24,7 @@ import {
   type QrLinkInput,
 } from '@/lib/qr-link';
 import { useQrLinkStore } from '@/lib/qr-link-store';
+import { useScreenFocused } from '@/lib/use-screen-query';
 
 // How often the screen re-reads the clock, so an old link turns to "expired"
 // while the screen stays open.
@@ -96,8 +97,10 @@ export default function QrLinkScreen(): React.JSX.Element {
     void checkQrLink(url).then((result) => setCheck(url, result));
   }, [check, url, setCheck]);
 
+  // Below the sign-in this screen is still mounted: it goes on once it is in front again.
+  const focused = useScreenFocused();
   React.useEffect(() => {
-    if (step !== 'go_to_station' || link == null) return;
+    if (!focused || step !== 'go_to_station' || link == null) return;
     // Only a code the CSMS called valid reaches the station screen as checked,
     // through the memory store, never through route params.
     const result = pending?.check;
@@ -111,7 +114,7 @@ export default function QrLinkScreen(): React.JSX.Element {
     }
     clear();
     router.replace({ pathname: '/charge/[stationId]', params: stationParams(link) });
-  }, [step, link, pending?.check, setChecked, clear, router]);
+  }, [focused, step, link, pending?.check, setChecked, clear, router]);
 
   const scanAgain = (): void => {
     clear();

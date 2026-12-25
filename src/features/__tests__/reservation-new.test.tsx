@@ -286,6 +286,47 @@ describe('the price before it is confirmed', () => {
   });
 });
 
+describe('the fees the driver was shown', () => {
+  const named = (termsKey: string, grossCents: number): object => ({
+    ...(quoteOf(grossCents) as object),
+    termsKey,
+  });
+
+  it('go with the reservation, and others are asked about first', async () => {
+    quote = async () => named('old', 0);
+    await open();
+    mockPost.mockRejectedValueOnce(
+      new ApiError(409, { code: 'RESERVATION_FEES_CHANGED', details: named('new', 756) }),
+    );
+    await confirm();
+    expect(mockMessages).toEqual([
+      'The fees changed while you were choosing. Check them and confirm again.',
+    ]);
+    expect(screen.getByText(/Cancellation fee: \$7\.56/)).toBeTruthy();
+    expect(mockBack).not.toHaveBeenCalled();
+    await confirm();
+    expect(sent()).toEqual([
+      expect.objectContaining({ agreedTermsKey: 'old' }),
+      expect.objectContaining({ agreedTermsKey: 'new' }),
+    ]);
+    expect(mockBack).toHaveBeenCalled();
+  });
+
+  it('are quoted for the whole time that is booked, however long the form was open', async () => {
+    evses = [evse(1), evse(2)];
+    const lengths: number[] = [];
+    quote = async (query) => {
+      lengths.push(Date.parse(query.get('expiresAt') ?? '') - Date.now());
+      return quoteOf(700);
+    };
+    await open();
+    await wait(45_000);
+    await fireEvent.press(screen.getByTestId('port-2'));
+    await wait(10);
+    expect(lengths).toEqual([3_600_000]);
+  });
+});
+
 describe('a lost answer', () => {
   const reservation = (body: unknown): unknown => {
     const { stationId, startsAt, expiresAt } = body as Record<string, string>;

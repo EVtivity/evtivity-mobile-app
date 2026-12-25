@@ -82,3 +82,11 @@ it('states the rule alone on an older server', async () => {
   expect(screen.queryByText('Cancelling is free.')).toBeNull();
   expect(screen.getByText(/^If you cancel less than/)).toBeTruthy();
 });
+
+it('says why the reservation was cancelled, and nothing for the own cancel', async () => {
+  await open({ status: 'cancelled', cancelCause: 'port_in_use' }, 0);
+  expect(screen.getByText(/^A car was already plugged in at your port/)).toBeTruthy();
+  await screen.unmount();
+  await open({ status: 'cancelled', cancelCause: null }, 0);
+  expect(screen.queryByTestId('reservation-cancel-cause')).toBeNull();
+});

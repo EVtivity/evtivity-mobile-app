@@ -157,7 +157,7 @@ export interface PricingInfo extends PriceParts {
   taxBasis?: string;
   // Free or paid for this driver per EVSE, as the start decides it (a mixed
   // EVSE counts every kind it may be priced at).
-  evseFree?: { evseId: number; free: boolean }[];
+  evseFree?: { evseId: number; free: boolean; chargingKind?: 'ac' | 'dc' | null }[];
   // How the driver pays a session started here: account means the fleet pays
   // and no card is needed. Null at a free vend site.
   billing?: DriverBilling | null;

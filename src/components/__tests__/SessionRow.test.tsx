@@ -53,7 +53,7 @@ describe('SessionRow', () => {
       />,
     );
     const line = getByTestId('session-row-path-ses_1');
-    expect(line).toHaveTextContent('Parkhaus Lindenhof / EM4-MASTER-01 / Box 3 / EVSE 5 / CCS2');
+    expect(line).toHaveTextContent('Parkhaus Lindenhof / EM4-MASTER-01 / Box 3 / Port 5 / CCS2');
     expect(line.props.numberOfLines).toBe(1);
   });
 
@@ -61,7 +61,7 @@ describe('SessionRow', () => {
     const { getByTestId } = await render(
       <SessionRow session={{ ...SESSION, evseId: 2, connectorId: 1, connectorType: null }} />,
     );
-    expect(getByTestId('session-row-path-ses_1')).toHaveTextContent('CS-1 / EVSE 2 / Connector 1');
+    expect(getByTestId('session-row-path-ses_1')).toHaveTextContent('CS-1 / Port 2 / Connector 1');
   });
 
   it('says the cost includes tax when tax was charged', async () => {

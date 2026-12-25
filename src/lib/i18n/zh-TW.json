@@ -406,7 +406,7 @@
     "co2Avoided": "減少的 CO₂",
     "co2AvoidedLine": "您本月減少了 {{kg}} kg CO₂",
     "viewStatement": "查看您的每月明細帳單",
-    "evseNumber": "EVSE {{id}}",
+    "evseNumber": "充電埠 {{id}}",
     "connectorNumber": "連接器 {{id}}",
     "sessionsCount_one": "{{count}} 次充電",
     "sessionsCount_other": "{{count}} 次充電",
@@ -414,6 +414,12 @@
     "paymentFailed": "付款失敗"
   },
   "reservations": {
+    "cancelledBecause": {
+      "port_in_use": "預約開始時，您的充電埠已有車輛插槍，因此充電樁無法為您保留。如果是您的車，您可以開始充電。未收取任何費用。",
+      "station_unavailable": "充電樁離線或回報故障。未收取任何費用。",
+      "not_confirmed": "充電樁未確認預約。未收取任何費用。",
+      "operator": "營運商取消了此預約。"
+    },
     "title": "預約",
     "status": {
       "scheduled": "已排定",
@@ -1059,6 +1065,7 @@
     "PASSWORD_UNCHANGED": "新密碼必須與目前密碼不同。",
     "ALREADY_VERIFIED": "您的電子郵件地址已確認。",
     "VERIFICATION_RESEND_LIMITED": "確認郵件寄送過多。請稍後再要求。",
+    "RESERVATION_FEES_CHANGED": "您選擇期間費用已變更。請核對後再次確認。",
     "RESERVATION_CANCEL_FEE_CHANGED": "取消費用現已變更。請先確認金額再取消。"
   },
   "errorsWithValues": {

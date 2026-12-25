@@ -406,7 +406,7 @@
     "co2Avoided": "减少的 CO₂",
     "co2AvoidedLine": "本月您减少了 {{kg}} kg CO₂",
     "viewStatement": "查看您的月度明细账单",
-    "evseNumber": "EVSE {{id}}",
+    "evseNumber": "端口 {{id}}",
     "connectorNumber": "连接器 {{id}}",
     "sessionsCount_one": "{{count}} 次充电",
     "sessionsCount_other": "{{count}} 次充电",
@@ -414,6 +414,12 @@
     "paymentFailed": "付款失败"
   },
   "reservations": {
+    "cancelledBecause": {
+      "port_in_use": "预约开始时，您的端口已有车辆插枪，因此充电桩无法为您保留。如果是您的车，您可以开始充电。未收取任何费用。",
+      "station_unavailable": "充电桩离线或报告故障。未收取任何费用。",
+      "not_confirmed": "充电桩未确认预约。未收取任何费用。",
+      "operator": "运营商取消了此预约。"
+    },
     "title": "预约",
     "status": {
       "scheduled": "已安排",
@@ -1059,6 +1065,7 @@
     "PASSWORD_UNCHANGED": "新密码必须与当前密码不同。",
     "ALREADY_VERIFIED": "您的邮箱地址已确认。",
     "VERIFICATION_RESEND_LIMITED": "确认邮件发送过多。请稍后再请求。",
+    "RESERVATION_FEES_CHANGED": "您选择期间费用已变更。请核对后再次确认。",
     "RESERVATION_CANCEL_FEE_CHANGED": "取消费用现已变更。请先确认金额再取消。"
   },
   "errorsWithValues": {

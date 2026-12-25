@@ -406,7 +406,7 @@
     "co2Avoided": "CO₂ avoided",
     "co2AvoidedLine": "You avoided {{kg}} kg CO₂ this month",
     "viewStatement": "View your itemized monthly statement",
-    "evseNumber": "EVSE {{id}}",
+    "evseNumber": "Port {{id}}",
     "connectorNumber": "Connector {{id}}",
     "sessionsCount_one": "{{count}} session",
     "sessionsCount_other": "{{count}} sessions",
@@ -414,6 +414,12 @@
     "paymentFailed": "Payment failed"
   },
   "reservations": {
+    "cancelledBecause": {
+      "port_in_use": "A car was already plugged in at your port when the reservation started, so the station could not hold it. If it is your car, you can start charging. Nothing was charged.",
+      "station_unavailable": "The station was offline or reported a fault. Nothing was charged.",
+      "not_confirmed": "The station did not confirm the reservation. Nothing was charged.",
+      "operator": "The operator cancelled this reservation."
+    },
     "title": "Reservations",
     "status": {
       "scheduled": "Scheduled",
@@ -1059,6 +1065,7 @@
     "PASSWORD_UNCHANGED": "The new password must differ from the current one.",
     "ALREADY_VERIFIED": "Your email address is already confirmed.",
     "VERIFICATION_RESEND_LIMITED": "Too many confirmation emails. Wait before you request another one.",
+    "RESERVATION_FEES_CHANGED": "The fees changed while you were choosing. Check them and confirm again.",
     "RESERVATION_CANCEL_FEE_CHANGED": "The cancellation costs another amount now. Check it before you cancel."
   },
   "errorsWithValues": {

@@ -406,7 +406,7 @@
     "co2Avoided": "CO₂ evitado",
     "co2AvoidedLine": "Evitó {{kg}} kg de CO₂ este mes",
     "viewStatement": "Ver su estado de cuenta mensual detallado",
-    "evseNumber": "EVSE {{id}}",
+    "evseNumber": "Puerto {{id}}",
     "connectorNumber": "Conector {{id}}",
     "sessionsCount_one": "{{count}} sesión",
     "sessionsCount_other": "{{count}} sesiones",
@@ -414,6 +414,12 @@
     "paymentFailed": "Pago fallido"
   },
   "reservations": {
+    "cancelledBecause": {
+      "port_in_use": "Cuando empezó la reserva ya había un coche conectado en su puerto, por lo que la estación no pudo reservarlo. Si es su coche, puede empezar a cargar. No se le ha cobrado nada.",
+      "station_unavailable": "La estación estaba sin conexión o informó de un fallo. No se le ha cobrado nada.",
+      "not_confirmed": "La estación no confirmó la reserva. No se le ha cobrado nada.",
+      "operator": "El operador canceló esta reserva."
+    },
     "title": "Reservas",
     "status": {
       "scheduled": "Programada",
@@ -1059,6 +1065,7 @@
     "PASSWORD_UNCHANGED": "La nueva contraseña debe ser distinta de la actual.",
     "ALREADY_VERIFIED": "Su dirección de correo electrónico ya está confirmada.",
     "VERIFICATION_RESEND_LIMITED": "Demasiados correos de confirmación. Espere antes de solicitar otro.",
+    "RESERVATION_FEES_CHANGED": "Las tarifas han cambiado mientras elegía. Compruébelas y vuelva a confirmar.",
     "RESERVATION_CANCEL_FEE_CHANGED": "La cancelación cuesta ahora otro importe. Compruébelo antes de cancelar."
   },
   "errorsWithValues": {

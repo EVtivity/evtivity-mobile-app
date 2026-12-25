@@ -174,6 +174,14 @@ describe('formatDuration', () => {
   it('formats sub-hour durations as minutes', () => {
     expect(formatDuration('2026-01-01T00:00:00Z', '2026-01-01T00:45:00Z')).toBe('45m');
   });
+  it.each([
+    ['00:37', '1m'],
+    ['07:42', '8m'],
+    ['07:29', '7m'],
+    ['59:40', '1h 0m'],
+  ])('rounds %s to the nearest minute, as the portal, dashboard and emails do', (length, text) => {
+    expect(formatDuration('2026-01-01T00:00:00Z', `2026-01-01T00:${length}Z`)).toBe(text);
+  });
   it('formats multi-hour durations with hours and minutes', () => {
     expect(formatDuration('2026-01-01T00:00:00Z', '2026-01-01T02:30:00Z')).toBe('2h 30m');
   });

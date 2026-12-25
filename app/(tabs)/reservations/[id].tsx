@@ -99,6 +99,14 @@ export default function ReservationDetailScreen(): React.JSX.Element {
             />
           </View>
 
+          {data.status === 'cancelled' && data.cancelCause != null ? (
+            <Card flat testID="reservation-cancel-cause">
+              <Text className="text-sm">
+                {t(`reservations.cancelledBecause.${data.cancelCause}`)}
+              </Text>
+            </Card>
+          ) : null}
+
           {data.siteName != null || addressLine(data) != null ? (
             <Card flat className="gap-1">
               {data.siteName != null ? (

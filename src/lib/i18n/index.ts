@@ -32,8 +32,8 @@ const LOADERS: Record<LanguageCode, () => Record<string, unknown>> = {
   'zh-TW': () => require('./zh-TW.json') as Record<string, unknown>,
 };
 
-const STORAGE_KEY = 'app.language';
-// The driver's account language from the last profile load (not a local choice).
+// The language of the driver's account: a choice in the app is saved there first, so the next
+// driver on a shared phone brings their own.
 const ACCOUNT_LANGUAGE_KEY = 'app.accountLanguage';
 const loadedCatalogues = new Set<LanguageCode>();
 
@@ -70,13 +70,13 @@ export function enabledLanguageOptions(): { code: LanguageCode; label: string }[
   return ENABLED_LANGUAGES.map((code) => ({ code, label: LANGUAGE_LABELS[code] }));
 }
 
-// User's explicit choice: switch live and remember it across launches.
+// The driver's new choice, saved in the account: switch live and remember it across launches.
 export async function setAppLanguage(code: string): Promise<void> {
   if (!isEnabled(code)) return;
   ensureCatalogue(code);
   await i18n.changeLanguage(code);
   try {
-    await AsyncStorage.setItem(STORAGE_KEY, code);
+    await AsyncStorage.setItem(ACCOUNT_LANGUAGE_KEY, code);
   } catch {
     /* best-effort persistence */
   }
@@ -117,16 +117,12 @@ async function readStored(key: string): Promise<string | null> {
 }
 
 // Run once on launch, before any server reply, so a screen or alert shown while
-// the API cannot be reached is in the driver's language: the explicit choice,
-// else the driver's account language from the last profile load, else the
-// device language, else the brand default already set at init.
+// the API cannot be reached is in the driver's language: the account language
+// of the last profile load, else the device language, else the brand default already set at init.
 export async function bootstrapLanguage(): Promise<void> {
-  const choice = await readStored(STORAGE_KEY);
   const account = await readStored(ACCOUNT_LANGUAGE_KEY);
   const target =
-    (choice != null && isSupported(choice) ? choice : null) ??
-    (account != null && isSupported(account) ? account : null) ??
-    enabledLanguageOf(deviceLocale());
+    (account != null && isSupported(account) ? account : null) ?? enabledLanguageOf(deviceLocale());
   if (target != null && i18n.language !== target) {
     ensureCatalogue(target);
     await i18n.changeLanguage(target);
@@ -139,8 +135,7 @@ export function currentAppLanguage(): LanguageCode {
   return isSupported(i18n.language) ? i18n.language : DEFAULT_LANGUAGE;
 }
 
-// Adopt the server-side driver preference, but only when the user has not made
-// an explicit local choice (a stored value always wins).
+// Adopt the language of the driver's account once the profile loads.
 export async function applyDriverLanguage(code: string | null | undefined): Promise<void> {
   if (code == null || !isSupported(code)) return;
   // Remember it for the next launch, which may start with the server down.
@@ -148,12 +143,6 @@ export async function applyDriverLanguage(code: string | null | undefined): Prom
     await AsyncStorage.setItem(ACCOUNT_LANGUAGE_KEY, code);
   } catch {
     /* best-effort persistence */
-  }
-  try {
-    const stored = await AsyncStorage.getItem(STORAGE_KEY);
-    if (stored != null) return;
-  } catch {
-    /* if storage is unreadable, still apply the server preference */
   }
   if (i18n.language !== code) {
     ensureCatalogue(code);

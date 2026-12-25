@@ -406,7 +406,7 @@
     "co2Avoided": "CO₂ vermieden",
     "co2AvoidedLine": "Du hast diesen Monat {{kg}} kg CO₂ vermieden",
     "viewStatement": "Detaillierte Monatsabrechnung anzeigen",
-    "evseNumber": "EVSE {{id}}",
+    "evseNumber": "Anschluss {{id}}",
     "connectorNumber": "Anschluss {{id}}",
     "sessionsCount_one": "{{count}} Ladevorgang",
     "sessionsCount_other": "{{count}} Ladevorgänge",
@@ -414,6 +414,12 @@
     "paymentFailed": "Zahlung fehlgeschlagen"
   },
   "reservations": {
+    "cancelledBecause": {
+      "port_in_use": "Zu Beginn der Reservierung war an deinem Anschluss schon ein Auto eingesteckt, daher konnte die Station ihn nicht freihalten. Wenn es dein Auto ist, kannst du das Laden starten. Dir wurde nichts berechnet.",
+      "station_unavailable": "Die Station war offline oder hat eine Störung gemeldet. Dir wurde nichts berechnet.",
+      "not_confirmed": "Die Station hat die Reservierung nicht bestätigt. Dir wurde nichts berechnet.",
+      "operator": "Der Betreiber hat diese Reservierung storniert."
+    },
     "title": "Reservierungen",
     "status": {
       "scheduled": "Geplant",
@@ -1059,6 +1065,7 @@
     "PASSWORD_UNCHANGED": "Das neue Passwort muss sich vom aktuellen unterscheiden.",
     "ALREADY_VERIFIED": "Deine E-Mail-Adresse ist bereits bestätigt.",
     "VERIFICATION_RESEND_LIMITED": "Zu viele Bestätigungs-E-Mails. Warte, bevor du eine weitere anforderst.",
+    "RESERVATION_FEES_CHANGED": "Die Gebühren haben sich inzwischen geändert. Prüfe sie und bestätige noch einmal.",
     "RESERVATION_CANCEL_FEE_CHANGED": "Die Stornierung kostet jetzt einen anderen Betrag. Prüfe ihn, bevor du stornierst."
   },
   "errorsWithValues": {

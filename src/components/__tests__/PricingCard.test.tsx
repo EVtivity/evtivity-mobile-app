@@ -285,6 +285,40 @@ describe('PricingCard', () => {
     expect(getByTestId('pricing-dc')).toHaveTextContent(/^DC.*€0\.60\/\u2060kWh/);
   });
 
+  it.each([
+    [2, ['pricing-dc', 'pricing-ac']],
+    [1, ['pricing-ac', 'pricing-dc']],
+    // A port with both kinds, an older server, and no port yet.
+    [3, ['pricing-ac', 'pricing-dc']],
+    [null, ['pricing-ac', 'pricing-dc']],
+  ])('puts the prices of the chosen port %p first', async (evseId, order) => {
+    const none = {
+      pricePerMinute: null,
+      pricePerSession: null,
+      idleFeePricePerMinute: null,
+      taxRate: null,
+    };
+    const { getAllByTestId } = await render(
+      <PricingCard
+        pricing={{
+          ...PRICING,
+          byChargingKind: [
+            { ...none, chargingKind: 'ac', pricePerKwh: '0.30' },
+            { ...none, chargingKind: 'dc', pricePerKwh: '0.60' },
+          ],
+          evseFree: [
+            { evseId: 1, free: false, chargingKind: 'ac' },
+            { evseId: 2, free: false, chargingKind: 'dc' },
+            { evseId: 3, free: false, chargingKind: null },
+          ],
+        }}
+        priceDisplay="net"
+        evseId={evseId}
+      />,
+    );
+    expect(getAllByTestId(/^pricing-(ac|dc)$/).map((b) => b.props.testID as string)).toEqual(order);
+  });
+
   it('shows a gross price net by taking the tax out (tax basis gross)', async () => {
     const { getByText } = await render(
       <PricingCard

@@ -15,7 +15,7 @@ const ALLOWED = new Set([
   'src/features/qr-link.ts',
   'app/qr-link.tsx',
   'app/+native-intent.tsx',
-  'app/_layout.tsx',
+  'src/features/entry-route.ts',
   'app/(tabs)/charge/scan.tsx',
   // Names every driver route of the API, calls none.
   'src/test-utils/api-error-codes.generated.ts',

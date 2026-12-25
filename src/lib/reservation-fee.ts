@@ -18,6 +18,8 @@ export interface ReservationFee {
 
 /** GET /v1/portal/chargers/:stationId/reservation-quote. */
 export interface ReservationQuote {
+  /** Names these fees; the reservation sends it back. Absent from older servers. */
+  termsKey?: string;
   currency: string;
   reservationFee: {
     pricePerMinute: string;

@@ -5,7 +5,12 @@ import { useQuery, useMutation, useQueryClient } from '@tanstack/react-query';
 import { api, ApiError } from '@/lib/api';
 import { isLostAnswer, lookUp } from '@/lib/lost-answer';
 import { sessionEpoch } from '@/lib/session';
+import { useScreenQuery } from '@/lib/use-screen-query';
 import type { ReservationCharge, ReservationFee, ReservationQuote } from '@/lib/reservation-fee';
+
+/** Why a reservation was cancelled, as far as its driver needs to know. */
+export type ReservationCancelCause =
+  'port_in_use' | 'station_unavailable' | 'not_confirmed' | 'operator';
 
 /** What a cancel costs now, tax included. */
 export type CancelPrice = ReservationFee & { currency: string };
@@ -31,6 +36,8 @@ export interface ReservationItem {
   cancellationFeeNow?: CancelPrice | null;
   // What it costs when nobody comes before it expires. Null as above.
   noShowFee?: ReservationFee | null;
+  // Why it was cancelled when the driver did not do it.
+  cancelCause?: ReservationCancelCause | null;
   // What was charged for it outside a charging session.
   charges?: ReservationCharge[];
 }
@@ -42,6 +49,8 @@ export interface CreateReservationInput {
   evseId?: number;
   startsAt?: string;
   expiresAt: string;
+  /** The fees the driver was shown (the quote's): with others none is made. */
+  agreedTermsKey?: string;
 }
 
 interface ReservationCreated {
@@ -63,9 +72,11 @@ export const UPCOMING_RESERVATION_STATUSES = new Set(['scheduled', 'active', 'in
 export const CANCELLABLE_RESERVATION_STATUSES = new Set(['scheduled', 'active']);
 
 export function useReservations() {
-  return useQuery({
+  // Made and cancelled in the portal, too: read again whenever the list comes into view.
+  return useScreenQuery({
     queryKey: RESERVATIONS_KEY,
     queryFn: () => api.getData<ReservationItem>('/v1/portal/reservations'),
+    staleTime: 0,
   });
 }
 
@@ -85,10 +96,11 @@ export interface ReservationDetail extends ReservationItem {
 }
 
 export function useReservation(id: string) {
-  return useQuery({
+  return useScreenQuery({
     queryKey: ['reservation', id],
     queryFn: () => readReservation(id),
     enabled: id.length > 0,
+    staleTime: 0,
   });
 }
 
@@ -172,33 +184,62 @@ export function useCreateReservation() {
 export interface QuoteWindow {
   stationId: string;
   evseId?: number;
-  /** ISO times. Without a start the reservation starts now. */
+  /** ISO time. Without a start the reservation starts now. */
   startsAt?: string;
-  expiresAt: string;
+  durationMinutes: number;
 }
 
-/** What a reservation for the window would cost (404 on an older server). */
-export function useReservationQuote(
-  { stationId, evseId, startsAt, expiresAt }: QuoteWindow,
-  enabled = true,
-) {
-  const query = [
-    `expiresAt=${encodeURIComponent(expiresAt)}`,
-    ...(evseId != null ? [`evseId=${String(evseId)}`] : []),
-    ...(startsAt != null ? [`startsAt=${encodeURIComponent(startsAt)}`] : []),
-  ].join('&');
-  return useQuery({
-    queryKey: ['reservation-quote', stationId, query],
-    queryFn: () =>
-      api.get<ReservationQuote>(
-        `/v1/portal/chargers/${encodeURIComponent(stationId)}/reservation-quote?${query}`,
-      ),
+const MS_PER_MINUTE = 60_000;
+
+/** The end of a window, counted from now without a start, as the booking counts it. */
+export function windowEnd({ startsAt, durationMinutes }: QuoteWindow): string {
+  const start = startsAt != null ? new Date(startsAt).getTime() : Date.now();
+  return new Date(start + durationMinutes * MS_PER_MINUTE).toISOString();
+}
+
+/** The quote of now, when the reservation was refused because the fees changed. */
+export function changedQuote(err: unknown): ReservationQuote | null {
+  if (!(err instanceof ApiError) || err.code !== 'RESERVATION_FEES_CHANGED') return null;
+  return (err.body as { details: ReservationQuote }).details;
+}
+
+/**
+ * What a reservation for the window would cost (404 on an older server). `minute` ticks on
+ * while the form is open: a reservation for now is priced at the price of now.
+ */
+export function useReservationQuote(window: QuoteWindow, minute: number, enabled = true) {
+  const { stationId, evseId, startsAt, durationMinutes } = window;
+  const qc = useQueryClient();
+  const queryKey = [
+    'reservation-quote',
+    stationId,
+    evseId ?? null,
+    startsAt ?? minute,
+    durationMinutes,
+  ];
+  const query = useQuery({
+    queryKey,
+    queryFn: () => {
+      const params = [
+        `expiresAt=${encodeURIComponent(windowEnd(window))}`,
+        ...(evseId != null ? [`evseId=${String(evseId)}`] : []),
+        ...(startsAt != null ? [`startsAt=${encodeURIComponent(startsAt)}`] : []),
+      ];
+      return api.get<ReservationQuote>(
+        `/v1/portal/chargers/${encodeURIComponent(stationId)}/reservation-quote?${params.join('&')}`,
+      );
+    },
     enabled,
     // The amounts of the last window stay in sight while the next one loads.
     // Only a quote of this window lets the driver confirm (quoteState).
     placeholderData: (previous: ReservationQuote | undefined) => previous,
     staleTime: 0,
   });
+  return {
+    ...query,
+    /** Shows the quote a refused reservation came back with. */
+    replace: (quote: ReservationQuote) => qc.setQueryData(queryKey, quote),
+  };
 }
 
 /**

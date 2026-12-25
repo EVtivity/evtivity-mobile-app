@@ -23,7 +23,10 @@ export function ReservationCosts({
   quote,
   priceDisplay,
 }: {
-  quote: ReturnType<typeof useReservationQuote>;
+  quote: Pick<
+    ReturnType<typeof useReservationQuote>,
+    'data' | 'error' | 'isPlaceholderData' | 'refetch'
+  >;
   priceDisplay: PriceDisplay;
 }): React.JSX.Element | null {
   const { t } = useTranslation();

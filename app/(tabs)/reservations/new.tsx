@@ -30,10 +30,12 @@ import { usePriceDisplay } from '@/features/price-display';
 import { useFeatures } from '@/features/app-info';
 import { useScreenFocused } from '@/lib/use-screen-query';
 import {
+  changedQuote,
   quoteState,
   ReservationLostError,
   useCreateReservation,
   useReservationQuote,
+  windowEnd,
 } from '@/features/reservations';
 import {
   useSearchChargers,
@@ -117,10 +119,10 @@ export default function NewReservationScreen(): React.JSX.Element {
     stationId,
     ...(chosenPort != null ? { evseId: chosenPort.evseId } : {}),
     ...(startMs != null ? { startsAt: new Date(startMs).toISOString() } : {}),
-    expiresAt: new Date((startMs ?? minute) + durationMinutes * MS_PER_MINUTE).toISOString(),
+    durationMinutes,
   };
 
-  const quote = useReservationQuote(window, chosenPort != null);
+  const quote = useReservationQuote(window, minute, chosenPort != null);
   const costs = quoteState(quote);
   // Never a booking without its price, or with the price of another window.
   const canConfirm =
@@ -133,10 +135,15 @@ export default function NewReservationScreen(): React.JSX.Element {
       toast.show(t('errors.RESERVATION_STARTS_IN_PAST'), 'error');
       return;
     }
-    const expiresMs = (startMs ?? nowMs) + durationMinutes * MS_PER_MINUTE;
+    const { durationMinutes: _minutes, ...place } = window;
+    const agreedTermsKey = quote.data?.termsKey;
     try {
       const made = await create.mutateAsync({
-        input: { ...window, expiresAt: new Date(expiresMs).toISOString() },
+        input: {
+          ...place,
+          expiresAt: windowEnd(window),
+          ...(agreedTermsKey != null ? { agreedTermsKey } : {}),
+        },
         onLostAnswer: () => toast.show(t('reservations.checking')),
       });
       toast.show(
@@ -146,6 +153,9 @@ export default function NewReservationScreen(): React.JSX.Element {
       router.back();
     } catch (err) {
       if (!(err instanceof ReservationLostError)) {
+        // The form shows the new fees, and the driver confirms again or not.
+        const changed = changedQuote(err);
+        if (changed != null) quote.replace(changed);
         showApiError(err);
         return;
       }

@@ -133,6 +133,7 @@ export function PricingCard({
   priceDisplay,
   showReservationFee = false,
   holdCents = null,
+  evseId = null,
 }: {
   pricing: PricingInfo;
   priceDisplay: PriceDisplay;
@@ -140,6 +141,8 @@ export function PricingCard({
   showReservationFee?: boolean;
   /** Names the hold of the start; left out where nothing is started or held. */
   holdCents?: number | null;
+  /** The chosen port: at a charger with AC and DC prices its own come first. */
+  evseId?: number | null;
 }): React.JSX.Element {
   const { t } = useTranslation();
   // Kept while the screen is open, also when the prices are read again.
@@ -161,7 +164,10 @@ export function PricingCard({
     );
   }
 
-  const kinds = pricing.byChargingKind ?? [];
+  const chosenKind = pricing.evseFree?.find((e) => e.evseId === evseId)?.chargingKind ?? null;
+  const kinds = [...(pricing.byChargingKind ?? [])].sort(
+    (a, b) => Number(b.chargingKind === chosenKind) - Number(a.chargingKind === chosenKind),
+  );
   const others = pricing.otherPrices ?? [];
   const shownPrices = (prices: PriceParts): PriceParts =>
     showReservationFee ? prices : { ...prices, reservationFeePerMinute: null };
