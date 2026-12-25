@@ -126,7 +126,9 @@
     "recoveryCodesLeft_one": "Noch {{count}} Wiederherstellungscode übrig",
     "recoveryCodesLeft_other": "Noch {{count}} Wiederherstellungscodes übrig",
     "recoveryCodeRequired": "Gib einen Wiederherstellungscode ein.",
-    "mfaCodeSentTo": "Wir haben einen 6-stelligen Bestätigungscode an {{sentTo}} gesendet. Gib ihn unten ein."
+    "mfaCodeSentTo": "Wir haben einen 6-stelligen Bestätigungscode an {{sentTo}} gesendet. Gib ihn unten ein.",
+    "mfaCodeResent": "Wir haben einen neuen Bestätigungscode gesendet.",
+    "mfaCodeResentTo": "Wir haben einen neuen Bestätigungscode an {{sentTo}} gesendet."
   },
   "tabs": {
     "home": "Start",
@@ -287,7 +289,9 @@
         "time": "Laden beendet: Der Ladevorgang hat sein Zeitlimit erreicht."
       },
       "idleFeeFrom": "Dein Auto lädt nicht. Die Standgebühr beginnt am {{time}}. Stecke das Auto vorher ab, um sie zu vermeiden.",
-      "idleFeeSince": "Dein Auto lädt nicht. Die Standgebühr läuft seit {{time}}. Stecke das Auto ab, um sie zu beenden."
+      "idleFeeSince": "Dein Auto lädt nicht. Die Standgebühr läuft seit {{time}}. Stecke das Auto ab, um sie zu beenden.",
+      "refunded": "Erstattet",
+      "pausedByCharger": "Die Ladestation hat das Laden pausiert. Es geht weiter, sobald sie wieder Strom liefert."
     },
     "taxIncluded": "Preise inkl. {{rate}} % Steuer",
     "taxExcluded": "Preise zzgl. {{rate}} % Steuer, die zum abgerechneten Betrag hinzukommt",
@@ -405,7 +409,9 @@
     "evseNumber": "EVSE {{id}}",
     "connectorNumber": "Anschluss {{id}}",
     "sessionsCount_one": "{{count}} Ladevorgang",
-    "sessionsCount_other": "{{count}} Ladevorgänge"
+    "sessionsCount_other": "{{count}} Ladevorgänge",
+    "refunded": "Erstattet: {{amount}}",
+    "paymentFailed": "Zahlung fehlgeschlagen"
   },
   "reservations": {
     "title": "Reservierungen",
@@ -474,7 +480,9 @@
     "cancelUnknown": "Die App konnte nicht feststellen, ob die Reservierung storniert wurde. Sieh sie dir noch einmal an, sobald du online bist.",
     "notCancelled": "Die Reservierung ist noch offen, sie wurde also wahrscheinlich nicht storniert.",
     "portBusyNow": "Gerade belegt, aber für die gewählte Zeit reservierbar.",
-    "portNeedsLaterStart": "Gerade belegt. Wähle einen späteren Beginn, um ihn zu reservieren."
+    "portNeedsLaterStart": "Gerade belegt. Wähle einen späteren Beginn, um ihn zu reservieren.",
+    "cancelFeeChanged": "Der Betrag hat sich inzwischen geändert.",
+    "cancelCostsNow": "Die Stornierung kostet jetzt {{fee}}."
   },
   "account": {
     "title": "Konto",
@@ -895,7 +903,8 @@
     "costInclTax": "Kosten (inkl. Steuer)",
     "total": "Summe (inkl. Steuer)",
     "otherCurrencyNote_one": "{{count}} Ladevorgang, der in einer früheren Währung abgerechnet wurde, ist nicht in der Summe ({{currency}}) enthalten.",
-    "otherCurrencyNote_other": "{{count}} Ladevorgänge, die in einer früheren Währung abgerechnet wurden, sind nicht in der Summe ({{currency}}) enthalten."
+    "otherCurrencyNote_other": "{{count}} Ladevorgänge, die in einer früheren Währung abgerechnet wurden, sind nicht in der Summe ({{currency}}) enthalten.",
+    "refunded": "Erstattet"
   },
   "watch": {
     "notifyWhenFree": "Benachrichtigen, wenn frei",
@@ -1045,7 +1054,8 @@
     "EMAIL_SET_BY_OPERATOR": "Der Betreiber hat diese E-Mail-Adresse eingetragen. Bitte ihn, sie zu ändern.",
     "PASSWORD_UNCHANGED": "Das neue Passwort muss sich vom aktuellen unterscheiden.",
     "ALREADY_VERIFIED": "Deine E-Mail-Adresse ist bereits bestätigt.",
-    "VERIFICATION_RESEND_LIMITED": "Zu viele Bestätigungs-E-Mails. Warte, bevor du eine weitere anforderst."
+    "VERIFICATION_RESEND_LIMITED": "Zu viele Bestätigungs-E-Mails. Warte, bevor du eine weitere anforderst.",
+    "RESERVATION_CANCEL_FEE_CHANGED": "Die Stornierung kostet jetzt einen anderen Betrag. Prüfe ihn, bevor du stornierst."
   },
   "errorsWithValues": {
     "RATE_LIMITED": "Zu viele Anfragen. Versuche es in {{wait}} erneut.",
@@ -1069,7 +1079,7 @@
       "invoiced": "Der Flotte in Rechnung gestellt",
       "paid": "Von der Flotte bezahlt"
     },
-    "sessionLine": "{{fleet}}: {{state}}",
+    "sessionLine": "Abgerechnet über {{fleet}}: {{state}}",
     "paymentMethodsNote": "Dein Laden wird über {{fleet}} abgerechnet. Zum Laden brauchst du keine Zahlungsmethode.",
     "billedToYouVia": "Dir in Rechnung gestellt über {{fleet}}",
     "memberStartHint": "Dieser Ladevorgang kommt auf deine Monatsrechnung. Du brauchst keine Zahlungsmethode.",
@@ -1313,7 +1323,11 @@
     "fault": "Die Ladestation hat wegen einer Störung gestoppt. Dein Auto ist vielleicht nicht voll geladen.",
     "emergency_stop": "Der Not-Aus wurde betätigt.",
     "operator": "Der Betreiber hat den Ladevorgang beendet.",
-    "charger": "Die Ladestation hat den Ladevorgang beendet. Dein Auto ist vielleicht nicht voll geladen."
+    "charger": "Die Ladestation hat den Ladevorgang beendet. Dein Auto ist vielleicht nicht voll geladen.",
+    "fleet_limit": "Ein Limit deiner Flotte ist erreicht. Wende dich an deinen Flottenverwalter.",
+    "fleet_scope": "Deine Flotte erlaubt das Laden an dieser Station nicht. Wende dich an deinen Flottenverwalter.",
+    "payment_refused": "Deine Bank hat die Zahlung abgelehnt, daher hat das Laden nicht begonnen.",
+    "payment_not_finished": "Der Schritt, den deine Bank verlangt hat, wurde nicht rechtzeitig abgeschlossen, daher hat das Laden nicht begonnen."
   },
   "reservationCharges": {
     "title": "Kosten für Reservierungen",

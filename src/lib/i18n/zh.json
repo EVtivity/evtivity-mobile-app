@@ -126,7 +126,9 @@
     "recoveryCodesLeft_one": "剩余 {{count}} 个恢复码",
     "recoveryCodesLeft_other": "剩余 {{count}} 个恢复码",
     "recoveryCodeRequired": "请输入恢复代码。",
-    "mfaCodeSentTo": "我们已将 6 位验证码发送至 {{sentTo}}，请在下方输入。"
+    "mfaCodeSentTo": "我们已将 6 位验证码发送至 {{sentTo}}，请在下方输入。",
+    "mfaCodeResent": "我们已发送新的验证码。",
+    "mfaCodeResentTo": "我们已将新的验证码发送至 {{sentTo}}。"
   },
   "tabs": {
     "home": "首页",
@@ -287,7 +289,9 @@
         "time": "充电已结束：会话已达到时间上限。"
       },
       "idleFeeFrom": "您的车辆未在充电。闲置费将于 {{time}} 开始计费。请在此之前拔下充电枪以避免收费。",
-      "idleFeeSince": "您的车辆未在充电。闲置费自 {{time}} 起计费。请拔下充电枪以停止计费。"
+      "idleFeeSince": "您的车辆未在充电。闲置费自 {{time}} 起计费。请拔下充电枪以停止计费。",
+      "refunded": "已退款",
+      "pausedByCharger": "充电桩已暂停充电。恢复供电后将继续充电。"
     },
     "taxIncluded": "价格含 {{rate}}% 税",
     "taxExcluded": "价格不含 {{rate}}% 税，税费计入实际扣款金额",
@@ -405,7 +409,9 @@
     "evseNumber": "EVSE {{id}}",
     "connectorNumber": "连接器 {{id}}",
     "sessionsCount_one": "{{count}} 次充电",
-    "sessionsCount_other": "{{count}} 次充电"
+    "sessionsCount_other": "{{count}} 次充电",
+    "refunded": "已退款：{{amount}}",
+    "paymentFailed": "付款失败"
   },
   "reservations": {
     "title": "预约",
@@ -474,7 +480,9 @@
     "cancelUnknown": "应用无法确认预约是否已取消。恢复联网后请再次查看。",
     "notCancelled": "预约仍然有效，因此可能未取消。",
     "portBusyNow": "目前占用中，但您可以为所选时间预约。",
-    "portNeedsLaterStart": "目前占用中。请选择更晚的开始时间进行预约。"
+    "portNeedsLaterStart": "目前占用中。请选择更晚的开始时间进行预约。",
+    "cancelFeeChanged": "金额已变更。",
+    "cancelCostsNow": "现在取消需支付 {{fee}}。"
   },
   "account": {
     "title": "账户",
@@ -895,7 +903,8 @@
     "costInclTax": "费用（含税）",
     "total": "合计（含税）",
     "otherCurrencyNote_one": "{{count}} 个以先前货币计费的会话未计入总计（{{currency}}）。",
-    "otherCurrencyNote_other": "{{count}} 个以先前货币计费的会话未计入总计（{{currency}}）。"
+    "otherCurrencyNote_other": "{{count}} 个以先前货币计费的会话未计入总计（{{currency}}）。",
+    "refunded": "已退款"
   },
   "watch": {
     "notifyWhenFree": "空闲时通知我",
@@ -1045,7 +1054,8 @@
     "EMAIL_SET_BY_OPERATOR": "此电子邮件地址由运营商输入。请联系运营商更改。",
     "PASSWORD_UNCHANGED": "新密码必须与当前密码不同。",
     "ALREADY_VERIFIED": "您的邮箱地址已确认。",
-    "VERIFICATION_RESEND_LIMITED": "确认邮件发送过多。请稍后再请求。"
+    "VERIFICATION_RESEND_LIMITED": "确认邮件发送过多。请稍后再请求。",
+    "RESERVATION_CANCEL_FEE_CHANGED": "取消费用现已变更。请先确认金额再取消。"
   },
   "errorsWithValues": {
     "RATE_LIMITED": "请求过多。请在{{wait}}后重试。",
@@ -1069,7 +1079,7 @@
       "invoiced": "已向车队开票",
       "paid": "车队已支付"
     },
-    "sessionLine": "{{fleet}}：{{state}}",
+    "sessionLine": "记账到 {{fleet}}：{{state}}",
     "paymentMethodsNote": "您的充电费用记账到 {{fleet}}，充电无需支付方式。",
     "billedToYouVia": "经由 {{fleet}} 向您开票",
     "memberStartHint": "此充电会话将计入您的月度发票，无需支付方式。",
@@ -1313,7 +1323,11 @@
     "fault": "充电桩因故障停止。您的车辆可能未充满。",
     "emergency_stop": "已触发紧急停止。",
     "operator": "运营商结束了会话。",
-    "charger": "充电桩结束了会话。您的车辆可能未充满。"
+    "charger": "充电桩结束了会话。您的车辆可能未充满。",
+    "fleet_limit": "您的车队已达到限额。请联系您的车队管理员。",
+    "fleet_scope": "您的车队不允许在此充电站充电。请联系您的车队管理员。",
+    "payment_refused": "您的银行拒绝了付款，因此充电未开始。",
+    "payment_not_finished": "未及时完成银行要求的步骤，因此充电未开始。"
   },
   "reservationCharges": {
     "title": "预约费用",

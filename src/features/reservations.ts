@@ -7,6 +7,9 @@ import { isLostAnswer, lookUp } from '@/lib/lost-answer';
 import { sessionEpoch } from '@/lib/session';
 import type { ReservationCharge, ReservationFee, ReservationQuote } from '@/lib/reservation-fee';
 
+/** What a cancel costs now, tax included. */
+export type CancelPrice = ReservationFee & { currency: string };
+
 // Shape returned by GET /v1/portal/reservations. stationOcppId is the station
 // identity; startsAt is null for immediately-active reservations.
 export interface ReservationItem {
@@ -23,6 +26,9 @@ export interface ReservationItem {
   // What cancelling costs inside the window, tax included, on the terms the
   // reservation was made with. Null without a fee or when it is not open.
   cancellationFee?: ReservationFee | null;
+  // What a cancel costs now, decided by the server (grossCents 0: free). Absent
+  // from older servers and when the server could not work it out.
+  cancellationFeeNow?: CancelPrice | null;
   // What it costs when nobody comes before it expires. Null as above.
   noShowFee?: ReservationFee | null;
   // What was charged for it outside a charging session.
@@ -81,7 +87,7 @@ export interface ReservationDetail extends ReservationItem {
 export function useReservation(id: string) {
   return useQuery({
     queryKey: ['reservation', id],
-    queryFn: () => api.get<ReservationDetail>(`/v1/portal/reservations/${encodeURIComponent(id)}`),
+    queryFn: () => readReservation(id),
     enabled: id.length > 0,
   });
 }
@@ -251,7 +257,7 @@ function outcomeOf(reply: CancelReply | undefined): CancelOutcome {
 
 /** The outcome the reservation itself shows, null while it is still open. */
 async function readOutcome(id: string): Promise<CancelOutcome | null> {
-  const r = await api.get<ReservationDetail>(`/v1/portal/reservations/${encodeURIComponent(id)}`);
+  const r = await readReservation(id);
   if (CANCELLABLE_RESERVATION_STATUSES.has(r.status)) return null;
   if (r.status !== 'cancelled') return { state: 'over' };
   return {
@@ -260,8 +266,21 @@ async function readOutcome(id: string): Promise<CancelOutcome | null> {
   };
 }
 
+/** Reads a reservation from the server now, never from what a screen has. */
+export function readReservation(id: string): Promise<ReservationDetail> {
+  return api.get<ReservationDetail>(`/v1/portal/reservations/${encodeURIComponent(id)}`);
+}
+
+/** The cancel was refused: it costs another amount than the driver agreed to. */
+export function changedCancelPrice(err: unknown): CancelPrice | null {
+  if (!(err instanceof ApiError) || err.code !== 'RESERVATION_CANCEL_FEE_CHANGED') return null;
+  return (err.body as { details: CancelPrice }).details;
+}
+
 interface CancelCall {
   id: string;
+  /** What the driver was shown and agreed to; the server charges nothing else. */
+  agreedFeeCents?: number | undefined;
   onLostAnswer?: () => void;
 }
 
@@ -273,11 +292,15 @@ interface CancelCall {
 export function useCancelReservation() {
   const qc = useQueryClient();
   return useMutation({
-    mutationFn: async ({ id, onLostAnswer }: CancelCall): Promise<CancelOutcome> => {
+    mutationFn: async ({
+      id,
+      agreedFeeCents,
+      onLostAnswer,
+    }: CancelCall): Promise<CancelOutcome> => {
       try {
         return outcomeOf(
           await api.del<CancelReply | undefined>(
-            `/v1/portal/reservations/${encodeURIComponent(id)}`,
+            `/v1/portal/reservations/${encodeURIComponent(id)}${agreedFeeCents != null ? `?agreedFeeCents=${String(agreedFeeCents)}` : ''}`,
           ),
         );
       } catch (err) {

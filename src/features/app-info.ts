@@ -69,14 +69,15 @@ export interface Features {
   fleetEnabled?: boolean;
 }
 
+export const featuresQuery = {
+  queryKey: ['features'],
+  queryFn: () => api.get<Features>('/v1/portal/features'),
+};
+
 // Operator feature toggles from the CSMS. Gates the Reserve tab and other
 // optional surfaces. Defaults to enabled until loaded so nothing flickers off.
 export function useFeatures() {
-  return useQuery({
-    queryKey: ['features'],
-    queryFn: () => api.get<Features>('/v1/portal/features'),
-    staleTime: 5 * 60 * 1000,
-  });
+  return useQuery({ ...featuresQuery, staleTime: 5 * 60 * 1000 });
 }
 
 // Whether the app offers sign-up. Unlike the other toggles (on until loaded),

@@ -71,6 +71,8 @@ const CARD = { id: 1, cardBrand: 'visa', cardLast4: '4242', isDefault: true };
 let features: unknown;
 /** What the reservation reads after the cancel, or that the server cannot be asked. */
 let detail: () => Promise<unknown>;
+/** What the server reads when the driver taps, before the question. */
+let fresh: unknown;
 
 const reservation = (over: Partial<ReservationItem>): ReservationItem => ({
   id: 'rsv_1',
@@ -108,12 +110,18 @@ beforeEach(() => {
     reservationCancellationWindowMinutes: 60,
   };
   detail = () => Promise.reject(lost);
+  fresh = null;
   mockDel.mockResolvedValue({ status: 'cancelled', cancellationFeeChargedCents: 0 });
   mockGet.mockImplementation((path: string) => {
     if (path === '/v1/portal/features') {
       return features != null ? Promise.resolve(features) : new Promise(() => undefined);
     }
-    if (path === '/v1/portal/reservations/rsv_1') return detail();
+    if (path === '/v1/portal/reservations/rsv_1') {
+      if (fresh == null) return detail();
+      const now = fresh;
+      fresh = null;
+      return Promise.resolve(now);
+    }
     throw new Error(path);
   });
 });
@@ -124,6 +132,7 @@ const wait = (ms: number): Promise<void> => act(() => jest.advanceTimersByTimeAs
 /** Opens the screen and taps the cancel button of the reservation. */
 async function ask(over: Partial<ReservationItem>): Promise<void> {
   mockGetData.mockResolvedValue([reservation(over)]);
+  fresh ??= reservation(over);
   await render(
     <QueryClientProvider client={new QueryClient()}>
       <ConfirmProvider>
@@ -133,6 +142,7 @@ async function ask(over: Partial<ReservationItem>): Promise<void> {
   );
   await wait(1);
   await fireEvent.press(screen.getByText('Cancel the Reservation'));
+  await wait(1);
 }
 
 /** Says yes in the dialog. */
@@ -186,10 +196,66 @@ it('claims no amount of an older server, which names the setting without tax', a
   expect(mockMessages).toEqual(['Reservation cancelled']);
 });
 
-it('says that the costs are not known while they are not', async () => {
-  features = null;
+it('asks nothing while the server cannot say what the cancel costs', async () => {
+  mockGet.mockRejectedValue(lost);
   await ask({ cancellationFee: FEE });
-  expect(screen.getByText('The costs of this reservation could not be loaded.')).toBeTruthy();
+  expect(screen.queryByText('Cancel This Reservation?')).toBeNull();
+  expect(mockMessages).toEqual(['Cannot reach the server. Check your connection.']);
+  expect(mockDel).not.toHaveBeenCalled();
+});
+
+describe('a server that says what the cancel costs now', () => {
+  const NOW_FEE = { ...FEE, currency: 'USD' };
+  const FREE = { grossCents: 0, taxRate: 0, currency: 'USD' };
+  const feeQuestion =
+    'A cancellation fee of $7.58 incl. 8.25% tax will be charged to Visa •••• 4242.';
+
+  it('is believed over the setting the app still holds', async () => {
+    // The app read "no time limit" before the operator set one.
+    features = { currency: 'USD', reservationCancellationWindowMinutes: 0 };
+    mockDel.mockResolvedValue({ status: 'cancelled', cancellationFeeChargedCents: 758 });
+    fresh = reservation({ cancellationFee: FEE, cancellationFeeNow: NOW_FEE });
+    await ask({ cancellationFee: FEE, cancellationFeeNow: FREE });
+    expect(screen.getByText(feeQuestion)).toBeTruthy();
+    await confirm();
+    expect(mockDel).toHaveBeenCalledWith('/v1/portal/reservations/rsv_1?agreedFeeCents=758');
+    expect(mockMessages).toEqual(['Reservation cancelled. $7.58 was charged.']);
+  });
+
+  it('asks again with the new amount when it changed before the cancel arrived', async () => {
+    mockDel
+      .mockRejectedValueOnce(
+        new ApiError(409, { code: 'RESERVATION_CANCEL_FEE_CHANGED', details: NOW_FEE }),
+      )
+      .mockResolvedValue({ status: 'cancelled', cancellationFeeChargedCents: 758 });
+    await ask({ cancellationFee: FEE, cancellationFeeNow: FREE });
+    expect(screen.getByText('Cancelling is free.')).toBeTruthy();
+    await confirm();
+    expect(mockDel).toHaveBeenLastCalledWith('/v1/portal/reservations/rsv_1?agreedFeeCents=0');
+    expect(mockMessages).toEqual([]);
+    expect(screen.getByText(`The amount has changed since. ${feeQuestion}`)).toBeTruthy();
+    await confirm();
+    expect(mockDel).toHaveBeenLastCalledWith('/v1/portal/reservations/rsv_1?agreedFeeCents=758');
+    expect(mockMessages).toEqual(['Reservation cancelled. $7.58 was charged.']);
+  });
+
+  it('cancels nothing when the driver does not agree to the new amount', async () => {
+    mockDel.mockRejectedValue(
+      new ApiError(409, { code: 'RESERVATION_CANCEL_FEE_CHANGED', details: NOW_FEE }),
+    );
+    await ask({ cancellationFee: FEE, cancellationFeeNow: FREE });
+    await confirm();
+    await fireEvent.press(screen.getByText('Keep the Reservation'));
+    expect(mockDel).toHaveBeenCalledTimes(1);
+    expect(mockMessages).toEqual([]);
+  });
+
+  it('asks nothing for a reservation that is over meanwhile', async () => {
+    fresh = reservation({ status: 'expired', cancellationFeeNow: null });
+    await ask({ cancellationFeeNow: FREE });
+    expect(screen.queryByText('Cancel This Reservation?')).toBeNull();
+    expect(mockMessages).toEqual(['This reservation is no longer active.']);
+  });
 });
 
 it('says that a fee is still open when the credit card could not be charged', async () => {

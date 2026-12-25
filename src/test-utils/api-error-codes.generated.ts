@@ -55,7 +55,11 @@ export const ROUTE_ERROR_CODES: Readonly<Record<string, readonly string[]>> = {
   'DELETE /v1/portal/favorites/:id': ['FAVORITE_NOT_FOUND'],
   'DELETE /v1/portal/notifications/push-token': [],
   'DELETE /v1/portal/payment-methods/:pmId': ['PAYMENT_METHOD_IN_USE', 'PAYMENT_METHOD_NOT_FOUND'],
-  'DELETE /v1/portal/reservations/:id': ['RESERVATION_NOT_ACTIVE', 'RESERVATION_NOT_FOUND'],
+  'DELETE /v1/portal/reservations/:id': [
+    'RESERVATION_CANCEL_FEE_CHANGED',
+    'RESERVATION_NOT_ACTIVE',
+    'RESERVATION_NOT_FOUND',
+  ],
   'DELETE /v1/portal/station-watches/:id': ['STATION_WATCH_NOT_FOUND'],
   'DELETE /v1/portal/tokens/:id': [
     'RFID_SELF_SERVICE_DISABLED',

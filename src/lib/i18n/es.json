@@ -126,7 +126,9 @@
     "recoveryCodesLeft_one": "Queda {{count}} código de recuperación",
     "recoveryCodesLeft_other": "Quedan {{count}} códigos de recuperación",
     "recoveryCodeRequired": "Introduzca un código de recuperación.",
-    "mfaCodeSentTo": "Enviamos un código de verificación de 6 dígitos a {{sentTo}}. Ingréselo a continuación."
+    "mfaCodeSentTo": "Enviamos un código de verificación de 6 dígitos a {{sentTo}}. Ingréselo a continuación.",
+    "mfaCodeResent": "Enviamos un nuevo código de verificación.",
+    "mfaCodeResentTo": "Enviamos un nuevo código de verificación a {{sentTo}}."
   },
   "tabs": {
     "home": "Inicio",
@@ -287,7 +289,9 @@
         "time": "Carga finalizada: la sesión alcanzó su límite de tiempo."
       },
       "idleFeeFrom": "Su vehículo no está cargando. La tarifa por inactividad comienza el {{time}}. Desenchufe el vehículo antes para evitarla.",
-      "idleFeeSince": "Su vehículo no está cargando. La tarifa por inactividad corre desde el {{time}}. Desenchufe el vehículo para detenerla."
+      "idleFeeSince": "Su vehículo no está cargando. La tarifa por inactividad corre desde el {{time}}. Desenchufe el vehículo para detenerla.",
+      "refunded": "Reembolsado",
+      "pausedByCharger": "El cargador puso la carga en pausa. Continuará en cuanto vuelva a suministrar energía."
     },
     "taxIncluded": "Precios con impuestos del {{rate}} % incluidos",
     "taxExcluded": "Precios sin el {{rate}} % de impuestos, que se suma al importe cobrado",
@@ -405,7 +409,9 @@
     "evseNumber": "EVSE {{id}}",
     "connectorNumber": "Conector {{id}}",
     "sessionsCount_one": "{{count}} sesión",
-    "sessionsCount_other": "{{count}} sesiones"
+    "sessionsCount_other": "{{count}} sesiones",
+    "refunded": "Reembolsado: {{amount}}",
+    "paymentFailed": "Pago fallido"
   },
   "reservations": {
     "title": "Reservas",
@@ -474,7 +480,9 @@
     "cancelUnknown": "La aplicación no pudo averiguar si se canceló la reserva. Mírela de nuevo cuando tenga conexión.",
     "notCancelled": "La reserva sigue abierta, así que probablemente no se canceló.",
     "portBusyNow": "Ocupado ahora, pero puede reservarlo para la hora elegida.",
-    "portNeedsLaterStart": "Ocupado ahora. Elija un inicio más tarde para reservarlo."
+    "portNeedsLaterStart": "Ocupado ahora. Elija un inicio más tarde para reservarlo.",
+    "cancelFeeChanged": "El importe ha cambiado entretanto.",
+    "cancelCostsNow": "Cancelar ahora cuesta {{fee}}."
   },
   "account": {
     "title": "Cuenta",
@@ -895,7 +903,8 @@
     "costInclTax": "Costo (impuestos incluidos)",
     "total": "Total (impuestos incluidos)",
     "otherCurrencyNote_one": "{{count}} sesión facturada en una moneda anterior no está incluida en el total ({{currency}}).",
-    "otherCurrencyNote_other": "{{count}} sesiones facturadas en una moneda anterior no están incluidas en el total ({{currency}})."
+    "otherCurrencyNote_other": "{{count}} sesiones facturadas en una moneda anterior no están incluidas en el total ({{currency}}).",
+    "refunded": "Reembolsado"
   },
   "watch": {
     "notifyWhenFree": "Avisarme Cuando Esté Libre",
@@ -1045,7 +1054,8 @@
     "EMAIL_SET_BY_OPERATOR": "El operador introdujo esta dirección de correo. Pida al operador que la cambie.",
     "PASSWORD_UNCHANGED": "La nueva contraseña debe ser distinta de la actual.",
     "ALREADY_VERIFIED": "Su dirección de correo electrónico ya está confirmada.",
-    "VERIFICATION_RESEND_LIMITED": "Demasiados correos de confirmación. Espere antes de solicitar otro."
+    "VERIFICATION_RESEND_LIMITED": "Demasiados correos de confirmación. Espere antes de solicitar otro.",
+    "RESERVATION_CANCEL_FEE_CHANGED": "La cancelación cuesta ahora otro importe. Compruébelo antes de cancelar."
   },
   "errorsWithValues": {
     "RATE_LIMITED": "Demasiadas solicitudes. Inténtelo de nuevo en {{wait}}.",
@@ -1069,7 +1079,7 @@
       "invoiced": "Facturada a la flota",
       "paid": "Pagada por la flota"
     },
-    "sessionLine": "{{fleet}}: {{state}}",
+    "sessionLine": "Facturado a {{fleet}}: {{state}}",
     "paymentMethodsNote": "Su carga se factura a {{fleet}}. No necesita un método de pago para cargar.",
     "billedToYouVia": "Facturado a usted a través de {{fleet}}",
     "memberStartHint": "Esta sesión se incluye en su factura mensual. No necesita un método de pago.",
@@ -1313,7 +1323,11 @@
     "fault": "El cargador se detuvo por un fallo. Es posible que su vehículo no esté totalmente cargado.",
     "emergency_stop": "Se utilizó la parada de emergencia.",
     "operator": "El operador terminó la sesión.",
-    "charger": "El cargador terminó la sesión. Es posible que su vehículo no esté totalmente cargado."
+    "charger": "El cargador terminó la sesión. Es posible que su vehículo no esté totalmente cargado.",
+    "fleet_limit": "Se alcanzó un límite de su flota. Contacte al responsable de su flota.",
+    "fleet_scope": "Su flota no permite cargar en esta estación. Contacte al responsable de su flota.",
+    "payment_refused": "Su banco rechazó el pago, por lo que la carga no se inició.",
+    "payment_not_finished": "El paso que pidió su banco no se terminó a tiempo, por lo que la carga no se inició."
   },
   "reservationCharges": {
     "title": "Cargos por reservas",

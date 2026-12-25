@@ -126,7 +126,9 @@
     "recoveryCodesLeft_one": "剩餘 {{count}} 組復原碼",
     "recoveryCodesLeft_other": "剩餘 {{count}} 組復原碼",
     "recoveryCodeRequired": "請輸入復原代碼。",
-    "mfaCodeSentTo": "我們已將 6 位數驗證碼傳送至 {{sentTo}}，請在下方輸入。"
+    "mfaCodeSentTo": "我們已將 6 位數驗證碼傳送至 {{sentTo}}，請在下方輸入。",
+    "mfaCodeResent": "我們已傳送新的驗證碼。",
+    "mfaCodeResentTo": "我們已將新的驗證碼傳送至 {{sentTo}}。"
   },
   "tabs": {
     "home": "首頁",
@@ -287,7 +289,9 @@
         "time": "充電已結束：工作階段已達到時間上限。"
       },
       "idleFeeFrom": "您的車輛未在充電。閒置費將於 {{time}} 開始計費。請在此之前拔下充電槍以避免收費。",
-      "idleFeeSince": "您的車輛未在充電。閒置費自 {{time}} 起計費。請拔下充電槍以停止計費。"
+      "idleFeeSince": "您的車輛未在充電。閒置費自 {{time}} 起計費。請拔下充電槍以停止計費。",
+      "refunded": "已退款",
+      "pausedByCharger": "充電樁已暫停充電。恢復供電後將繼續充電。"
     },
     "taxIncluded": "價格含 {{rate}}% 稅",
     "taxExcluded": "價格未含 {{rate}}% 稅，稅額計入實際扣款金額",
@@ -405,7 +409,9 @@
     "evseNumber": "EVSE {{id}}",
     "connectorNumber": "連接器 {{id}}",
     "sessionsCount_one": "{{count}} 次充電",
-    "sessionsCount_other": "{{count}} 次充電"
+    "sessionsCount_other": "{{count}} 次充電",
+    "refunded": "已退款：{{amount}}",
+    "paymentFailed": "付款失敗"
   },
   "reservations": {
     "title": "預約",
@@ -474,7 +480,9 @@
     "cancelUnknown": "應用程式無法確認預約是否已取消。恢復連線後請再次查看。",
     "notCancelled": "預約仍然有效，因此可能未取消。",
     "portBusyNow": "目前使用中，但您可以為所選時間預約。",
-    "portNeedsLaterStart": "目前使用中。請選擇更晚的開始時間進行預約。"
+    "portNeedsLaterStart": "目前使用中。請選擇更晚的開始時間進行預約。",
+    "cancelFeeChanged": "金額已變更。",
+    "cancelCostsNow": "現在取消需支付 {{fee}}。"
   },
   "account": {
     "title": "帳戶",
@@ -895,7 +903,8 @@
     "costInclTax": "費用（含稅）",
     "total": "合計（含稅）",
     "otherCurrencyNote_one": "{{count}} 個以先前貨幣計費的工作階段未計入總計（{{currency}}）。",
-    "otherCurrencyNote_other": "{{count}} 個以先前貨幣計費的工作階段未計入總計（{{currency}}）。"
+    "otherCurrencyNote_other": "{{count}} 個以先前貨幣計費的工作階段未計入總計（{{currency}}）。",
+    "refunded": "已退款"
   },
   "watch": {
     "notifyWhenFree": "空閒時通知我",
@@ -1045,7 +1054,8 @@
     "EMAIL_SET_BY_OPERATOR": "此電子郵件地址由營運商輸入。請聯絡營運商變更。",
     "PASSWORD_UNCHANGED": "新密碼必須與目前密碼不同。",
     "ALREADY_VERIFIED": "您的電子郵件地址已確認。",
-    "VERIFICATION_RESEND_LIMITED": "確認郵件寄送過多。請稍後再要求。"
+    "VERIFICATION_RESEND_LIMITED": "確認郵件寄送過多。請稍後再要求。",
+    "RESERVATION_CANCEL_FEE_CHANGED": "取消費用現已變更。請先確認金額再取消。"
   },
   "errorsWithValues": {
     "RATE_LIMITED": "請求過多。請在{{wait}}後再試一次。",
@@ -1069,7 +1079,7 @@
       "invoiced": "已向車隊開立發票",
       "paid": "車隊已付款"
     },
-    "sessionLine": "{{fleet}}：{{state}}",
+    "sessionLine": "記帳到 {{fleet}}：{{state}}",
     "paymentMethodsNote": "您的充電費用記帳到 {{fleet}}，充電無需付款方式。",
     "billedToYouVia": "透過 {{fleet}} 向您開立發票",
     "memberStartHint": "此充電工作階段將計入您的每月發票，無需支付方式。",
@@ -1313,7 +1323,11 @@
     "fault": "充電站因故障停止。您的車輛可能未充滿。",
     "emergency_stop": "已觸發緊急停止。",
     "operator": "營運商結束了工作階段。",
-    "charger": "充電站結束了工作階段。您的車輛可能未充滿。"
+    "charger": "充電站結束了工作階段。您的車輛可能未充滿。",
+    "fleet_limit": "您的車隊已達到限額。請聯絡您的車隊管理員。",
+    "fleet_scope": "您的車隊不允許在此充電站充電。請聯絡您的車隊管理員。",
+    "payment_refused": "您的銀行拒絕了付款，因此充電未開始。",
+    "payment_not_finished": "未及時完成銀行要求的步驟，因此充電未開始。"
   },
   "reservationCharges": {
     "title": "預約費用",

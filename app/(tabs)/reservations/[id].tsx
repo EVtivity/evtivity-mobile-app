@@ -58,7 +58,14 @@ export default function ReservationDetailScreen(): React.JSX.Element {
 
   const features = useFeatures().data;
   const windowMinutes = features?.reservationCancellationWindowMinutes ?? 0;
+  // Decided by the server; the time limit below only explains it.
+  const costsNow = data?.cancellationFeeNow;
   const cancellable = data != null && CANCELLABLE_RESERVATION_STATUSES.has(data.status);
+
+  const freeUntil =
+    data?.cancellationFee != null && windowMinutes > 0 && !inCancellationWindow(data, windowMinutes)
+      ? freeCancelUntil(data, windowMinutes)
+      : null;
 
   const onCancel = async (): Promise<void> => {
     if (data != null && (await cancel(data))) router.back();
@@ -131,26 +138,31 @@ export default function ReservationDetailScreen(): React.JSX.Element {
           {features != null && cancellable && data.cancellationFee !== undefined ? (
             <Card flat testID="reservation-cancellation-policy" className="gap-1">
               <Text variant="title">{t('reservations.cancellationPolicy')}</Text>
-              {data.cancellationFee == null || windowMinutes <= 0 ? (
-                <Text className="text-sm">{t('reservations.cancelFree')}</Text>
+              {costsNow != null && costsNow.grossCents > 0 ? (
+                <Text className="text-sm">
+                  {t('reservations.cancelCostsNow', {
+                    fee: reservationFeeLabel(t, costsNow, costsNow.currency),
+                  })}
+                </Text>
               ) : (
                 <>
-                  <Text className="text-sm">
-                    {t('reservations.cancellationPolicyText', {
-                      fee: reservationFeeLabel(t, data.cancellationFee, features.currency),
-                      window: formatWindow(t, windowMinutes),
-                    })}
-                  </Text>
-                  {inCancellationWindow(data, windowMinutes) ? null : (
+                  {data.cancellationFee != null && windowMinutes > 0 ? (
                     <Text className="text-sm">
-                      {t('reservations.cancelFreeUntil', {
-                        time: formatDateTime(
-                          freeCancelUntil(data, windowMinutes),
-                          data.siteTimezone,
-                        ),
+                      {t('reservations.cancellationPolicyText', {
+                        fee: reservationFeeLabel(t, data.cancellationFee, features.currency),
+                        window: formatWindow(t, windowMinutes),
                       })}
                     </Text>
-                  )}
+                  ) : null}
+                  {freeUntil != null ? (
+                    <Text className="text-sm">
+                      {t('reservations.cancelFreeUntil', {
+                        time: formatDateTime(freeUntil, data.siteTimezone),
+                      })}
+                    </Text>
+                  ) : costsNow != null || data.cancellationFee == null || windowMinutes <= 0 ? (
+                    <Text className="text-sm">{t('reservations.cancelFree')}</Text>
+                  ) : null}
                 </>
               )}
             </Card>

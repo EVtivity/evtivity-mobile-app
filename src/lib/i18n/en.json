@@ -126,7 +126,9 @@
     "recoveryCodesLeft_one": "{{count}} recovery code left",
     "recoveryCodesLeft_other": "{{count}} recovery codes left",
     "recoveryCodeRequired": "Enter a recovery code.",
-    "mfaCodeSentTo": "We sent a 6-digit verification code to {{sentTo}}. Enter it below."
+    "mfaCodeSentTo": "We sent a 6-digit verification code to {{sentTo}}. Enter it below.",
+    "mfaCodeResent": "We sent a new verification code.",
+    "mfaCodeResentTo": "We sent a new verification code to {{sentTo}}."
   },
   "tabs": {
     "home": "Home",
@@ -287,7 +289,9 @@
         "time": "Charging ended: the session reached its time limit."
       },
       "idleFeeFrom": "Your car is not charging. The idle fee starts at {{time}}. Unplug the car before then to avoid it.",
-      "idleFeeSince": "Your car is not charging. The idle fee has been counting since {{time}}. Unplug the car to end it."
+      "idleFeeSince": "Your car is not charging. The idle fee has been counting since {{time}}. Unplug the car to end it.",
+      "refunded": "Refunded",
+      "pausedByCharger": "The charger has paused charging. It goes on as soon as the charger gives power again."
     },
     "taxIncluded": "Prices include {{rate}}% tax",
     "taxExcluded": "Prices exclude {{rate}}% tax, which is added to the amount charged",
@@ -405,7 +409,9 @@
     "evseNumber": "EVSE {{id}}",
     "connectorNumber": "Connector {{id}}",
     "sessionsCount_one": "{{count}} session",
-    "sessionsCount_other": "{{count}} sessions"
+    "sessionsCount_other": "{{count}} sessions",
+    "refunded": "Refunded: {{amount}}",
+    "paymentFailed": "Payment failed"
   },
   "reservations": {
     "title": "Reservations",
@@ -474,7 +480,9 @@
     "cancelUnknown": "The app could not find out whether the reservation was cancelled. Look at it again once you are online.",
     "notCancelled": "The reservation is still open, so it was probably not cancelled.",
     "portBusyNow": "Busy right now, but you can reserve it for the time you chose.",
-    "portNeedsLaterStart": "Busy right now. Choose a later start to reserve it."
+    "portNeedsLaterStart": "Busy right now. Choose a later start to reserve it.",
+    "cancelFeeChanged": "The amount has changed since.",
+    "cancelCostsNow": "Cancelling now costs {{fee}}."
   },
   "account": {
     "title": "Account",
@@ -895,7 +903,8 @@
     "costInclTax": "Cost (incl. tax)",
     "total": "Total (incl. tax)",
     "otherCurrencyNote_one": "{{count}} session billed in an earlier currency is not included in the total ({{currency}}).",
-    "otherCurrencyNote_other": "{{count}} sessions billed in an earlier currency are not included in the total ({{currency}})."
+    "otherCurrencyNote_other": "{{count}} sessions billed in an earlier currency are not included in the total ({{currency}}).",
+    "refunded": "Refunded"
   },
   "watch": {
     "notifyWhenFree": "Notify Me When Free",
@@ -1045,7 +1054,8 @@
     "EMAIL_SET_BY_OPERATOR": "The operator entered this email address. Ask the operator to change it.",
     "PASSWORD_UNCHANGED": "The new password must differ from the current one.",
     "ALREADY_VERIFIED": "Your email address is already confirmed.",
-    "VERIFICATION_RESEND_LIMITED": "Too many confirmation emails. Wait before you request another one."
+    "VERIFICATION_RESEND_LIMITED": "Too many confirmation emails. Wait before you request another one.",
+    "RESERVATION_CANCEL_FEE_CHANGED": "The cancellation costs another amount now. Check it before you cancel."
   },
   "errorsWithValues": {
     "RATE_LIMITED": "Too many requests. Try again in {{wait}}.",
@@ -1069,7 +1079,7 @@
       "invoiced": "Invoiced to the fleet",
       "paid": "Paid by the fleet"
     },
-    "sessionLine": "{{fleet}}: {{state}}",
+    "sessionLine": "Billed to {{fleet}}: {{state}}",
     "paymentMethodsNote": "Your charging is billed to {{fleet}}. You need no payment method to charge.",
     "billedToYouVia": "Billed to you via {{fleet}}",
     "memberStartHint": "This session goes on your monthly invoice. You need no payment method.",
@@ -1313,7 +1323,11 @@
     "fault": "The charger stopped because of a fault. Your car may not be fully charged.",
     "emergency_stop": "The emergency stop was used.",
     "operator": "The operator ended the session.",
-    "charger": "The charger ended the session. Your car may not be fully charged."
+    "charger": "The charger ended the session. Your car may not be fully charged.",
+    "fleet_limit": "A limit of your fleet is reached. Contact your fleet manager.",
+    "fleet_scope": "Your fleet does not allow charging at this station. Contact your fleet manager.",
+    "payment_refused": "Your bank refused the payment, so charging did not start.",
+    "payment_not_finished": "The step your bank asked for was not finished in time, so charging did not start."
   },
   "reservationCharges": {
     "title": "Reservation Charges",
