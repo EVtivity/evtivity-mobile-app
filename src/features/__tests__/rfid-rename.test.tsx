@@ -148,6 +148,12 @@ it('leads with the label and keeps the masked number below it', async () => {
   expect(screen.getByText('••••5678')).toBeTruthy();
 });
 
+it('masks a long number with at most eight dots, so its last characters stay on the screen', async () => {
+  mockGet.mockResolvedValue([{ ...card, idToken: '0'.repeat(32) + '9876', label: null }]);
+  const screen = await renderScreen();
+  expect(await screen.findByText(`${'•'.repeat(8)}9876`)).toBeTruthy();
+});
+
 it('renames a card with the trimmed label', async () => {
   mockGet.mockResolvedValue([card]);
   mockPatch.mockResolvedValue({ ...card, label: 'Pool RFID card' });
