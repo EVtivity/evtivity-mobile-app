@@ -930,7 +930,7 @@
     "PAYMENT_PREAUTH_FAILED": "无法在您的信用卡上预授权该金额，因此充电未开始。请选择其他支付方式，或向您的银行询问原因。",
     "FLEET_CREDIT_LIMIT_REACHED": "为您的充电付费的车队已达到信用额度。请联系您的车队管理员。",
     "FLEET_USAGE_LIMIT_REACHED": "为您的充电付费的车队已达到使用限额。请联系您的车队管理员。",
-    "FLEET_CHARGE_SCOPE_NOT_ALLOWED": "您的车队不允许在此充电站充电。请联系您的车队管理员。",
+    "FLEET_CHARGE_SCOPE_NOT_ALLOWED": "您的车队不允许在此充电桩充电。请联系您的车队管理员。",
     "PAYMENT_METHOD_REQUIRED": "请添加新的支付方式后重试。",
     "PAYMENT_METHOD_NOT_FOUND": "未找到支付方式",
     "PAYMENT_METHOD_IN_USE": "支付方式正被活跃充电会话使用",
@@ -1325,7 +1325,7 @@
     "operator": "运营商结束了会话。",
     "charger": "充电桩结束了会话。您的车辆可能未充满。",
     "fleet_limit": "您的车队已达到限额。请联系您的车队管理员。",
-    "fleet_scope": "您的车队不允许在此充电站充电。请联系您的车队管理员。",
+    "fleet_scope": "您的车队不允许在此充电桩充电。请联系您的车队管理员。",
     "payment_refused": "您的银行拒绝了付款，因此充电未开始。",
     "payment_not_finished": "未及时完成银行要求的步骤，因此充电未开始。"
   },
