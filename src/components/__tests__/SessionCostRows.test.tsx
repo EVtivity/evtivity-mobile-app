@@ -23,7 +23,7 @@ describe('SessionCostRows', () => {
   it('gross: shows the total and the tax it contains', async () => {
     const { getByText, queryByTestId } = await render(
       <SessionCostRows
-        costCents={1234}
+        cost="€12.34"
         currency="EUR"
         isActive={false}
         {...SPLIT}
@@ -40,7 +40,7 @@ describe('SessionCostRows', () => {
   it('net: shows the net amount, the tax, and the total', async () => {
     const { getByText } = await render(
       <SessionCostRows
-        costCents={1234}
+        cost="€12.34"
         currency="EUR"
         isActive={false}
         {...SPLIT}
@@ -58,7 +58,7 @@ describe('SessionCostRows', () => {
   it('gives each amount a value testID, so a test reads it without the label', async () => {
     const { getByTestId } = await render(
       <SessionCostRows
-        costCents={1234}
+        cost="€12.34"
         currency="EUR"
         isActive={false}
         {...SPLIT}
@@ -72,7 +72,7 @@ describe('SessionCostRows', () => {
 
   it('labels a running session cost', async () => {
     const { getByText } = await render(
-      <SessionCostRows costCents={1234} currency="EUR" isActive {...SPLIT} priceDisplay="gross" />,
+      <SessionCostRows cost="€12.34" currency="EUR" isActive {...SPLIT} priceDisplay="gross" />,
     );
     expect(getByText('Cost (incl. tax)')).toBeTruthy();
   });
@@ -83,7 +83,7 @@ describe('SessionCostRows', () => {
   it('gross: shows no percent for mixed tax rates', async () => {
     const { getByText } = await render(
       <SessionCostRows
-        costCents={1130}
+        cost="€11.30"
         currency="EUR"
         isActive={false}
         {...MIXED}
@@ -96,7 +96,7 @@ describe('SessionCostRows', () => {
   it('net: shows no percent for mixed tax rates', async () => {
     const { getByText } = await render(
       <SessionCostRows
-        costCents={1130}
+        cost="€11.30"
         currency="EUR"
         isActive={false}
         {...MIXED}
@@ -109,7 +109,7 @@ describe('SessionCostRows', () => {
   it('shows only the total without a tax split', async () => {
     const { getByText, queryByTestId } = await render(
       <SessionCostRows
-        costCents={1234}
+        cost="€12.34"
         currency="EUR"
         isActive={false}
         netCents={null}
@@ -126,7 +126,7 @@ describe('SessionCostRows', () => {
 
   it('waits with the tax rows while the price display is loading', async () => {
     const { getByText, queryByTestId } = await render(
-      <SessionCostRows costCents={1234} currency="EUR" isActive {...SPLIT} priceDisplay={null} />,
+      <SessionCostRows cost="€12.34" currency="EUR" isActive {...SPLIT} priceDisplay={null} />,
     );
     expect(getByText('Cost (incl. tax)')).toBeTruthy();
     expect(queryByTestId('session-tax')).toBeNull();
@@ -134,7 +134,7 @@ describe('SessionCostRows', () => {
 
   it('names what the cost is made of, but not a cost of energy alone', async () => {
     const props = {
-      costCents: 767,
+      cost: '$7.67',
       currency: 'USD',
       isActive: false,
       netCents: null,

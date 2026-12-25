@@ -6,8 +6,10 @@ import { Pressable, View } from 'react-native';
 import { useTranslation } from 'react-i18next';
 import { Text, StatusBadge } from '@/components/ui';
 import { cn } from '@/lib/cn';
-import { formatCurrency, formatEnergyWh, formatDuration, formatDate } from '@/lib/format';
+import { formatEnergyWh, formatDuration, formatDate } from '@/lib/format';
 import { costContainsTax } from '@/lib/price-display';
+import { sessionCostCents, sessionCostText } from '@/lib/session-cost';
+import { endedByFault, sessionEndReason } from '@/lib/session-end-reason';
 import { sessionStatusTone, sessionStatusLabelKey, SESSION_TONE_COLOR } from '@/lib/status';
 import { accountBillingStateKey } from '@/lib/fleet-billing';
 import type { ChargingSession } from '@/lib/types';
@@ -42,15 +44,16 @@ export const SessionRow = React.memo(function SessionRow({
   const idle = session.status === 'active' && session.idleStartedAt != null;
   const chargingPointPath = useChargingPointPath();
   const path = chargingPointPath(session);
-  const cost =
-    session.status === 'completed'
-      ? session.finalCostCents
-      : (session.currentCostCents ?? session.finalCostCents);
+  const cost = sessionCostCents(session);
   // Costs include tax. Say so only when the tax stored with the cost is above 0.
-  const amount = formatCurrency(cost, session.currency);
+  const amount = sessionCostText(session, t);
   const costLabel = costContainsTax(cost, session.taxCents)
     ? t('common.amountInclTax', { amount })
     : amount;
+  const endReason = session.status === 'active' ? null : sessionEndReason(session.stoppedReason);
+  // The server also calls a charge completed that a fault ended, as on the session itself.
+  const faulted = session.status === 'completed' && endedByFault(endReason);
+  const wrong = faulted || session.status === 'failed' || session.status === 'faulted';
   const summary = [
     formatDate(session.startedAt),
     formatDuration(session.startedAt, session.endedAt),
@@ -77,10 +80,13 @@ export const SessionRow = React.memo(function SessionRow({
           label={
             idle
               ? t('status.idle')
-              : t(sessionStatusLabelKey(session.status), { defaultValue: session.status })
+              : faulted
+                ? t('charge.detail.endedByFault')
+                : t(sessionStatusLabelKey(session.status), { defaultValue: session.status })
           }
           colorStyle={{
-            backgroundColor: SESSION_TONE_COLOR[sessionStatusTone(session.status, idle)],
+            backgroundColor:
+              SESSION_TONE_COLOR[sessionStatusTone(faulted ? 'faulted' : session.status, idle)],
           }}
         />
       </View>
@@ -91,6 +97,11 @@ export const SessionRow = React.memo(function SessionRow({
           {costLabel}
         </Text>
       </View>
+      {wrong && endReason != null ? (
+        <Text testID={`session-row-end-${session.id}`} variant="muted">
+          {t(`sessionEndReason.${endReason}`)}
+        </Text>
+      ) : null}
       {session.accountBilling != null && session.accountBilling.fleetName != null ? (
         <Text testID={`session-row-fleet-${session.id}`} variant="muted" numberOfLines={1}>
           {t(

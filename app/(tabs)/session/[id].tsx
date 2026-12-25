@@ -48,7 +48,10 @@ import { SessionCharts } from '@/components/charts/SessionCharts';
 import { SessionVehicleIdCard } from '@/components/SessionVehicleIdCard';
 import { DetailRow as Row, SessionCostRows } from '@/components/SessionCostRows';
 import { usePriceDisplay } from '@/features/price-display';
-import { useSupportEnabled } from '@/features/app-info';
+import { useFeatures, useSupportEnabled } from '@/features/app-info';
+import { SessionNotes } from '@/components/SessionNotes';
+import { currentPriceLine } from '@/lib/price-rows';
+import { sessionCostText } from '@/lib/session-cost';
 import { accountBillingStateKey } from '@/lib/fleet-billing';
 import { sessionStateTestId, paymentStatusTestId, fleetBillingStateTestId } from '@/lib/test-ids';
 import { useAuth } from '@/lib/auth';
@@ -68,6 +71,7 @@ import {
 import {
   useSession,
   useStopSession,
+  STOP_SAFETY_TIMEOUT_MS,
   useSetSessionVehicle,
   useSessionPowerHistory,
   useSessionEnergyHistory,
@@ -168,6 +172,7 @@ export default function SessionScreen(): React.JSX.Element {
   const chargingPointPath = useChargingPointPath();
   const router = useRouter();
   const supportEnabled = useSupportEnabled();
+  const reservationsOn = useFeatures().data?.reservationEnabled !== false;
   const toast = useToast();
   const showApiError = useApiErrorToast();
   const confirm = useConfirm();
@@ -224,7 +229,7 @@ export default function SessionScreen(): React.JSX.Element {
     const h = setTimeout(() => {
       setStopRequested(false);
       toast.show(t('charge.stopTimeout'), 'error');
-    }, 30_000);
+    }, STOP_SAFETY_TIMEOUT_MS);
     return () => clearTimeout(h);
   }, [stopping, toast, t]);
 
@@ -253,8 +258,10 @@ export default function SessionScreen(): React.JSX.Element {
     );
   }
 
-  // The same cost the API splits into netCents and taxCents, as in the portal.
-  const cost = data.finalCostCents ?? data.currentCostCents;
+  const cost = sessionCostText(data, t);
+  const currentPrice = isActive
+    ? currentPriceLine(data.currentPrice, data.currency, priceDisplay, t)
+    : null;
   const chargingIdle =
     isActive &&
     (data.connectorStatus === 'idle' ||
@@ -308,6 +315,13 @@ export default function SessionScreen(): React.JSX.Element {
           pulse={isActive}
         />
 
+        <SessionNotes
+          active={isActive}
+          limitReached={data.limitReached}
+          idleFeeStartsAt={data.idleFeeStartsAt}
+          now={session.dataUpdatedAt}
+        />
+
         <Pressable
           className="items-center active:opacity-70"
           onPress={() => setVehicleSheet(true)}
@@ -344,7 +358,7 @@ export default function SessionScreen(): React.JSX.Element {
           tone="warning"
           icon={<DollarSign size={18} color={hsl('warningText')} />}
           label={isActive ? t('charge.live.cost') : t('charge.detail.totalCost')}
-          value={formatCurrency(cost, data.currency)}
+          value={cost}
         />
         <Metric
           tone="success"
@@ -413,7 +427,7 @@ export default function SessionScreen(): React.JSX.Element {
         </View>
       </Card>
 
-      {data.reservationId != null ? (
+      {data.reservationId != null && reservationsOn ? (
         <Card className="py-0">
           <ListRow
             title={t('charge.detail.reservation')}
@@ -452,8 +466,15 @@ export default function SessionScreen(): React.JSX.Element {
         {data.batteryPercent != null ? (
           <Row label={t('charge.detail.battery')} value={formatPercent(data.batteryPercent)} />
         ) : null}
+        {currentPrice != null ? (
+          <Row
+            testID="session-current-price"
+            label={t('charge.detail.currentPrice')}
+            value={currentPrice}
+          />
+        ) : null}
         <SessionCostRows
-          costCents={cost}
+          cost={cost}
           currency={data.currency}
           isActive={isActive}
           netCents={data.netCents}

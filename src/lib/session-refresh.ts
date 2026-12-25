@@ -6,8 +6,11 @@ import type { PaymentStatus } from '@/lib/types';
 /** Poll interval of the session detail while it charges or its payment settles. */
 export const SESSION_REFETCH_MS = 5_000;
 
-/** Longest time an ended session is polled for its payment to settle. */
+/** After this time an ended session whose payment is not final is asked for slowly. */
 export const SETTLE_POLL_CAP_MS = 2 * 60_000;
+
+/** The slow interval: a payment can wait for the operator or the payment provider. */
+export const SETTLE_SLOW_REFETCH_MS = 60_000;
 
 const FINAL_PAYMENT_STATUSES: ReadonlySet<string> = new Set<PaymentStatus>([
   'captured',
@@ -51,9 +54,9 @@ export interface SettleTracker {
 
 /**
  * Decides how often to refetch a session detail. A charging session polls. An
- * ended session keeps polling until its payment settles, for at most
- * SETTLE_POLL_CAP_MS from the first time it was seen unsettled, so a stuck
- * payment never polls forever. The start time is kept per session id, so
+ * ended session keeps polling until its payment settles: often for
+ * SETTLE_POLL_CAP_MS from the first time it was seen unsettled, then slowly
+ * while the screen is open. The start time is kept per session id, so
  * reopening the screen does not restart the window.
  */
 export function createSettleTracker(): SettleTracker {
@@ -70,7 +73,7 @@ export function createSettleTracker(): SettleTracker {
         unsettledSince.set(id, now);
         return SESSION_REFETCH_MS;
       }
-      return now - since < SETTLE_POLL_CAP_MS ? SESSION_REFETCH_MS : false;
+      return now - since < SETTLE_POLL_CAP_MS ? SESSION_REFETCH_MS : SETTLE_SLOW_REFETCH_MS;
     },
   };
 }

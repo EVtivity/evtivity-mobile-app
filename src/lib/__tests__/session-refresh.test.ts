@@ -4,6 +4,7 @@
 import {
   SESSION_REFETCH_MS,
   SETTLE_POLL_CAP_MS,
+  SETTLE_SLOW_REFETCH_MS,
   createSettleTracker,
   isSessionSettled,
   sessionListStateKey,
@@ -89,21 +90,23 @@ describe('createSettleTracker', () => {
     expect(createSettleTracker().refetchInterval('s', fleet, 0)).toBe(false);
   });
 
-  it('stops polling a stuck payment at the cap', () => {
+  it('asks slowly for a payment that is not final after the cap', () => {
     const tracker = createSettleTracker();
     const stuck = session('completed', 'pre_authorized');
     expect(tracker.refetchInterval('s', stuck, 0)).toBe(SESSION_REFETCH_MS);
     expect(tracker.refetchInterval('s', stuck, SETTLE_POLL_CAP_MS - 1)).toBe(SESSION_REFETCH_MS);
-    expect(tracker.refetchInterval('s', stuck, SETTLE_POLL_CAP_MS)).toBe(false);
+    expect(tracker.refetchInterval('s', stuck, SETTLE_POLL_CAP_MS)).toBe(SETTLE_SLOW_REFETCH_MS);
     // Reopening the screen later does not restart the window.
-    expect(tracker.refetchInterval('s', stuck, SETTLE_POLL_CAP_MS * 5)).toBe(false);
+    expect(tracker.refetchInterval('s', stuck, SETTLE_POLL_CAP_MS * 5)).toBe(
+      SETTLE_SLOW_REFETCH_MS,
+    );
   });
 
   it('keeps the cap per session', () => {
     const tracker = createSettleTracker();
     const stuck = session('completed', 'pending');
     tracker.refetchInterval('a', stuck, 0);
-    expect(tracker.refetchInterval('a', stuck, SETTLE_POLL_CAP_MS)).toBe(false);
+    expect(tracker.refetchInterval('a', stuck, SETTLE_POLL_CAP_MS)).toBe(SETTLE_SLOW_REFETCH_MS);
     expect(tracker.refetchInterval('b', stuck, SETTLE_POLL_CAP_MS)).toBe(SESSION_REFETCH_MS);
   });
 

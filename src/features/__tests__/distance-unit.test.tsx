@@ -90,7 +90,10 @@ jest.mock('@/components/SessionCostRows', () => ({
   SessionCostRows: (): null => null,
 }));
 jest.mock('@/features/price-display', () => ({ usePriceDisplay: () => 'net' }));
-jest.mock('@/features/app-info', () => ({ useSupportEnabled: () => false }));
+jest.mock('@/features/app-info', () => ({
+  useSupportEnabled: () => false,
+  useFeatures: () => ({ data: undefined }),
+}));
 jest.mock('@/features/account', () => ({ useVehicles: () => ({ data: [] }) }));
 jest.mock('@/lib/haptics', () => ({ notifyError: jest.fn() }));
 jest.mock('@/lib/use-charging-point-path', () => ({ useChargingPointPath: () => () => '' }));

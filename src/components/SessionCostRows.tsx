@@ -44,7 +44,7 @@ export function DetailRow({
 // tariffs with different rates applied, so the rows then show no percent.
 // Mirrors the session detail of the driver portal.
 export function SessionCostRows({
-  costCents,
+  cost,
   currency,
   isActive,
   netCents,
@@ -53,7 +53,8 @@ export function SessionCostRows({
   priceDisplay,
   costLines,
 }: {
-  costCents: number | null | undefined;
+  /** The cost in words (`sessionCostText`). */
+  cost: string;
   currency: string;
   isActive: boolean;
   netCents: number | null;
@@ -100,11 +101,7 @@ export function SessionCostRows({
           />
         </>
       ) : null}
-      <DetailRow
-        testID="session-cost"
-        label={costLabel}
-        value={formatCurrency(costCents, currency)}
-      />
+      <DetailRow testID="session-cost" label={costLabel} value={cost} />
       {hasTaxSplit && priceDisplay === 'gross' ? (
         <DetailRow
           testID="session-tax"

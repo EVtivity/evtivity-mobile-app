@@ -32,6 +32,7 @@ import {
   useRecentSessions,
   useSession,
   useStopSession,
+  STOP_SAFETY_TIMEOUT_MS,
 } from '@/features/sessions';
 import { useFleetInvitations } from '@/features/fleet-invitations';
 import { apiErrorMessage } from '@/lib/api';
@@ -132,7 +133,7 @@ export default function HomeScreen(): React.JSX.Element {
   // Safety net: clear the stopping state if the station never acks.
   React.useEffect(() => {
     if (!stopping) return;
-    const h = setTimeout(() => setStoppingId(null), 30_000);
+    const h = setTimeout(() => setStoppingId(null), STOP_SAFETY_TIMEOUT_MS);
     return () => clearTimeout(h);
   }, [stopping]);
 

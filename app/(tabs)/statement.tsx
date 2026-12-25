@@ -99,9 +99,13 @@ export default function StatementScreen(): React.JSX.Element {
                             <Text variant="label">{formatDate(s.startedAt)}</Text>
                             <Text variant="muted">{location}</Text>
                           </View>
-                          <View className="items-end">
-                            <Text variant="label" tabular>
-                              {formatCurrency(s.finalCostCents, s.currency)}
+                          <View className="max-w-[50%] items-end">
+                            <Text variant="label" tabular className="text-right">
+                              {/* One the fleet pays is not in the total. */}
+                              {s.accountBilling?.invoicedTo === 'fleet' &&
+                              s.accountBilling.fleetName != null
+                                ? t('fleetBilling.billedTo', { fleet: s.accountBilling.fleetName })
+                                : formatCurrency(s.finalCostCents, s.currency)}
                             </Text>
                             <Text variant="muted" tabular>
                               {formatEnergyWh(s.energyDeliveredWh)}
@@ -172,6 +176,14 @@ export default function StatementScreen(): React.JSX.Element {
                     kg: formatNumber(data?.totals.totalCo2AvoidedKg ?? 0, 1),
                   })}
                 />
+                {(totals?.otherCurrencySessionCount ?? 0) > 0 ? (
+                  <Text testID="statement-other-currency" variant="muted">
+                    {t('statement.otherCurrencyNote', {
+                      count: totals?.otherCurrencySessionCount,
+                      currency: totals?.currency,
+                    })}
+                  </Text>
+                ) : null}
               </Card>
             </>
           )}

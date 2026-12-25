@@ -15,6 +15,7 @@ jest.mock('@/features/sessions', () => ({
 
 import React from 'react';
 import { render } from '@testing-library/react-native';
+import en from '@/lib/i18n/en.json';
 import { initTestI18n } from '@/test-utils/i18n';
 import { SessionRow } from '@/components/SessionRow';
 import type { ChargingSession } from '@/lib/types';
@@ -85,6 +86,41 @@ describe('SessionRow', () => {
       <SessionRow session={{ ...SESSION, currency: 'GBP', taxCents: null }} />,
     );
     expect(getByTestId('session-row-cost-ses_1')).toHaveTextContent('£12.34', { exact: true });
+  });
+
+  it('says why a session went wrong, also when the server calls it completed', async () => {
+    const { getByTestId, getByText } = await render(
+      <SessionRow session={{ ...SESSION, stoppedReason: 'PowerLoss' }} />,
+    );
+    expect(getByText('Ended by a Fault')).toBeTruthy();
+    expect(getByTestId('session-row-end-ses_1')).toHaveTextContent(en.sessionEndReason.power_loss);
+  });
+
+  it('says nothing about an ordinary end, nor when the server names no reason', async () => {
+    for (const stoppedReason of ['EVDisconnected', null, undefined]) {
+      const { queryByTestId, getByText, unmount } = await render(
+        <SessionRow session={{ ...SESSION, stoppedReason }} />,
+      );
+      expect(queryByTestId('session-row-end-ses_1')).toBeNull();
+      expect(getByText('Completed')).toBeTruthy();
+      await unmount();
+    }
+  });
+
+  it('shows Not Charged for a session that failed without a cost', async () => {
+    const { getByTestId } = await render(
+      <SessionRow
+        session={{
+          ...SESSION,
+          status: 'faulted',
+          finalCostCents: undefined,
+          taxCents: null,
+          stoppedReason: 'PreAuthDeclined',
+        }}
+      />,
+    );
+    expect(getByTestId('session-row-cost-ses_1')).toHaveTextContent('Not Charged', { exact: true });
+    expect(getByTestId('session-row-end-ses_1')).toHaveTextContent(en.sessionEndReason.payment);
   });
 
   it('shows the fleet and the billing state of a session billed on account', async () => {
