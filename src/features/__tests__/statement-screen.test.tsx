@@ -82,3 +82,19 @@ it('says nothing of it on an older server', async () => {
   await render(<StatementScreen />);
   expect(screen.queryByTestId('statement-other-currency')).toBeNull();
 });
+
+it('takes a refund off what the driver paid', async () => {
+  mockStatement.current = {
+    month: '2026-01',
+    sessions: [
+      session('ses_1', { payment: { status: 'partially_refunded', refundedCents: 300 } }),
+      session('ses_2', { payment: { status: 'captured', refundedCents: 0 } }),
+    ],
+    totals: { ...totals, totalCostCents: 1000, refundedCents: 300, totalChargedCents: 700 },
+  };
+  await render(<StatementScreen />);
+  expect(screen.getByTestId('statement-row-ses_1')).toHaveTextContent(/Refunded: €3\.00/);
+  expect(screen.getByTestId('statement-row-ses_2')).not.toHaveTextContent(/Refunded/);
+  expect(screen.getByText('-€3.00')).toBeTruthy();
+  expect(screen.getByText('€7.00')).toBeTruthy();
+});

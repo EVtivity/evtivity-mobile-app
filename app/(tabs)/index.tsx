@@ -9,6 +9,7 @@ import { Zap, ChevronRight, Pause, Users, type LucideIcon } from '@/components/i
 import {
   Screen,
   Text,
+  oneWordFits,
   Card,
   Button,
   Skeleton,
@@ -25,6 +26,7 @@ import { useHomeCards } from '@/lib/home-cards-store';
 import { HOME_CARDS, type HomeCardId } from '@/lib/home-cards';
 import { usePullToRefresh } from '@/lib/use-pull-to-refresh';
 import { cn } from '@/lib/cn';
+import { pausedBy } from '@/lib/status';
 import { formatCurrency, formatEnergyWh } from '@/lib/format';
 import { notifyError } from '@/lib/haptics';
 import {
@@ -52,7 +54,12 @@ function QuickAction({
       <View className="h-[72px] w-[72px] items-center justify-center rounded-2xl bg-primary/12">
         <Icon size={42} color={hsl('primary')} weight="duotone" />
       </View>
-      <Text variant="label" maxFontSizeMultiplier={1.1} className="text-center">
+      <Text
+        variant="label"
+        maxFontSizeMultiplier={1.1}
+        {...oneWordFits(label)}
+        className="text-center"
+      >
         {label}
       </Text>
     </Card>
@@ -103,7 +110,8 @@ export default function HomeScreen(): React.JSX.Element {
   const activeSession = active.data?.[0];
   // The running cost, and that the car stopped charging while it is plugged in.
   const live = useSession(activeSession?.id ?? '').data;
-  const idle = live?.idleStartedAt != null;
+  const paused = live != null ? pausedBy(live) : (activeSession?.pausedBy ?? null);
+  const idle = paused != null;
   // Id of the session a stop was requested for. The stop completes after the
   // OCPP roundtrip, so the button stays in its stopping state while that session
   // is still the active one; it clears once the session leaves the active list.
@@ -195,7 +203,13 @@ export default function HomeScreen(): React.JSX.Element {
                 weight="semibold"
                 className={cn('text-sm', idle ? 'text-warning-text' : 'text-success')}
               >
-                {t(idle ? 'home.idleSession' : 'home.activeSession')}
+                {t(
+                  paused === 'charger'
+                    ? 'connectorStatus.suspended_evse'
+                    : idle
+                      ? 'home.idleSession'
+                      : 'home.activeSession',
+                )}
               </Text>
               <Text variant="muted" numberOfLines={1}>
                 {activeSession.stationName ?? activeSession.stationId ?? ''}

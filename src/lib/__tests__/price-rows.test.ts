@@ -32,8 +32,10 @@ describe('prices of a charger in a list', () => {
     const one = pricing([
       { ...none, chargingKind: null, pricePerKwh: '0.40', pricePerSession: '1', taxRate: '0.19' },
     ]);
-    expect(listPriceLines(one, 'gross', t)).toEqual([`€0.476/kWh, start${NBSP}€1.19 incl. tax`]);
-    expect(listPriceLines(one, 'net', t)).toEqual([`€0.40/kWh, start${NBSP}€1.00 plus tax`]);
+    expect(listPriceLines(one, 'gross', t)).toEqual([
+      `€0.476/\u2060kWh, start${NBSP}€1.19 incl. tax`,
+    ]);
+    expect(listPriceLines(one, 'net', t)).toEqual([`€0.40/\u2060kWh, start${NBSP}€1.00 plus tax`]);
   });
 
   it('names AC and DC where they differ', () => {
@@ -41,13 +43,13 @@ describe('prices of a charger in a list', () => {
       { ...none, chargingKind: 'ac', pricePerKwh: '0.40' },
       { ...none, chargingKind: 'dc', pricePerKwh: '0.60' },
     ]);
-    expect(listPriceLines(two, 'net', t)).toEqual(['AC: €0.40/kWh', 'DC: €0.60/kWh']);
+    expect(listPriceLines(two, 'net', t)).toEqual(['AC: €0.40/\u2060kWh', 'DC: €0.60/\u2060kWh']);
   });
 
   it('names the kind of a price that is not the whole charger’s, free ones too', () => {
     const only = (kind: 'ac' | 'dc', pricePerKwh: string): string[] =>
       listPriceLines(pricing([{ ...none, chargingKind: kind, pricePerKwh }]), 'net', t);
-    expect(only('ac', '0.40')).toEqual(['AC: €0.40/kWh']);
+    expect(only('ac', '0.40')).toEqual(['AC: €0.40/\u2060kWh']);
     expect(only('dc', '0')).toEqual(['DC: Free']);
   });
 
@@ -67,8 +69,8 @@ describe('prices of a charger in a list', () => {
 describe('the price in force of a session', () => {
   it('is shown with or without tax, and left out when the server names none', () => {
     const price = { ...none, pricePerKwh: '0.476', taxRate: '0.19', taxBasis: 'gross' };
-    expect(currentPriceLine(price, 'EUR', 'gross', t)).toBe('€0.476/kWh incl. tax');
-    expect(currentPriceLine(price, 'EUR', 'net', t)).toBe('€0.40/kWh plus tax');
+    expect(currentPriceLine(price, 'EUR', 'gross', t)).toBe('€0.476/\u2060kWh incl. tax');
+    expect(currentPriceLine(price, 'EUR', 'net', t)).toBe('€0.40/\u2060kWh plus tax');
     expect(currentPriceLine(undefined, 'EUR', 'net', t)).toBeNull();
     expect(currentPriceLine(null, 'EUR', 'net', t)).toBeNull();
   });

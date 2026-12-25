@@ -107,6 +107,13 @@ export default function StatementScreen(): React.JSX.Element {
                                 ? t('fleetBilling.billedTo', { fleet: s.accountBilling.fleetName })
                                 : formatCurrency(s.finalCostCents, s.currency)}
                             </Text>
+                            {(s.payment?.refundedCents ?? 0) > 0 ? (
+                              <Text variant="muted" tabular className="text-right">
+                                {t('activity.refunded', {
+                                  amount: formatCurrency(s.payment?.refundedCents, s.currency),
+                                })}
+                              </Text>
+                            ) : null}
                             <Text variant="muted" tabular>
                               {formatEnergyWh(s.energyDeliveredWh)}
                             </Text>
@@ -158,17 +165,24 @@ export default function StatementScreen(): React.JSX.Element {
                       : t('common.na')
                   }
                 />
-                {(totals?.reservationFeeCents ?? 0) > 0 && totals?.totalChargedCents != null ? (
-                  <>
-                    <TotalRow
-                      label={t('reservationCharges.title')}
-                      value={formatCurrency(totals.reservationFeeCents, totals.currency)}
-                    />
-                    <TotalRow
-                      label={t('statement.total')}
-                      value={formatCurrency(totals.totalChargedCents, totals.currency)}
-                    />
-                  </>
+                {(totals?.reservationFeeCents ?? 0) > 0 ? (
+                  <TotalRow
+                    label={t('reservationCharges.title')}
+                    value={formatCurrency(totals?.reservationFeeCents, totals?.currency ?? '')}
+                  />
+                ) : null}
+                {(totals?.refundedCents ?? 0) > 0 ? (
+                  <TotalRow
+                    label={t('statement.refunded')}
+                    value={formatCurrency(-(totals?.refundedCents ?? 0), totals?.currency ?? '')}
+                  />
+                ) : null}
+                {totals?.totalChargedCents != null &&
+                totals.totalChargedCents !== totals.totalCostCents ? (
+                  <TotalRow
+                    label={t('statement.total')}
+                    value={formatCurrency(totals.totalChargedCents, totals.currency)}
+                  />
                 ) : null}
                 <TotalRow
                   label={t('activity.co2Avoided')}

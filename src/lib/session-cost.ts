@@ -30,6 +30,7 @@ export function sessionCostCents(session: SessionCostFields): number | null {
 export function sessionCostText(session: SessionCostFields, t: TFunction): string {
   const cents = sessionCostCents(session);
   if (cents === 0 && endedWrong(session.status)) return t('common.notCharged');
-  if (cents === 0 && session.isFree === true) return t('charge.pricingFree');
+  // A session without a tariff has no cost at all.
+  if ((cents ?? 0) === 0 && session.isFree === true) return t('charge.pricingFree');
   return formatCurrency(cents, session.currency);
 }

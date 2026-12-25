@@ -56,7 +56,13 @@ import { accountBillingStateKey } from '@/lib/fleet-billing';
 import { sessionStateTestId, paymentStatusTestId, fleetBillingStateTestId } from '@/lib/test-ids';
 import { useAuth } from '@/lib/auth';
 import { hsl } from '@/lib/theme';
-import { sessionStatusTone, sessionStatusLabelKey, SESSION_TONE_COLOR } from '@/lib/status';
+import {
+  pausedBy,
+  pausedLabelKey,
+  sessionStatusTone,
+  sessionStatusLabelKey,
+  SESSION_TONE_COLOR,
+} from '@/lib/status';
 import { endedByFault, sessionEndReason } from '@/lib/session-end-reason';
 import { paymentStatusVariant } from '@/lib/status-variants';
 import {
@@ -190,7 +196,8 @@ export default function SessionScreen(): React.JSX.Element {
   const isActive = data?.status === 'active';
   // The API only acks the stop request; the session actually ends after the
   // OCPP roundtrip. Hold the spinner until the polled status leaves 'active'.
-  const stopping = stopRequested && (data == null || isActive);
+  // Signing out empties the data: nothing is stopping any more.
+  const stopping = stopRequested && isActive;
 
   const power = useSessionPowerHistory(sid, isActive === true);
   const energy = useSessionEnergyHistory(sid, isActive === true);
@@ -262,12 +269,8 @@ export default function SessionScreen(): React.JSX.Element {
   const currentPrice = isActive
     ? currentPriceLine(data.currentPrice, data.currency, priceDisplay, t)
     : null;
-  const chargingIdle =
-    isActive &&
-    (data.connectorStatus === 'idle' ||
-      data.connectorStatus === 'suspended_ev' ||
-      data.connectorStatus === 'suspended_evse' ||
-      data.idleStartedAt != null);
+  const paused = pausedBy(data);
+  const chargingIdle = paused != null;
   const endReason = isActive ? null : sessionEndReason(data.stoppedReason);
   // The server also calls a charge completed that a fault ended.
   const isFaulted =
@@ -275,12 +278,14 @@ export default function SessionScreen(): React.JSX.Element {
   // Big status pill, colored from the shared tone so it matches the sessions list.
   const pillTone: PillTone = isFaulted
     ? 'destructive'
-    : sessionStatusTone(data.status, chargingIdle === true);
-  const pillLabel = chargingIdle
-    ? t('status.idle')
-    : data.status === 'completed' && isFaulted
-      ? t('charge.detail.endedByFault')
-      : t(sessionStatusLabelKey(data.status), { defaultValue: data.status });
+    : sessionStatusTone(data.status, chargingIdle);
+  const pausedKey = pausedLabelKey(paused);
+  const pillLabel =
+    pausedKey != null
+      ? t(pausedKey)
+      : data.status === 'completed' && isFaulted
+        ? t('charge.detail.endedByFault')
+        : t(sessionStatusLabelKey(data.status), { defaultValue: data.status });
   const pillIcon = chargingIdle ? (
     <Pause size={24} color="#ffffff" />
   ) : isActive ? (
@@ -308,7 +313,7 @@ export default function SessionScreen(): React.JSX.Element {
       {/* Status + tappable distance estimate (sets the vehicle for the estimate) */}
       <View className="items-center gap-2">
         <StatusPill
-          testID={sessionStateTestId(data.status, chargingIdle === true)}
+          testID={sessionStateTestId(data.status, chargingIdle)}
           tone={pillTone}
           icon={pillIcon}
           label={pillLabel}
@@ -317,7 +322,9 @@ export default function SessionScreen(): React.JSX.Element {
 
         <SessionNotes
           active={isActive}
-          limitReached={data.limitReached}
+          pausedBy={paused}
+          // A limit that was raised since no longer pauses the car.
+          limitReached={isActive && data.pausedBy === null ? null : data.limitReached}
           idleFeeStartsAt={data.idleFeeStartsAt}
           now={session.dataUpdatedAt}
         />
@@ -560,6 +567,13 @@ export default function SessionScreen(): React.JSX.Element {
             label={t('charge.detail.captured')}
             value={formatCurrency(data.payment.capturedAmountCents, data.payment.currency)}
           />
+          {data.payment.refundedAmountCents > 0 ? (
+            <Row
+              testID="session-payment-refunded"
+              label={t('charge.detail.refunded')}
+              value={formatCurrency(data.payment.refundedAmountCents, data.payment.currency)}
+            />
+          ) : null}
         </Card>
       ) : null}
 

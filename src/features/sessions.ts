@@ -6,7 +6,7 @@ import { useQuery, useQueries, useMutation, useQueryClient } from '@tanstack/rea
 import { api } from '@/lib/api';
 import { useScreenQuery } from '@/lib/use-screen-query';
 import { createSettleTracker, isSessionSettled, sessionListStateKey } from '@/lib/session-refresh';
-import type { ChargingSession, SessionCurrentPrice } from '@/lib/types';
+import type { ChargingSession, PausedBy, SessionCurrentPrice } from '@/lib/types';
 import type { SessionAccountBilling } from '@/lib/fleet-billing';
 import type { ReservationCharge } from '@/lib/reservation-fee';
 import type { VehicleCapture } from '@/lib/vehicle-id';
@@ -20,6 +20,7 @@ interface ActiveSession {
   energyDeliveredWh: number | null;
   currentCostCents: number | null;
   currency: string;
+  pausedBy?: PausedBy | null;
 }
 
 export interface MonthlySummary {
@@ -161,6 +162,8 @@ export interface SessionDetail {
   reservationId: string | null;
   stoppedReason: string | null;
   idleStartedAt: string | null;
+  // Who paused it (absent from older servers).
+  pausedBy?: PausedBy | null;
   // When the idle fee starts or started, null without one (absent from older servers).
   idleFeeStartsAt?: string | null;
   // The limit the charger reported reaching.
@@ -273,6 +276,7 @@ export interface MonthlyStatement {
     taxCents: number | null;
     siteName: string | null;
     siteCity: string | null;
+    payment?: { status: string; refundedCents: number } | null;
     // Set when the session is billed to a fleet. One the fleet pays is not in the total.
     accountBilling?: SessionAccountBilling | null;
   }[];
@@ -285,6 +289,8 @@ export interface MonthlyStatement {
     // The reservation charges, and both together (absent from older servers).
     reservationFeeCents?: number;
     totalChargedCents?: number;
+    // What was refunded of the sessions, taken off totalChargedCents.
+    refundedCents?: number;
     // Sessions billed in an earlier currency, left out of the total.
     otherCurrencySessionCount?: number;
   };

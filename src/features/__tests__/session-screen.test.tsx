@@ -137,7 +137,7 @@ it('shows the price in force while it charges, and not after', async () => {
   };
   await open({ currentPrice });
   expect(screen.getByTestId('session-current-price-value')).toHaveTextContent(
-    '€0.476/kWh incl. tax',
+    '€0.476/\u2060kWh incl. tax',
   );
   await screen.unmount();
   await open({ status: 'completed', finalCostCents: 50, currentPrice });
@@ -148,6 +148,8 @@ it.each([
   [{ currentCostCents: 0, isFree: true }, 'Free'],
   [{ currentCostCents: 0, isFree: false }, '€0.00'],
   [{ currentCostCents: 0 }, '€0.00'],
+  // A session without a tariff.
+  [{ currentCostCents: null, isFree: true }, 'Free'],
   [{ status: 'faulted', currentCostCents: null }, 'Not Charged'],
 ])('words the cost of %j as %s', async (session, text) => {
   await open(session);
@@ -173,6 +175,67 @@ it('waits for a stop longer than the server waits for the charger', async () => 
     expect(toastShow).not.toHaveBeenCalled();
     await act(() => jest.advanceTimersByTimeAsync(11_000));
     expect(toastShow).toHaveBeenCalledWith(en.charge.stopTimeout, 'error');
+  } finally {
+    jest.useRealTimers();
+  }
+});
+
+it.each([
+  [{ pausedBy: 'charger' }, 'Paused by the Charger', detail.pausedByCharger],
+  [
+    { pausedBy: 'charger', limitReached: 'cost' },
+    'Paused by the Charger',
+    detail.limitReached.cost,
+  ],
+  [{ pausedBy: 'vehicle', idleStartedAt: '2026-01-01T10:30:00Z' }, 'Idle', null],
+  // The limit was raised and the car charges again.
+  [{ pausedBy: null, limitReached: 'cost' }, 'Charging', null],
+])('shows a paused session as paused: %j', async (session, label, note) => {
+  await open(session);
+  expect(screen.getByText(label)).toBeTruthy();
+  const notes = ['session-paused-note', 'session-limit-note'].flatMap((id) =>
+    screen.queryByTestId(id) != null ? [screen.getByTestId(id)] : [],
+  );
+  expect(notes).toHaveLength(note != null ? 1 : 0);
+  if (note != null) expect(notes[0]).toHaveTextContent(note);
+});
+
+it('names the refunded amount, and nothing without a refund', async () => {
+  const payment = {
+    id: 1,
+    status: 'partially_refunded',
+    currency: 'EUR',
+    preAuthAmountCents: 5000,
+    capturedAmountCents: 963,
+    refundedAmountCents: 300,
+  };
+  await open({ status: 'completed', finalCostCents: 963, payment });
+  expect(screen.getByTestId('session-payment-refunded-value')).toHaveTextContent('€3.00');
+  await screen.unmount();
+  await open({
+    status: 'completed',
+    finalCostCents: 963,
+    payment: { ...payment, status: 'captured', refundedAmountCents: 0 },
+  });
+  expect(screen.queryByTestId('session-payment-refunded')).toBeNull();
+});
+
+it('names the fleet for a session a limit of the fleet ended', async () => {
+  await open({ status: 'faulted', stoppedReason: 'UsageLimit', finalCostCents: 0 });
+  expect(screen.getByTestId('session-end-reason-value')).toHaveTextContent(
+    en.sessionEndReason.fleet_limit,
+  );
+});
+
+it('waits for nothing once the driver signed out, which empties the session', async () => {
+  jest.useFakeTimers();
+  try {
+    await open({});
+    await fireEvent.press(screen.getByText(en.charge.stop));
+    mockData.current = undefined as never;
+    await screen.rerender(<SessionScreen />);
+    await act(() => jest.advanceTimersByTimeAsync(60_000));
+    expect(toastShow).not.toHaveBeenCalled();
   } finally {
     jest.useRealTimers();
   }

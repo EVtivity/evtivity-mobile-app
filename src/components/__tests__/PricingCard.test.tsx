@@ -78,13 +78,13 @@ describe('PricingCard', () => {
       'Prices',
       '1:45 AM–5:00 AM',
       'Energy',
-      '€0.2152/kWh',
+      '€0.2152/\u2060kWh',
       'Charging time',
-      '€0.05/min',
+      '€0.05/\u2060min',
       'Start fee',
-      '€0.10/min',
+      '€0.10/\u2060min',
       'Reservation fee',
-      '€0.02/min',
+      '€0.02/\u2060min',
       'Show all prices (2 more periods)',
       'The price at the start applies to the whole session.',
       'Times are local time in Berlin',
@@ -95,7 +95,7 @@ describe('PricingCard', () => {
     expect(screen.queryByText('All other times')).toBeNull();
     await fireEvent.press(screen.getByTestId('pricing-show-all'));
     expect(screen.getByText('DC, Sat, Sun all day')).toBeTruthy();
-    expect(screen.getByText('€0.40/kWh, idle €0.10/min')).toBeTruthy();
+    expect(screen.getByText('€0.40/\u2060kWh, idle €0.10/\u2060min')).toBeTruthy();
     expect(screen.getByText('All other times')).toBeTruthy();
     expect(screen.getByText('Show fewer prices')).toBeTruthy();
     // Each explanation stands once, under the first price it explains.
@@ -151,16 +151,18 @@ describe('PricingCard', () => {
     );
     await render(card('0.50'));
     expect(screen.getByText('From 5:00 PM')).toBeTruthy();
-    expect(screen.getByText('€0.65/kWh, start €1.00, reservation €0.02/min')).toBeTruthy();
+    expect(
+      screen.getByText('€0.65/\u2060kWh, start €1.00, reservation €0.02/\u2060min'),
+    ).toBeTruthy();
     expect(screen.getByText('Above 100 kWh')).toBeTruthy();
-    expect(screen.getByText('€0.75/kWh')).toBeTruthy();
+    expect(screen.getByText('€0.75/\u2060kWh')).toBeTruthy();
     expect(screen.getByText('Times are local time in New York')).toBeTruthy();
     expect(screen.getByText('Show all prices (1 more period)')).toBeTruthy();
 
     // What the driver opened stays open when the prices are read again.
     await fireEvent.press(screen.getByTestId('pricing-show-all'));
     await screen.rerender(card('0.55'));
-    expect(screen.getByText('€0.55/kWh')).toBeTruthy();
+    expect(screen.getByText('€0.55/\u2060kWh')).toBeTruthy();
     expect(screen.getByText('Mon–Fri all day')).toBeTruthy();
   });
 
@@ -180,7 +182,7 @@ describe('PricingCard', () => {
         showReservationFee
       />,
     );
-    expect(price('idle')).toBe('€0.10/min');
+    expect(price('idle')).toBe('€0.10/\u2060min');
     expect(screen.queryByText(/while the car stays plugged in/)).toBeNull();
     for (const id of ['pricing-fixed', 'pricing-changes', 'pricing-hold', 'pricing-other-times']) {
       expect(screen.queryByTestId(id)).toBeNull();
@@ -197,18 +199,18 @@ describe('PricingCard', () => {
       />,
     );
     expect(price('charging')).toBe('Free');
-    expect(price('reservation')).toBe('€0.02/min');
+    expect(price('reservation')).toBe('€0.02/\u2060min');
   });
 
   it('shows net prices and says tax is added on top', async () => {
     const { getByText } = await render(<PricingCard pricing={PRICING} priceDisplay="net" />);
-    expect([price('energy'), price('session')]).toEqual(['€0.2152/kWh', '€1.00']);
+    expect([price('energy'), price('session')]).toEqual(['€0.2152/\u2060kWh', '€1.00']);
     expect(getByText('Prices exclude 19% tax, which is added to the amount charged')).toBeTruthy();
   });
 
   it('shows gross prices with the tax rate added', async () => {
     const { getByText } = await render(<PricingCard pricing={PRICING} priceDisplay="gross" />);
-    expect([price('energy'), price('session')]).toEqual(['€0.2561/kWh', '€1.19']);
+    expect([price('energy'), price('session')]).toEqual(['€0.2561/\u2060kWh', '€1.19']);
     expect(getByText('Prices include 19% tax')).toBeTruthy();
   });
 
@@ -216,7 +218,7 @@ describe('PricingCard', () => {
     const { queryByTestId } = await render(
       <PricingCard pricing={{ ...PRICING, taxRate: null }} priceDisplay="gross" />,
     );
-    expect([price('energy'), price('session')]).toEqual(['€0.2152/kWh', '€1.00']);
+    expect([price('energy'), price('session')]).toEqual(['€0.2152/\u2060kWh', '€1.00']);
     expect(queryByTestId('pricing-tax-note')).toBeNull();
   });
 
@@ -279,8 +281,8 @@ describe('PricingCard', () => {
         priceDisplay="net"
       />,
     );
-    expect(getByTestId('pricing-ac')).toHaveTextContent(/^AC.*€0\.30\/kWh/);
-    expect(getByTestId('pricing-dc')).toHaveTextContent(/^DC.*€0\.60\/kWh/);
+    expect(getByTestId('pricing-ac')).toHaveTextContent(/^AC.*€0\.30\/\u2060kWh/);
+    expect(getByTestId('pricing-dc')).toHaveTextContent(/^DC.*€0\.60\/\u2060kWh/);
   });
 
   it('shows a gross price net by taking the tax out (tax basis gross)', async () => {
@@ -290,7 +292,7 @@ describe('PricingCard', () => {
         priceDisplay="net"
       />,
     );
-    expect(getByText('€0.30/kWh')).toBeTruthy();
+    expect(getByText('€0.30/\u2060kWh')).toBeTruthy();
   });
 
   it('lists each kind with its session and idle fee and its own tax when the rates differ', async () => {
@@ -320,8 +322,8 @@ describe('PricingCard', () => {
         priceDisplay="net"
       />,
     );
-    expect(getByTestId('pricing-ac')).toHaveTextContent(/€0\.30\/kWh.*€1\.00/);
-    expect(getByTestId('pricing-dc')).toHaveTextContent(/€0\.60\/kWh.*€0\.10\/min/);
+    expect(getByTestId('pricing-ac')).toHaveTextContent(/€0\.30\/\u2060kWh.*€1\.00/);
+    expect(getByTestId('pricing-dc')).toHaveTextContent(/€0\.60\/\u2060kWh.*€0\.10\/\u2060min/);
     expect(getByTestId('pricing-tax-note-ac')).toBeTruthy();
     expect(getByTestId('pricing-tax-note-dc')).toBeTruthy();
     expect(queryByTestId('pricing-tax-note')).toBeNull();
@@ -357,7 +359,7 @@ describe('PricingCard', () => {
       />,
     );
     expect(getByTestId('pricing-ac')).toHaveTextContent(/Free/);
-    expect(getByTestId('pricing-dc')).toHaveTextContent(/€0\.60\/kWh/);
+    expect(getByTestId('pricing-dc')).toHaveTextContent(/€0\.60\/\u2060kWh/);
   });
 
   it('shows the current limit of an AC station and names AC at a mixed one', async () => {

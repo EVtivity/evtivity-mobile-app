@@ -123,6 +123,37 @@ describe('SessionRow', () => {
     expect(getByTestId('session-row-end-ses_1')).toHaveTextContent(en.sessionEndReason.payment);
   });
 
+  it('says what was refunded, and that a payment failed', async () => {
+    const row = (payment: ChargingSession['payment']): React.JSX.Element => (
+      <SessionRow session={{ ...SESSION, payment }} />
+    );
+    const { getByTestId, queryByTestId, rerender } = await render(
+      row({ status: 'partially_refunded', refundedCents: 300 }),
+    );
+    expect(getByTestId('session-row-payment-ses_1')).toHaveTextContent('Refunded: €3.00');
+    await rerender(row({ status: 'failed', refundedCents: 0 }));
+    expect(getByTestId('session-row-payment-ses_1')).toHaveTextContent('Payment failed');
+    for (const none of [{ status: 'captured', refundedCents: 0 }, null, undefined]) {
+      await rerender(row(none));
+      expect(queryByTestId('session-row-payment-ses_1')).toBeNull();
+    }
+  });
+
+  it.each([
+    [{ pausedBy: 'charger' }, 'Paused by the Charger'],
+    [{ pausedBy: 'vehicle', idleStartedAt: '2026-01-02T10:30:00Z' }, 'Idle'],
+    // An older server names only the car.
+    [{ idleStartedAt: '2026-01-02T10:30:00Z' }, 'Idle'],
+    [{ pausedBy: null }, 'Charging'],
+  ])('says who paused a running session: %j', async (live, text) => {
+    mockLive.current = live;
+    const { getByText } = await render(
+      <SessionRow session={{ ...SESSION, status: 'active', endedAt: null }} />,
+    );
+    expect(getByText(text)).toBeTruthy();
+    mockLive.current = undefined;
+  });
+
   it('shows the fleet and the billing state of a session billed on account', async () => {
     const { getByTestId } = await render(
       <SessionRow
@@ -130,7 +161,7 @@ describe('SessionRow', () => {
       />,
     );
     expect(getByTestId('session-row-fleet-ses_1')).toHaveTextContent(
-      'Acme: Invoiced to the fleet',
+      'Billed to Acme: Invoiced to the fleet',
       { exact: true },
     );
   });

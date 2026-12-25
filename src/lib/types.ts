@@ -85,6 +85,8 @@ export interface SessionCurrentPrice {
   taxBasis: string;
 }
 
+export type PausedBy = 'vehicle' | 'charger';
+
 export interface ChargingSession {
   id: string;
   stationId: string;
@@ -109,6 +111,10 @@ export interface ChargingSession {
   taxCents?: number | null;
   idleStartedAt?: string | null;
   co2AvoidedKg?: number | null;
+  // Who paused a running session (absent from older servers, which name only idleStartedAt).
+  pausedBy?: PausedBy | null;
+  // Absent from the lists of older servers.
+  payment?: { status: string; refundedCents?: number } | null;
   // Why it ended (absent from the lists of older servers).
   stoppedReason?: string | null;
   // Set when the session is billed to a fleet (charge on account).

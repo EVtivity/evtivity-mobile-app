@@ -6,11 +6,17 @@ import { Pressable, View } from 'react-native';
 import { useTranslation } from 'react-i18next';
 import { Text, StatusBadge } from '@/components/ui';
 import { cn } from '@/lib/cn';
-import { formatEnergyWh, formatDuration, formatDate } from '@/lib/format';
+import { formatCurrency, formatEnergyWh, formatDuration, formatDate } from '@/lib/format';
 import { costContainsTax } from '@/lib/price-display';
 import { sessionCostCents, sessionCostText } from '@/lib/session-cost';
 import { endedByFault, sessionEndReason } from '@/lib/session-end-reason';
-import { sessionStatusTone, sessionStatusLabelKey, SESSION_TONE_COLOR } from '@/lib/status';
+import {
+  pausedBy,
+  pausedLabelKey,
+  sessionStatusTone,
+  sessionStatusLabelKey,
+  SESSION_TONE_COLOR,
+} from '@/lib/status';
 import { accountBillingStateKey } from '@/lib/fleet-billing';
 import type { ChargingSession } from '@/lib/types';
 import { useSession, type SessionDetail } from '@/features/sessions';
@@ -23,10 +29,11 @@ interface SessionRowProps {
 
 function pickLive(
   s: SessionDetail,
-): Pick<ChargingSession, 'currentCostCents' | 'idleStartedAt' | 'taxCents'> {
+): Pick<ChargingSession, 'currentCostCents' | 'idleStartedAt' | 'pausedBy' | 'taxCents'> {
   return {
     currentCostCents: s.currentCostCents ?? undefined,
     idleStartedAt: s.idleStartedAt,
+    pausedBy: s.pausedBy,
     taxCents: s.taxCents,
   };
 }
@@ -41,7 +48,8 @@ export const SessionRow = React.memo(function SessionRow({
   // The list knows neither the running cost nor that the car stopped charging.
   const running = useSession(listed.status === 'active' ? listed.id : '').data;
   const session: ChargingSession = running != null ? { ...listed, ...pickLive(running) } : listed;
-  const idle = session.status === 'active' && session.idleStartedAt != null;
+  const pausedKey = pausedLabelKey(pausedBy(session));
+  const idle = pausedKey != null;
   const chargingPointPath = useChargingPointPath();
   const path = chargingPointPath(session);
   const cost = sessionCostCents(session);
@@ -54,6 +62,13 @@ export const SessionRow = React.memo(function SessionRow({
   // The server also calls a charge completed that a fault ended, as on the session itself.
   const faulted = session.status === 'completed' && endedByFault(endReason);
   const wrong = faulted || session.status === 'failed' || session.status === 'faulted';
+  const refunded = session.payment?.refundedCents ?? 0;
+  const paymentNote =
+    refunded > 0
+      ? t('activity.refunded', { amount: formatCurrency(refunded, session.currency) })
+      : session.payment?.status === 'failed' && session.accountBilling == null && (cost ?? 0) > 0
+        ? t('activity.paymentFailed')
+        : null;
   const summary = [
     formatDate(session.startedAt),
     formatDuration(session.startedAt, session.endedAt),
@@ -78,8 +93,8 @@ export const SessionRow = React.memo(function SessionRow({
         </Text>
         <StatusBadge
           label={
-            idle
-              ? t('status.idle')
+            pausedKey != null
+              ? t(pausedKey)
               : faulted
                 ? t('charge.detail.endedByFault')
                 : t(sessionStatusLabelKey(session.status), { defaultValue: session.status })
@@ -97,13 +112,18 @@ export const SessionRow = React.memo(function SessionRow({
           {costLabel}
         </Text>
       </View>
+      {paymentNote != null ? (
+        <Text testID={`session-row-payment-${session.id}`} variant="muted">
+          {paymentNote}
+        </Text>
+      ) : null}
       {wrong && endReason != null ? (
         <Text testID={`session-row-end-${session.id}`} variant="muted">
           {t(`sessionEndReason.${endReason}`)}
         </Text>
       ) : null}
       {session.accountBilling != null && session.accountBilling.fleetName != null ? (
-        <Text testID={`session-row-fleet-${session.id}`} variant="muted" numberOfLines={1}>
+        <Text testID={`session-row-fleet-${session.id}`} variant="muted">
           {t(
             session.accountBilling.invoicedTo === 'member'
               ? 'fleetBilling.memberSessionLine'

@@ -1,7 +1,7 @@
 // Copyright (c) 2024-2027 EVtivity. All rights reserved.
 // SPDX-License-Identifier: BUSL-1.1
 
-import type { ConnectorStatus } from './types';
+import type { ConnectorStatus, PausedBy } from './types';
 
 // English fallback label for a connector status. Used as the i18n default value
 // so a missing translation key degrades to readable text, never the raw key.
@@ -140,6 +140,23 @@ const CABLE_DETECTED = new Set<ConnectorStatus>([
 
 export function isCableDetected(status: ConnectorStatus | null): boolean {
   return status != null && CABLE_DETECTED.has(status);
+}
+
+/** Who paused a running session that gets no power, null while it charges. */
+export function pausedBy(session: {
+  status: string;
+  pausedBy?: PausedBy | null;
+  idleStartedAt?: string | null;
+}): PausedBy | null {
+  if (session.status !== 'active') return null;
+  // An older server says only that the car stopped charging.
+  return session.pausedBy ?? (session.idleStartedAt != null ? 'vehicle' : null);
+}
+
+/** The words for a paused session, and for one that charges null. */
+export function pausedLabelKey(by: PausedBy | null): string | null {
+  if (by == null) return null;
+  return by === 'charger' ? 'connectorStatus.suspended_evse' : 'status.idle';
 }
 
 export type SessionStatus = 'active' | 'completed' | 'failed' | 'pending';

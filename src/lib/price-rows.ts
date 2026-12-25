@@ -27,6 +27,9 @@ export interface PriceFormat {
   priceDisplay: PriceDisplay;
 }
 
+/** Keeps "$0.45/min" on one line: Android breaks a line after a slash. */
+const NO_BREAK = '\u2060';
+
 export const amountOf = (value: string | null | undefined): number => Number(value ?? 0);
 
 /**
@@ -44,7 +47,7 @@ export function priceRows(
   const shown = (price: number): number =>
     priceForDisplay(price, rate, format.priceDisplay, format.basis);
   const per = (price: number, unit: string): string =>
-    `${formatUnitPrice(shown(price), format.currency)}/${unit}`;
+    `${formatUnitPrice(shown(price), format.currency)}/${NO_BREAK}${unit}`;
   const minute = t('charge.unitMin');
   const time = amountOf(prices.pricePerMinute);
   const idleHint =
