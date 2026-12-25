@@ -44,6 +44,13 @@ describe('prices of a charger in a list', () => {
     expect(listPriceLines(two, 'net', t)).toEqual(['AC: €0.40/kWh', 'DC: €0.60/kWh']);
   });
 
+  it('names the kind of a price that is not the whole charger’s, free ones too', () => {
+    const only = (kind: 'ac' | 'dc', pricePerKwh: string): string[] =>
+      listPriceLines(pricing([{ ...none, chargingKind: kind, pricePerKwh }]), 'net', t);
+    expect(only('ac', '0.40')).toEqual(['AC: €0.40/kWh']);
+    expect(only('dc', '0')).toEqual(['DC: Free']);
+  });
+
   it('says free, and nothing where no price is known', () => {
     expect(listPriceLines(pricing([], { isFree: true }), null, t)).toEqual(['Free']);
     const zero = pricing([{ ...none, chargingKind: null, pricePerKwh: '0', taxRate: '0.19' }], {
