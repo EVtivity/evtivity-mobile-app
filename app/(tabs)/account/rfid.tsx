@@ -46,7 +46,7 @@ function isFleetRefusal(err: unknown): boolean {
 
 function maskToken(value: string): string {
   if (value.length <= 4) return value;
-  return `${'•'.repeat(Math.max(0, value.length - 4))}${value.slice(-4)}`;
+  return `${'•'.repeat(Math.min(8, value.length - 4))}${value.slice(-4)}`;
 }
 
 export default function RfidScreen(): React.JSX.Element {

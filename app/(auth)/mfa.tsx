@@ -105,7 +105,11 @@ export default function MfaScreen(): React.JSX.Element {
       <AuthHeader
         title={t('auth.mfaTitle')}
         subtitle={
-          recovery ? t('auth.recoveryCodeSubtitle') : t('auth.mfaSubtitle', { method: methodLabel })
+          recovery
+            ? t('auth.recoveryCodeSubtitle')
+            : pending?.sentTo != null
+              ? t('auth.mfaCodeSentTo', { sentTo: pending.sentTo })
+              : t('auth.mfaSubtitle', { method: methodLabel })
         }
       />
       <View className="gap-4">

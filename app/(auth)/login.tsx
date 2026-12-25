@@ -55,6 +55,7 @@ export default function LoginScreen(): React.JSX.Element {
           mfaToken: result.mfaToken,
           method: result.mfaMethod,
           ...(result.challengeId != null ? { challengeId: result.challengeId } : {}),
+          ...(result.sentTo != null ? { sentTo: result.sentTo } : {}),
         });
         router.push('/(auth)/mfa');
       }

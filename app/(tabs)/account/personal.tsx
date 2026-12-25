@@ -43,6 +43,9 @@ const UI_THEME_LABEL_KEYS: Record<UiTheme, { label: string; description: string 
   },
 };
 
+/** The longest name the API takes. */
+const NAME_MAX_LENGTH = 100;
+
 export default function PersonalInfoScreen(): React.JSX.Element {
   const { t } = useTranslation();
   const toast = useToast();
@@ -102,7 +105,15 @@ export default function PersonalInfoScreen(): React.JSX.Element {
     priceDisplayOptions.find((o) => o.value === priceDisplay)?.label ?? t('common.na');
 
   const onSave = async (): Promise<void> => {
-    setFieldErrors({});
+    const nameErrors: Record<string, string> = {};
+    for (const [field, name] of Object.entries({ firstName, lastName })) {
+      if (name.trim() === '') nameErrors[field] = t('fieldErrors.required');
+      else if (name.trim().length > NAME_MAX_LENGTH) {
+        nameErrors[field] = t('fieldErrors.tooLong', { n: NAME_MAX_LENGTH });
+      }
+    }
+    setFieldErrors(nameErrors);
+    if (Object.keys(nameErrors).length > 0) return;
     const input: Parameters<typeof updateProfile.mutateAsync>[0] = {};
     if (firstName.trim() !== (driver?.firstName ?? '')) input.firstName = firstName.trim();
     if (lastName.trim() !== (driver?.lastName ?? '')) input.lastName = lastName.trim();

@@ -134,6 +134,8 @@ export interface MfaSetupResult {
   qrDataUri?: string;
   secret?: string;
   challengeId?: number;
+  /** Where the verification code went, masked (absent from older servers). */
+  sentTo?: string;
 }
 
 export function useMfaSetup() {

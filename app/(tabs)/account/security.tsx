@@ -136,6 +136,7 @@ export default function SecurityScreen(): React.JSX.Element {
   const [qrDataUri, setQrDataUri] = React.useState<string | undefined>(undefined);
   const [secret, setSecret] = React.useState<string | undefined>(undefined);
   const [challengeId, setChallengeId] = React.useState<number | undefined>(undefined);
+  const [sentTo, setSentTo] = React.useState<string | undefined>(undefined);
   const [code, setCode] = React.useState('');
 
   // Recovery codes from the MFA confirm, shown this once.
@@ -166,6 +167,7 @@ export default function SecurityScreen(): React.JSX.Element {
       setQrDataUri(result.qrDataUri);
       setSecret(result.secret);
       setChallengeId(result.challengeId);
+      setSentTo(result.sentTo);
       setSetupVisible(true);
     } catch (err) {
       showApiError(err, {
@@ -344,7 +346,18 @@ export default function SecurityScreen(): React.JSX.Element {
             ) : null}
           </View>
         ) : (
-          <Text variant="muted">{t('account.mfaCodeSent')}</Text>
+          <>
+            <Text testID="security-mfa-sent" variant="muted">
+              {sentTo != null ? t('auth.mfaCodeSentTo', { sentTo }) : t('account.mfaCodeSent')}
+            </Text>
+            <Button
+              testID="security-mfa-resend"
+              title={t('auth.mfaResend')}
+              variant="ghost"
+              loading={mfaSetup.isPending}
+              onPress={() => void onStartSetup()}
+            />
+          </>
         )}
         <Field
           testID="security-mfa-code"

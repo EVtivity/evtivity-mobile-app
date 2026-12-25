@@ -15,6 +15,7 @@ interface Pending {
   mfaToken: string;
   method: string;
   challengeId?: number;
+  sentTo?: string;
 }
 
 const mockAuthState: {
@@ -62,7 +63,13 @@ jest.mock('expo-router', () => {
 });
 
 const mockToast = jest.fn();
-jest.mock('@/components/AuthHeader', () => ({ AuthHeader: () => null }));
+jest.mock('@/components/AuthHeader', () => ({
+  AuthHeader: ({ subtitle }: { subtitle?: string }) => {
+    const React = jest.requireActual<typeof import('react')>('react');
+    const RN = jest.requireActual<typeof import('react-native')>('react-native');
+    return React.createElement(RN.Text, { testID: 'auth-subtitle' }, subtitle);
+  },
+}));
 jest.mock('@/components/AuthFooter', () => ({ AuthFooter: () => null }));
 
 // The ui barrel pulls in reanimated (no native worklets under jest).
@@ -155,6 +162,40 @@ it('keeps no challenge id for a TOTP login', async () => {
   await signIn();
   await waitFor(() => expect(mockPush).toHaveBeenCalledWith('/(auth)/mfa'));
   expect(mockAuthState.mfaPending).toEqual({ mfaToken: 'mt', method: 'totp' });
+});
+
+it('keeps where the code went from the login reply', async () => {
+  mockLogin.mockResolvedValue({
+    mfaRequired: true,
+    mfaMethod: 'email',
+    mfaToken: 'mt',
+    challengeId: 7,
+    sentTo: 'j***@example.com',
+  });
+  await signIn();
+  await waitFor(() =>
+    expect(mockAuthState.mfaPending).toMatchObject({ sentTo: 'j***@example.com' }),
+  );
+  expect(mockAuthState.mfaPending).toEqual({
+    mfaToken: 'mt',
+    method: 'email',
+    challengeId: 7,
+    sentTo: 'j***@example.com',
+  });
+});
+
+it('says where the code went, and only the method on an older server', async () => {
+  await initTestI18n();
+  mockAuthState.mfaPending = { mfaToken: 'mt', method: 'email', sentTo: 'j***@example.com' };
+  await render(<MfaScreen />);
+  expect(screen.getByTestId('auth-subtitle')).toHaveTextContent(
+    'We sent a 6-digit verification code to j***@example.com. Enter it below.',
+  );
+  mockAuthState.mfaPending = { mfaToken: 'mt', method: 'email' };
+  await screen.rerender(<MfaScreen />);
+  expect(screen.getByTestId('auth-subtitle')).toHaveTextContent(
+    'Enter the 6-digit verification code from your email',
+  );
 });
 
 async function enterCode(): Promise<void> {

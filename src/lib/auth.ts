@@ -43,6 +43,8 @@ interface MfaPending {
   mfaToken: string;
   method: string;
   challengeId?: number;
+  /** Where the verification code went, masked. */
+  sentTo?: string;
 }
 
 /** The code of the driver's method, or a recovery code, which works once. */

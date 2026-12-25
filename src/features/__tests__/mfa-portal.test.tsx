@@ -472,6 +472,20 @@ describe('Personal Info screen', () => {
     }
   });
 
+  it('names an empty and a too long name under the field and sends nothing', async () => {
+    const screen = await renderScreen(<PersonalInfoScreen />);
+    await fireEvent.changeText(screen.getByTestId('personal-firstName'), '  ');
+    await fireEvent.changeText(screen.getByTestId('personal-lastName'), 'A'.repeat(101));
+    await fireEvent.press(screen.getByTestId('personal-save'));
+    expect(await screen.findByTestId('personal-firstName-error')).toHaveTextContent(
+      'This field is required.',
+    );
+    expect(screen.getByTestId('personal-lastName-error')).toHaveTextContent(
+      'Enter at most 100 characters.',
+    );
+    expect(mockPatch).not.toHaveBeenCalled();
+  });
+
   it('shows the server field errors under the fields in the app language (German)', async () => {
     await i18next.addResourceBundle('de', 'translation', deCatalogue, true, true);
     await changeLanguage('de');
@@ -485,7 +499,7 @@ describe('Personal Info screen', () => {
         }),
       );
       const screen = await renderScreen(<PersonalInfoScreen />);
-      await fireEvent.changeText(screen.getByTestId('personal-firstName'), 'A'.repeat(101));
+      await fireEvent.changeText(screen.getByTestId('personal-firstName'), 'A'.repeat(100));
       await fireEvent.press(screen.getByText('Speichern'));
       expect(await screen.findByTestId('personal-firstName-error')).toHaveTextContent(
         'Gib höchstens 100 Zeichen ein.',
