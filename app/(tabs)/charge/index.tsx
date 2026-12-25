@@ -22,6 +22,8 @@ import {
 import { AppHeader } from '@/components/AppHeader';
 import { StationCard } from '@/components/StationCard';
 import { hsl } from '@/lib/theme';
+import { usePriceDisplay } from '@/features/price-display';
+import { listPriceLines } from '@/lib/price-rows';
 import {
   useNearbyChargers,
   useSearchChargers,
@@ -40,6 +42,7 @@ export default function ChargeScreen(): React.JSX.Element {
   const { t } = useTranslation();
   const router = useRouter();
   const toast = useToast();
+  const priceDisplay = usePriceDisplay();
 
   const [mode, setMode] = React.useState<Mode>('local');
   const [query, setQuery] = React.useState('');
@@ -130,6 +133,7 @@ export default function ChargeScreen(): React.JSX.Element {
                     isOnline={s.isOnline}
                     availableCount={s.availableCount}
                     evseCount={s.evseCount}
+                    prices={listPriceLines(s.pricing, priceDisplay, t)}
                     onPress={() =>
                       router.push({
                         pathname: '/charge/[stationId]',
@@ -163,6 +167,7 @@ export default function ChargeScreen(): React.JSX.Element {
                     isOnline={s.isOnline}
                     availableCount={s.availableCount}
                     evseCount={s.evseCount}
+                    prices={listPriceLines(s.pricing, priceDisplay, t)}
                     distanceKm={s.distanceKm}
                     onPress={() =>
                       router.push({

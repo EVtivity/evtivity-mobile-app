@@ -23,6 +23,8 @@ interface StationCardProps {
   availableCount: number;
   evseCount: number;
   distanceKm?: number | null;
+  /** What charging costs here now (`listPriceLines`), empty when it is not known. */
+  prices?: readonly string[];
   onPress: () => void;
   testID?: string;
 }
@@ -36,6 +38,7 @@ export const StationCard = React.memo(function StationCard({
   availableCount,
   evseCount,
   distanceKm,
+  prices = [],
   onPress,
   testID,
 }: StationCardProps): React.JSX.Element {
@@ -89,6 +92,15 @@ export const StationCard = React.memo(function StationCard({
           </Text>
         ) : null}
       </View>
+      {prices.length > 0 ? (
+        <View testID={testID != null ? `${testID}-prices` : undefined}>
+          {prices.map((price) => (
+            <Text key={price} weight="medium" tabular className="text-sm">
+              {price}
+            </Text>
+          ))}
+        </View>
+      ) : null}
       <View className="flex-row items-center justify-between">
         <View className="flex-row items-center gap-1.5">
           <Zap size={14} color={hasAvail ? hsl('primary') : hsl('mutedForeground')} />

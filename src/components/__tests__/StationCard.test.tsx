@@ -43,6 +43,26 @@ describe('StationCard', () => {
     expect(onPress).toHaveBeenCalledTimes(1);
   });
 
+  it('shows the prices, one line each, and no line without any', async () => {
+    const card = (prices?: string[]): React.JSX.Element => (
+      <StationCard
+        testID="card"
+        stationId="CS-0001"
+        name="Main Street"
+        isOnline
+        availableCount={1}
+        evseCount={2}
+        prices={prices}
+        onPress={jest.fn()}
+      />
+    );
+    const { getByText, queryByTestId, rerender } = await render(card(['AC: €0.40', 'DC: €0.60']));
+    expect(getByText('AC: €0.40')).toBeTruthy();
+    expect(getByText('DC: €0.60')).toBeTruthy();
+    await rerender(card());
+    expect(queryByTestId('card-prices')).toBeNull();
+  });
+
   it('is announced as a button', async () => {
     const { getByTestId } = await render(
       <StationCard
