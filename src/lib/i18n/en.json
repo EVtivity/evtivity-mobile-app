@@ -725,7 +725,8 @@
     "rfidType": {
       "ISO14443": "RFID card",
       "ISO15693": "Other RFID card"
-    }
+    },
+    "timezoneHelper": "For emails, statements and the web portal. The app shows the time of your phone."
   },
   "payments": {
     "title": "Payment",

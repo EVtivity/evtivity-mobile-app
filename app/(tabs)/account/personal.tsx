@@ -275,6 +275,9 @@ export default function PersonalInfoScreen(): React.JSX.Element {
           >
             <Text variant="label">{timezoneLabel(timezone, i18n.language)}</Text>
           </Pressable>
+          <Text variant="muted" className="text-xs">
+            {t('account.timezoneHelper')}
+          </Text>
         </View>
       </Card>
 

@@ -39,7 +39,7 @@ describe('ConnectorTile', () => {
     expect(lines).toHaveLength(1);
     const line = within(lines[0]!);
     expect(line.getByText('Type 2')).toBeTruthy();
-    expect(line.getByText(/22.0 kW \/ 32 A/)).toBeTruthy();
+    expect(line.getByText(/22 kW \/ 32 A/)).toBeTruthy();
     expect(line.getByTestId('connector-face-type2', { includeHiddenElements: true })).toBeTruthy();
     expect(screen.getByText('Port 1')).toBeTruthy();
   });
@@ -51,12 +51,12 @@ describe('ConnectorTile', () => {
     ]);
     const [first, second] = screen.getAllByTestId('connector-tile-line');
     expect(within(first!).getByText('CCS1')).toBeTruthy();
-    expect(within(first!).getByText(/150.0 kW \/ 200 A/)).toBeTruthy();
+    expect(within(first!).getByText(/150 kW \/ 200 A/)).toBeTruthy();
     expect(
       within(first!).getByTestId('connector-face-ccs1', { includeHiddenElements: true }),
     ).toBeTruthy();
     expect(within(second!).getByText('CHAdeMO')).toBeTruthy();
-    expect(within(second!).getByText(/50.0 kW/)).toBeTruthy();
+    expect(within(second!).getByText(/50 kW/)).toBeTruthy();
     expect(screen.queryByText('CCS1, CHAdeMO')).toBeNull();
     // One EVSE status for the tile.
     expect(screen.getAllByText('Available')).toHaveLength(1);

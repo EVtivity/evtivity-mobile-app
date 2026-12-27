@@ -11,7 +11,7 @@ import { cn } from '@/lib/cn';
 import { hsl, useSurfaceTextVars } from '@/lib/theme';
 import { ENERGY_STATUSES, PAUSED_STATUSES, isStatusIn } from '@/lib/charger-status.generated';
 import { connectorStatusLabel, isStartable } from '@/lib/status';
-import { formatNumber, formatPowerKw } from '@/lib/format';
+import { formatNumber } from '@/lib/format';
 import { useConnectorTypeLabel } from '@/lib/connector-label';
 import type { ConnectorStatus } from '@/lib/types';
 
@@ -41,8 +41,10 @@ interface ConnectorTileProps {
   note?: string | null;
 }
 
+/** Power with at most 2 decimals, as the portal and the CSMS write it. */
 function specOf(c: ConnectorTileConnector): string {
-  const power = c.maxPowerKw != null && c.maxPowerKw > 0 ? formatPowerKw(c.maxPowerKw) : '';
+  const power =
+    c.maxPowerKw != null && c.maxPowerKw > 0 ? `${formatNumber(c.maxPowerKw, 2, 0)} kW` : '';
   const amps =
     c.maxCurrentAmps != null && c.maxCurrentAmps > 0
       ? `${formatNumber(c.maxCurrentAmps, 1, 0)} A`

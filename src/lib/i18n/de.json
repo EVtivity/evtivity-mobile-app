@@ -725,7 +725,8 @@
     "rfidType": {
       "ISO14443": "RFID-Karte",
       "ISO15693": "Andere RFID-Karte"
-    }
+    },
+    "timezoneHelper": "Für E-Mails, Abrechnungen und das Webportal. Die App zeigt die Uhrzeit deines Telefons."
   },
   "payments": {
     "title": "Zahlung",

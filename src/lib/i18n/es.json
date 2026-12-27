@@ -725,7 +725,8 @@
     "rfidType": {
       "ISO14443": "Tarjeta RFID",
       "ISO15693": "Otra tarjeta RFID"
-    }
+    },
+    "timezoneHelper": "Para los correos electrónicos, los extractos y el portal web. La aplicación muestra la hora de su teléfono."
   },
   "payments": {
     "title": "Pago",

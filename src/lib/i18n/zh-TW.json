@@ -725,7 +725,8 @@
     "rfidType": {
       "ISO14443": "RFID 卡",
       "ISO15693": "其他 RFID 卡"
-    }
+    },
+    "timezoneHelper": "用於電子郵件、帳單和網頁入口網站。應用程式顯示您手機的時間。"
   },
   "payments": {
     "title": "付款",
