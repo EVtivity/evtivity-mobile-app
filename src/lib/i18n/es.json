@@ -23,8 +23,6 @@
     "confirmIdentity": "Confirme este cambio con su contraseña o su segundo factor e inténtelo de nuevo.",
     "offlineSince": "Sin conexión. Última conexión a las {{time}}.",
     "offlineNoData": "Sin conexión. No se puede acceder al servidor.",
-    "durationHours": "{{h}} h {{m}} min",
-    "durationMinutes": "{{m}} min",
     "justNow": "ahora mismo",
     "minutesAgo": "hace {{n}} min",
     "hoursAgo": "hace {{n}} h",

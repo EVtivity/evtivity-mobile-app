@@ -23,8 +23,6 @@
     "confirmIdentity": "Bestätige diese Änderung mit deinem Passwort oder zweiten Faktor und versuche es dann erneut.",
     "offlineSince": "Offline. Zuletzt verbunden um {{time}}.",
     "offlineNoData": "Offline. Der Server ist nicht erreichbar.",
-    "durationHours": "{{h}} Std. {{m}} Min.",
-    "durationMinutes": "{{m}} Min.",
     "justNow": "gerade eben",
     "minutesAgo": "vor {{n}} Min.",
     "hoursAgo": "vor {{n}} Std.",

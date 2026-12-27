@@ -23,8 +23,6 @@
     "confirmIdentity": "请使用密码或第二重验证确认此更改，然后重试。",
     "offlineSince": "已离线。上次连接时间：{{time}}。",
     "offlineNoData": "已离线。无法连接服务器。",
-    "durationHours": "{{h}}小时{{m}}分",
-    "durationMinutes": "{{m}}分钟",
     "justNow": "刚刚",
     "minutesAgo": "{{n}}分钟前",
     "hoursAgo": "{{n}}小时前",

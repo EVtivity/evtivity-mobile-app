@@ -185,8 +185,9 @@ describe('formatDuration', () => {
   it('formats multi-hour durations with hours and minutes', () => {
     expect(formatDuration('2026-01-01T00:00:00Z', '2026-01-01T02:30:00Z')).toBe('2h 30m');
   });
-  it('clamps a negative span to zero', () => {
-    expect(formatDuration('2026-01-01T01:00:00Z', '2026-01-01T00:00:00Z')).toBe('0m');
+  it('counts a session that starts after the clock of the phone as 0 minutes', () => {
+    expect(formatDuration(new Date(Date.now() + 90_000).toISOString())).toBe('0m');
+    expect(formatDuration('2026-01-01T01:00:00Z', '2026-01-01T00:00:00Z')).toBe('n/a');
   });
   it('measures against now when no end is given', () => {
     const start = new Date(Date.now() - 90 * 60_000).toISOString();

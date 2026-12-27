@@ -1,6 +1,7 @@
 // Copyright (c) 2024-2027 EVtivity. All rights reserved.
 // SPDX-License-Identifier: BUSL-1.1
 
+import { minutesBetween, minutesText } from '@/lib/duration-text.generated';
 import i18next from 'i18next';
 import { resolveLocale } from './number.generated';
 
@@ -178,16 +179,11 @@ export function formatRelative(value: string | null | undefined): string {
 }
 
 export function formatDuration(start: string, end?: string | null): string {
-  const startMs = new Date(start).getTime();
-  const endMs = end != null ? new Date(end).getTime() : Date.now();
-  if (Number.isNaN(startMs) || Number.isNaN(endMs)) return na();
-  // To the nearest minute, as the portal, the dashboard and the emails.
-  const totalMin = Math.max(0, Math.round((endMs - startMs) / 60000));
-  const h = Math.floor(totalMin / 60);
-  const m = totalMin % 60;
-  return h > 0
-    ? words('common.durationHours', '{{h}}h {{m}}m', { h, m })
-    : words('common.durationMinutes', '{{m}}m', { m });
+  const now = new Date();
+  // The clock of the phone can be behind the server: a session that just started runs 0 minutes.
+  const minutes = minutesBetween(start, end ?? (new Date(start) > now ? start : now));
+  // eslint-disable-next-line import/no-named-as-default-member -- language of the instance the app initializes.
+  return minutes == null ? na() : minutesText(minutes, i18next.language ?? 'en');
 }
 
 const KM_PER_MILE = 1.60934;
