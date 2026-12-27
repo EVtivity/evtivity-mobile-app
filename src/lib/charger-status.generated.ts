@@ -436,14 +436,7 @@ type Tone = 'blue' | 'green' | 'cyan' | 'orange' | 'yellow' | 'violet' | 'red' |
 
 /** Connector status icon names of the design spec mapping (section 12). */
 export type ConnectorIconName =
-  | 'check'
-  | 'zap'
-  | 'plug'
-  | 'clock'
-  | 'pause'
-  | 'alert'
-  | 'x'
-  | 'none';
+  'check' | 'zap' | 'plug' | 'clock' | 'pause' | 'alert' | 'x' | 'none';
 
 /**
  * CSMS: blue is ready, green works, cyan has a car plugged in, yellow is paused, orange held,
@@ -467,13 +460,7 @@ const DISPLAY: Record<ConnectorStatus, { csms: Tone; driver: Tone; icon: Connect
 };
 
 export type StatusBadgeVariant =
-  | 'default'
-  | 'secondary'
-  | 'destructive'
-  | 'outline'
-  | 'success'
-  | 'warning'
-  | 'info';
+  'default' | 'secondary' | 'destructive' | 'outline' | 'success' | 'warning' | 'info';
 
 interface ToneStyle {
   /** Marks and chart slices. */

@@ -1,6 +1,7 @@
 // Copyright (c) 2024-2027 EVtivity. All rights reserved.
 // SPDX-License-Identifier: BUSL-1.1
 
+import { isLateCancel } from '@/lib/reservation-window.generated';
 import type { TFunction } from 'i18next';
 import { formatCurrency, formatNumber } from '@/lib/format';
 import { formatTaxRatePercent } from '@/lib/price-display';
@@ -71,15 +72,13 @@ export function freeCancelUntil(r: Cancellable, windowMinutes: number): number {
   return new Date(r.startsAt ?? r.createdAt).getTime() - windowMinutes * 60_000;
 }
 
-/** Whether a cancel now falls in the window. Mirrors the server, in whole minutes. */
+/** Whether a cancel now falls in the window. The server charges by the same rule. */
 export function inCancellationWindow(
   r: Cancellable,
   windowMinutes: number,
   now: number = Date.now(),
 ): boolean {
-  if (windowMinutes <= 0) return false;
-  const start = new Date(r.startsAt ?? r.createdAt).getTime();
-  return Math.floor((start - now) / 60_000) < windowMinutes;
+  return isLateCancel(r.startsAt ?? r.createdAt, windowMinutes, new Date(now));
 }
 
 /** The amount of a charge, or that it is still open. A failed one took nothing. */

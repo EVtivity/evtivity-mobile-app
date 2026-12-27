@@ -2,6 +2,7 @@
 // SPDX-License-Identifier: BUSL-1.1
 
 /* eslint-disable import/no-named-as-default-member -- i18n.use/changeLanguage are the documented instance methods on the default export. */
+import { LANGUAGE_NAMES } from '@/lib/languages.generated';
 import i18n from 'i18next';
 import { initReactI18next } from 'react-i18next';
 import AsyncStorage from '@react-native-async-storage/async-storage';
@@ -13,14 +14,8 @@ import {
   type LanguageCode,
 } from '@/lib/config';
 
-// Native-script display names, shown in the language picker.
-export const LANGUAGE_LABELS: Record<LanguageCode, string> = {
-  en: 'English',
-  es: 'Español',
-  zh: '简体中文',
-  de: 'Deutsch',
-  'zh-TW': '繁體中文',
-};
+/** Shown in the language picker. */
+export const LANGUAGE_LABELS: Readonly<Record<LanguageCode, string>> = LANGUAGE_NAMES;
 
 // Lazy loaders: only the active language's catalogue is parsed at startup; the
 // rest are required on demand when the user (or server preference) switches.

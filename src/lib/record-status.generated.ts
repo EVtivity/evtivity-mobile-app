@@ -10,13 +10,7 @@
 
 /** A badge variant of the UI libraries. */
 export type StatusTone =
-  | 'default'
-  | 'secondary'
-  | 'destructive'
-  | 'outline'
-  | 'success'
-  | 'warning'
-  | 'info';
+  'default' | 'secondary' | 'destructive' | 'outline' | 'success' | 'warning' | 'info';
 
 /** The tones a driver sees: the badges of the portal and of the app have these. */
 export type DriverTone = 'secondary' | 'destructive' | 'success' | 'warning' | 'info';
@@ -146,11 +140,7 @@ export function sessionPausedBy(session: {
  * The server also calls a session completed that a fault ended.
  */
 export type DriverSessionState =
-  | 'charging'
-  | 'paused_by_vehicle'
-  | 'paused_by_charger'
-  | 'ended_by_fault'
-  | (string & {});
+  'charging' | 'paused_by_vehicle' | 'paused_by_charger' | 'ended_by_fault' | (string & {});
 
 export function driverSessionState(
   session: Parameters<typeof sessionPausedBy>[0],
