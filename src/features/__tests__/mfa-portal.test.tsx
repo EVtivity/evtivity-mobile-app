@@ -636,7 +636,6 @@ describe('Personal Info screen', () => {
       expect(await screen.findByTestId('personal-firstName-error')).toHaveTextContent(
         'Gib höchstens 100 Zeichen ein.',
       );
-      expect(screen.queryByTestId('personal-timezone-error')).toBeNull();
       expect(mockToast).toHaveBeenCalledWith(deCatalogue.errors.VALIDATION_ERROR, 'error');
     } finally {
       await changeLanguage('en');

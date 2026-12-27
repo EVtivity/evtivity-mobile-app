@@ -425,7 +425,7 @@
     "status": {
       "scheduled": "Geplant",
       "active": "Aktiv",
-      "used": "Abgeschlossen",
+      "used": "Verwendet",
       "cancelled": "Storniert",
       "system_cancelled": "Storniert",
       "expired": "Abgelaufen",
@@ -486,8 +486,8 @@
     "cancelledFeePending": "Reservierung storniert. Die Stornogebühr wird gerade abgebucht.",
     "cancelUnknown": "Die App konnte nicht feststellen, ob die Reservierung storniert wurde. Sieh sie dir noch einmal an, sobald du online bist.",
     "notCancelled": "Die Reservierung ist noch offen, sie wurde also wahrscheinlich nicht storniert.",
-    "portBusyNow": "Gerade belegt, aber für die gewählte Zeit reservierbar.",
-    "portNeedsLaterStart": "Gerade belegt. Wähle einen späteren Beginn, um ihn zu reservieren.",
+    "portBusyNow": "Gerade nicht frei, aber für die gewählte Zeit reservierbar.",
+    "portNeedsLaterStart": "Gerade nicht frei. Wähle einen späteren Beginn, um ihn zu reservieren.",
     "cancelFeeChanged": "Der Betrag hat sich inzwischen geändert.",
     "cancelCostsNow": "Die Stornierung kostet jetzt {{fee}}."
   },
@@ -721,7 +721,11 @@
     "biometricTurnedOff": "Die App-Sperre wurde ausgeschaltet, weil dieses Telefon keine Displaysperre mehr hat.",
     "yearRange": "Gib ein Jahr von {{from}} bis {{to}} ein.",
     "rfidNumberLength": "Die Nummer hat 4 bis 64 Zeichen.",
-    "rfidNumberCharacters": "Die Nummer enthält nur Buchstaben, Ziffern und Bindestriche."
+    "rfidNumberCharacters": "Die Nummer enthält nur Buchstaben, Ziffern und Bindestriche.",
+    "rfidType": {
+      "ISO14443": "RFID-Karte",
+      "ISO15693": "Andere RFID-Karte"
+    }
   },
   "payments": {
     "title": "Zahlung",
@@ -983,7 +987,7 @@
     "DRIVER_HAS_UNPAID_BALANCE": "Du hast eine unbezahlte Rechnung. Bezahle sie, bevor du dein Konto löschst.",
     "DRIVER_HAS_UNSETTLED_CHARGES": "Einige deiner Zahlungen sind noch nicht abgerechnet. Wende dich an den Support, um sie zu klären, und lösche dann dein Konto.",
     "DRIVER_ERASED": "Die Daten des Fahrers wurden gelöscht",
-    "MFA_CODE_INVALID": "Ungültiger Verifizierungscode",
+    "MFA_CODE_INVALID": "Dieser Code ist falsch oder nicht mehr gültig.",
     "MFA_CHALLENGE_EXHAUSTED": "Zu viele fehlgeschlagene Versuche. Fordere einen neuen Bestätigungscode an.",
     "MFA_RESEND_LIMITED": "Zu viele Bestätigungscodes gesendet. Warte, bevor du einen weiteren anforderst.",
     "MFA_LOCKED": "Zu viele falsche Bestätigungscodes. Warte, bevor du es erneut versuchst.",
@@ -1361,5 +1365,11 @@
     "incorrect_cvc": "Der Sicherheitscode (CVC) ist falsch. Prüfe ihn und versuche es erneut.",
     "authentication_required": "Deine Bank verlangt eine Bestätigung, die hier nicht möglich ist. Verwende eine andere Kreditkarte.",
     "processing_error": "Die Bank konnte die Kreditkarte gerade nicht prüfen. Versuche es gleich noch einmal."
+  },
+  "sessionStatus": {
+    "completed": "Abgeschlossen",
+    "invalid": "Ungültig",
+    "faulted": "Fehlerhaft",
+    "failed": "Fehlgeschlagen"
   }
 }

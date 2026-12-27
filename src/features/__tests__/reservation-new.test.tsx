@@ -209,14 +209,14 @@ it('asks which port to reserve; a busy one only stands in the way until it is fr
   await confirm();
   expect(mockPost).not.toHaveBeenCalled();
   expect(screen.getByTestId('port-2')).toBeDisabled();
-  expect(screen.getByText('Busy right now. Choose a later start to reserve it.')).toBeTruthy();
+  expect(screen.getByText('Not free right now. Pick a later start to reserve it.')).toBeTruthy();
   await fireEvent.press(screen.getByText('Schedule'));
   await fireEvent.press(screen.getByText(/^3:30\sAM$/));
   expect(screen.getByTestId('port-2')).toBeDisabled();
   await fireEvent.press(screen.getByText(/^4:00\sAM$/));
   expect(screen.getByTestId('port-2')).toBeEnabled();
   expect(
-    screen.getByText('Busy right now, but you can reserve it for the time you chose.'),
+    screen.getByText('Not free right now, but you can reserve it for the time you chose.'),
   ).toBeTruthy();
   await fireEvent.press(screen.getByTestId('port-2'));
   await wait(10);

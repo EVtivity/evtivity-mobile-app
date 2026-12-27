@@ -23,7 +23,8 @@ import { DetailRow as Row } from '@/components/SessionCostRows';
 import { hsl } from '@/lib/theme';
 import { formatCurrency, formatDate, formatDay, formatEnergyWh } from '@/lib/format';
 import { formatTaxRatePercent } from '@/lib/price-display';
-import { billToLines, invoiceStatusVariant, type PortalInvoiceLine } from '@/lib/invoices';
+import { billToLines, type PortalInvoiceLine } from '@/lib/invoices';
+import { invoiceStatusVariant } from '@/lib/status-variants';
 import { shareInvoicePdf } from '@/lib/invoice-pdf';
 import { useInvoice } from '@/features/account';
 

@@ -185,7 +185,10 @@ it('offers the three themes and saves the pick on the account, then applies it',
 it('sends no theme when it did not change', async () => {
   mockPatch.mockResolvedValue(BASE_DRIVER);
   const screen = await renderScreen();
-  await fireEvent.changeText(screen.getByTestId('personal-timezone'), 'Europe/Berlin');
+  // Chosen from the list: nobody knows how to type "Europe/Berlin".
+  await fireEvent.press(screen.getByTestId('personal-timezone'));
+  await fireEvent.press(screen.getByTestId('personal-timezone-Europe/Berlin'));
+  expect(screen.getByTestId('personal-timezone')).toHaveTextContent('Berlin');
   await fireEvent.press(screen.getByText('Save'));
   await waitFor(() =>
     expect(mockPatch).toHaveBeenCalledWith('/v1/portal/driver/profile', {

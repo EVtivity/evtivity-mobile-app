@@ -56,14 +56,8 @@ import { accountBillingStateKey } from '@/lib/fleet-billing';
 import { sessionStateTestId, paymentStatusTestId, fleetBillingStateTestId } from '@/lib/test-ids';
 import { useAuth } from '@/lib/auth';
 import { hsl } from '@/lib/theme';
-import {
-  pausedBy,
-  pausedLabelKey,
-  sessionStatusTone,
-  sessionStatusLabelKey,
-  SESSION_TONE_COLOR,
-} from '@/lib/status';
-import { endedByFault, sessionEndReason } from '@/lib/session-end-reason';
+import { pausedBy, sessionState } from '@/lib/status';
+import { sessionEndReason } from '@/lib/session-end-reason';
 import { paymentStatusVariant } from '@/lib/status-variants';
 import {
   formatCurrency,
@@ -106,20 +100,18 @@ function vehicleLabel(v: {
   return v.year != null && v.year !== '' ? `${name} (${v.year})` : name;
 }
 
-type PillTone = 'success' | 'warning' | 'destructive' | 'primary';
-
 // Big centered status badge for every session state (Charging, Idle, Completed,
 // Faulted), mirroring the driver portal. Pulses only while charging.
 function StatusPill({
   label,
   icon,
-  tone,
+  color,
   pulse,
   testID,
 }: {
   label: string;
   icon: React.ReactNode;
-  tone: PillTone;
+  color: string;
   pulse: boolean;
   testID: string;
 }): React.JSX.Element {
@@ -137,7 +129,7 @@ function StatusPill({
   return (
     <Animated.View
       testID={testID}
-      style={[style, { backgroundColor: SESSION_TONE_COLOR[tone] }]}
+      style={[style, { backgroundColor: color }]}
       className="flex-row items-center gap-2.5 self-center rounded-full px-7 py-3.5"
     >
       {icon}
@@ -272,20 +264,8 @@ export default function SessionScreen(): React.JSX.Element {
   const paused = pausedBy(data);
   const chargingIdle = paused != null;
   const endReason = isActive ? null : sessionEndReason(data.stoppedReason);
-  // The server also calls a charge completed that a fault ended.
-  const isFaulted =
-    data.status === 'failed' || (data.status as string) === 'faulted' || endedByFault(endReason);
-  // Big status pill, colored from the shared tone so it matches the sessions list.
-  const pillTone: PillTone = isFaulted
-    ? 'destructive'
-    : sessionStatusTone(data.status, chargingIdle);
-  const pausedKey = pausedLabelKey(paused);
-  const pillLabel =
-    pausedKey != null
-      ? t(pausedKey)
-      : data.status === 'completed' && isFaulted
-        ? t('charge.detail.endedByFault')
-        : t(sessionStatusLabelKey(data.status), { defaultValue: data.status });
+  const shown = sessionState(data);
+  const isFaulted = shown.wrong;
   const pillIcon = chargingIdle ? (
     <Pause size={24} color="#ffffff" />
   ) : isActive ? (
@@ -314,9 +294,9 @@ export default function SessionScreen(): React.JSX.Element {
       <View className="items-center gap-2">
         <StatusPill
           testID={sessionStateTestId(data.status, chargingIdle)}
-          tone={pillTone}
+          color={shown.color}
           icon={pillIcon}
-          label={pillLabel}
+          label={t(shown.labelKey, { defaultValue: shown.state })}
           pulse={isActive}
         />
 

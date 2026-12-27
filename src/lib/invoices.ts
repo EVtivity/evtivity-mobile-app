@@ -5,8 +5,6 @@
 // the member invoices a fleet addresses to the driver, and their credit notes.
 // A fleet's own invoice never reaches the driver.
 
-import type { BadgeVariant } from '@/lib/status-variants';
-
 export type InvoiceStatus = 'draft' | 'issued' | 'paid' | 'void' | 'credited';
 
 /** A row of GET /v1/portal/invoices. */
@@ -65,18 +63,6 @@ export interface PortalInvoiceDetail extends PortalInvoice {
   taxBreakdown: PortalInvoiceTaxLine[];
   creditedInvoice: PortalInvoiceReference | null;
   creditNote: PortalInvoiceReference | null;
-}
-
-/** Badge variant of an invoice status. Unknown values (a newer API) fall back to secondary. */
-export function invoiceStatusVariant(status: string): BadgeVariant {
-  switch (status) {
-    case 'paid':
-      return 'success';
-    case 'issued':
-      return 'info';
-    default:
-      return 'secondary';
-  }
 }
 
 /** The printable lines of a bill-to snapshot (name, street, city line, country, email). */

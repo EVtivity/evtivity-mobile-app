@@ -19,7 +19,7 @@ import {
 } from '@/components/ui';
 import { hsl } from '@/lib/theme';
 import { formatCurrency, formatDate } from '@/lib/format';
-import { invoiceStatusVariant } from '@/lib/invoices';
+import { invoiceStatusVariant } from '@/lib/status-variants';
 import { useInvoices } from '@/features/account';
 import { usePullToRefresh } from '@/lib/use-pull-to-refresh';
 

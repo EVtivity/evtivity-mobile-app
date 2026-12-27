@@ -425,7 +425,7 @@
     "status": {
       "scheduled": "Scheduled",
       "active": "Active",
-      "used": "Completed",
+      "used": "Used",
       "cancelled": "Cancelled",
       "system_cancelled": "Cancelled",
       "expired": "Expired",
@@ -486,8 +486,8 @@
     "cancelledFeePending": "Reservation cancelled. The cancellation fee is being charged.",
     "cancelUnknown": "The app could not find out whether the reservation was cancelled. Look at it again once you are online.",
     "notCancelled": "The reservation is still open, so it was probably not cancelled.",
-    "portBusyNow": "Busy right now, but you can reserve it for the time you chose.",
-    "portNeedsLaterStart": "Busy right now. Choose a later start to reserve it.",
+    "portBusyNow": "Not free right now, but you can reserve it for the time you chose.",
+    "portNeedsLaterStart": "Not free right now. Pick a later start to reserve it.",
     "cancelFeeChanged": "The amount has changed since.",
     "cancelCostsNow": "Cancelling now costs {{fee}}."
   },
@@ -721,7 +721,11 @@
     "biometricTurnedOff": "The app lock was turned off, because this phone has no screen lock any more.",
     "yearRange": "Enter a year from {{from}} to {{to}}.",
     "rfidNumberLength": "The number has 4 to 64 characters.",
-    "rfidNumberCharacters": "The number has only letters, digits and dashes."
+    "rfidNumberCharacters": "The number has only letters, digits and dashes.",
+    "rfidType": {
+      "ISO14443": "RFID card",
+      "ISO15693": "Other RFID card"
+    }
   },
   "payments": {
     "title": "Payment",
@@ -983,7 +987,7 @@
     "DRIVER_HAS_UNPAID_BALANCE": "You have an unpaid invoice. Pay it before you delete your account.",
     "DRIVER_HAS_UNSETTLED_CHARGES": "Some of your charges are not settled yet. Contact support to settle them, then delete your account.",
     "DRIVER_ERASED": "The driver was erased",
-    "MFA_CODE_INVALID": "Invalid verification code",
+    "MFA_CODE_INVALID": "This code is wrong or no longer valid.",
     "MFA_CHALLENGE_EXHAUSTED": "Too many failed attempts. Request a new verification code.",
     "MFA_RESEND_LIMITED": "Too many verification codes sent. Wait before you request another one.",
     "MFA_LOCKED": "Too many wrong verification codes. Wait before you try again.",
@@ -1361,5 +1365,11 @@
     "incorrect_cvc": "The security code (CVC) is wrong. Check it and try again.",
     "authentication_required": "Your bank asks for a confirmation that is not possible here. Use another credit card.",
     "processing_error": "The bank could not check the credit card right now. Try again in a moment."
+  },
+  "sessionStatus": {
+    "completed": "Completed",
+    "invalid": "Invalid",
+    "faulted": "Faulted",
+    "failed": "Failed"
   }
 }

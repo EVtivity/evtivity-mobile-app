@@ -425,7 +425,7 @@
     "status": {
       "scheduled": "已安排",
       "active": "进行中",
-      "used": "已完成",
+      "used": "已使用",
       "cancelled": "已取消",
       "system_cancelled": "已取消",
       "expired": "已过期",
@@ -486,8 +486,8 @@
     "cancelledFeePending": "预约已取消。正在扣取取消费用。",
     "cancelUnknown": "应用无法确认预约是否已取消。恢复联网后请再次查看。",
     "notCancelled": "预约仍然有效，因此可能未取消。",
-    "portBusyNow": "目前占用中，但您可以为所选时间预约。",
-    "portNeedsLaterStart": "目前占用中。请选择更晚的开始时间进行预约。",
+    "portBusyNow": "现在不空闲，但可以预约您选择的时间。",
+    "portNeedsLaterStart": "现在不空闲。请选择更晚的开始时间进行预约。",
     "cancelFeeChanged": "金额已变更。",
     "cancelCostsNow": "现在取消需支付 {{fee}}。"
   },
@@ -721,7 +721,11 @@
     "biometricTurnedOff": "应用锁已关闭，因为此手机不再设有锁屏。",
     "yearRange": "请输入 {{from}} 至 {{to}} 之间的年份。",
     "rfidNumberLength": "RFID 卡号长度为 4 至 64 个字符。",
-    "rfidNumberCharacters": "RFID 卡号只能包含字母、数字和连字符。"
+    "rfidNumberCharacters": "RFID 卡号只能包含字母、数字和连字符。",
+    "rfidType": {
+      "ISO14443": "RFID 卡",
+      "ISO15693": "其他 RFID 卡"
+    }
   },
   "payments": {
     "title": "支付",
@@ -983,7 +987,7 @@
     "DRIVER_HAS_UNPAID_BALANCE": "您有未支付的发票。请在删除账户前付款。",
     "DRIVER_HAS_UNSETTLED_CHARGES": "您有部分费用尚未结清。请联系客服结清费用，然后再删除账户。",
     "DRIVER_ERASED": "驾驶员数据已被清除",
-    "MFA_CODE_INVALID": "验证码无效",
+    "MFA_CODE_INVALID": "此代码错误或已失效。",
     "MFA_CHALLENGE_EXHAUSTED": "尝试失败次数过多。请请求新的验证码。",
     "MFA_RESEND_LIMITED": "发送的验证码过多。请稍后再请求。",
     "MFA_LOCKED": "错误验证码过多。请稍后再试。",
@@ -1361,5 +1365,11 @@
     "incorrect_cvc": "安全码 (CVC) 不正确。请检查后重试。",
     "authentication_required": "您的银行要求的确认无法在此完成。请使用其他信用卡。",
     "processing_error": "银行暂时无法验证这张信用卡。请稍后重试。"
+  },
+  "sessionStatus": {
+    "completed": "已完成",
+    "invalid": "无效",
+    "faulted": "故障",
+    "failed": "失败"
   }
 }

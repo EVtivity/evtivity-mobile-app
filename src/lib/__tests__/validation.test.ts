@@ -1,7 +1,7 @@
 // Copyright (c) 2024-2027 EVtivity. All rights reserved.
 // SPDX-License-Identifier: BUSL-1.1
 
-import { EMAIL_REGEX, validateEmail, validatePassword } from '@/lib/validation';
+import { validateEmail, validatePassword } from '@/lib/validation';
 import { DEFAULT_PASSWORD_POLICY, type PasswordPolicy } from '@/lib/password-policy';
 
 // Echoes the key and its options so the assertions see what was translated.
@@ -16,6 +16,8 @@ describe('validateEmail', () => {
     expect(validateEmail('   ', t)).toBe('auth.emailRequired');
   });
   it('rejects a malformed address', () => {
+    // The server refused it only after sending.
+    expect(validateEmail('a@b@c.de', t)).toBe('auth.emailInvalid');
     expect(validateEmail('not-an-email', t)).toBe('auth.emailInvalid');
   });
   it('accepts a valid, trimmable address', () => {
@@ -71,11 +73,5 @@ describe('validatePassword', () => {
       `auth.passwordMissing{"rules":"auth.passwordRule.symbol${opts}"}`,
     );
     expect(validatePassword('Abcdefghijk1', t, p, [])).toBe('auth.passwordWeak');
-  });
-});
-
-describe('constants', () => {
-  it('exposes the email pattern', () => {
-    expect(EMAIL_REGEX.test('a@b.co')).toBe(true);
   });
 });

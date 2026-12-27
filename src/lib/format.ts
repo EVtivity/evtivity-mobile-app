@@ -2,24 +2,13 @@
 // SPDX-License-Identifier: BUSL-1.1
 
 import i18next from 'i18next';
+import { resolveLocale } from './number.generated';
 
 // Formatting helpers mirroring the portal css-spec data-formatting rules.
 // Currency is stored in cents. Empty values render as "n/a", never null/NaN.
 // Everything a driver reads as a date, a time, a number or an amount goes
 // through this file, in the app language: format-source-guard.test.ts fails on
 // a format made anywhere else.
-
-const FALLBACK_LOCALE = 'en-US';
-
-// Returns the locale when Intl supports it, otherwise "en-US". Mirrors
-// resolveLocale in @evtivity/lib/number.
-export function resolveLocale(locale: string): string {
-  try {
-    return Intl.getCanonicalLocales(locale)[0] ?? FALLBACK_LOCALE;
-  } catch {
-    return FALLBACK_LOCALE;
-  }
-}
 
 // The selected UI language, which drives number and currency formatting. Read
 // from the global i18next instance that @/lib/i18n initializes, and "en" before

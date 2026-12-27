@@ -8,9 +8,7 @@ import {
   isCableDetected,
   isEvseSelectable,
   portReservable,
-  sessionStatusTone,
-  SESSION_TONE_COLOR,
-  sessionStatusLabelKey,
+  sessionState,
   connectorStatusColor,
   type SelectableEvse,
 } from '@/lib/status';
@@ -84,39 +82,19 @@ describe('isCableDetected', () => {
   });
 });
 
-describe('sessionStatusTone', () => {
-  it('is warning while idling regardless of status', () => {
-    expect(sessionStatusTone('active', true)).toBe('warning');
-  });
-  it('is success when active', () => {
-    expect(sessionStatusTone('active')).toBe('success');
-  });
-  it('is destructive when failed or faulted', () => {
-    expect(sessionStatusTone('failed')).toBe('destructive');
-    expect(sessionStatusTone('faulted')).toBe('destructive');
-  });
-  it('is primary for anything else', () => {
-    expect(sessionStatusTone('completed')).toBe('primary');
-  });
-  it('exposes a color per tone', () => {
-    expect(Object.keys(SESSION_TONE_COLOR)).toEqual([
-      'success',
-      'warning',
-      'destructive',
-      'primary',
-    ]);
-  });
-});
-
-describe('sessionStatusLabelKey', () => {
-  it('maps active to charging', () => {
-    expect(sessionStatusLabelKey('active')).toBe('status.charging');
-  });
-  it('maps faulted to failed', () => {
-    expect(sessionStatusLabelKey('faulted')).toBe('status.failed');
-  });
-  it('passes other statuses through', () => {
-    expect(sessionStatusLabelKey('completed')).toBe('status.completed');
+// The list and the page of a session read the same function, the portal the same rules.
+describe('sessionState', () => {
+  const idleStartedAt = '2026-12-27T00:00:00Z';
+  it.each([
+    [{ status: 'active' }, 'status.charging', false],
+    [{ status: 'active', idleStartedAt }, 'status.idle', false],
+    [{ status: 'active', pausedBy: 'charger' as const }, 'connectorStatus.suspended_evse', false],
+    [{ status: 'completed', stoppedReason: 'Local' }, 'sessionStatus.completed', false],
+    [{ status: 'completed', stoppedReason: 'GroundFault' }, 'charge.detail.endedByFault', true],
+    [{ status: 'faulted' }, 'sessionStatus.faulted', true],
+    [{ status: 'failed' }, 'sessionStatus.failed', true],
+  ])('%j: %s, wrong %s', (session, labelKey, wrong) => {
+    expect(sessionState(session)).toMatchObject({ labelKey, wrong });
   });
 });
 

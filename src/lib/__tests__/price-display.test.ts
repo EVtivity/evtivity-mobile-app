@@ -4,11 +4,10 @@
 // Same cases as packages/lib/src/__tests__/price-display.test.ts in the CSMS,
 // so the app's display rules stay identical to @evtivity/lib/price-display.
 
+import { DEFAULT_PRICE_DISPLAY, isPriceDisplay } from '@/lib/price-basis.generated';
 import {
-  DEFAULT_PRICE_DISPLAY,
   costContainsTax,
   formatTaxRatePercent,
-  isPriceDisplay,
   priceForDisplay,
   resolvePriceDisplay,
   resolveTaxBasis,

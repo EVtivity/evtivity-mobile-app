@@ -10,7 +10,15 @@ import {
   portDisplayStatus as displayedPortStatus,
   isStartable,
 } from './charger-status.generated';
-import type { ConnectorStatus, PausedBy } from './types';
+import {
+  driverSessionState,
+  driverSessionTone,
+  sessionPausedBy,
+  type DriverSessionState,
+  type DriverTone,
+} from './record-status.generated';
+import { endedByFault, sessionEndReason } from './session-end-reason.generated';
+import type { ConnectorStatus } from './types';
 
 // The rules of a connector status come from the CSMS (`charger-status.generated.ts`); this file
 // holds what only the app decides.
@@ -118,55 +126,48 @@ export function isCableDetected(status: ConnectorStatus | null): boolean {
 }
 
 /** Who paused a running session that gets no power, null while it charges. */
-export function pausedBy(session: {
-  status: string;
-  pausedBy?: PausedBy | null;
-  idleStartedAt?: string | null;
-}): PausedBy | null {
-  if (session.status !== 'active') return null;
-  // An older server says only that the car stopped charging.
-  return session.pausedBy ?? (session.idleStartedAt != null ? 'vehicle' : null);
-}
+export const pausedBy = sessionPausedBy;
 
-/** The words for a paused session, and for one that charges null. */
-export function pausedLabelKey(by: PausedBy | null): string | null {
-  if (by == null) return null;
-  return by === 'charger' ? 'connectorStatus.suspended_evse' : 'status.idle';
-}
-
-export type SessionStatus = 'active' | 'completed' | 'failed' | 'pending';
-
-export type SessionTone = 'success' | 'warning' | 'destructive' | 'primary';
-
-// Single source of truth for session status color, mirroring the driver portal's
-// SessionDetail pill: charging green, idle amber, faulted/failed red, completed
-// (and anything else) the brand primary. `isIdling` only applies on the live
-// detail screen; the list has no idle concept. The sessions list and the detail
-// pill both derive their color from this so a status looks identical in both.
-export function sessionStatusTone(status: string, isIdling = false): SessionTone {
-  if (isIdling) return 'warning';
-  if (status === 'active') return 'success';
-  if (status === 'failed' || status === 'faulted') return 'destructive';
-  return 'primary';
-}
-
-// Exact session-status colors matching the web driver portal, applied as an
-// inline background so mobile matches the portal regardless of the mobile theme.
-// The portal's brand primary is blue (completed reads blue), unlike
-// the mobile brand primary (green); idle is orange, charging green, faulted red.
-export const SESSION_TONE_COLOR: Record<SessionTone, string> = {
-  success: 'hsl(160, 84%, 39%)', // charging - green
-  warning: 'hsl(38, 92%, 50%)', // idle - orange
-  destructive: 'hsl(0, 84%, 60%)', // faulted/failed - red
-  primary: 'hsl(221, 83%, 53%)', // completed - blue
+const STATE_I18N: Record<string, string> = {
+  charging: 'status.charging',
+  paused_by_vehicle: 'status.idle',
+  paused_by_charger: 'connectorStatus.suspended_evse',
+  ended_by_fault: 'charge.detail.endedByFault',
 };
 
-// Single source of truth for the session status label key. Keeps the sessions
-// list row and the session detail pill showing the same word for a status.
-export function sessionStatusLabelKey(status: string): string {
-  if (status === 'active') return 'status.charging';
-  if (status === 'faulted') return 'status.failed';
-  return `status.${status}`;
+// The colors of the web portal, the same whatever the theme of the app.
+const TONE_COLOR: Record<DriverTone, string> = {
+  success: 'hsl(160, 84%, 39%)', // charging - green
+  warning: 'hsl(38, 92%, 50%)', // paused - orange
+  destructive: 'hsl(0, 84%, 60%)', // went wrong - red
+  info: 'hsl(221, 83%, 53%)', // completed - blue
+  secondary: 'hsl(221, 83%, 53%)',
+};
+
+export interface SessionState {
+  state: DriverSessionState;
+  labelKey: string;
+  /** The background of its badge. */
+  color: string;
+  /** Something went wrong: a fault ended it, or it failed. */
+  wrong: boolean;
+}
+
+/** What a driver reads about a session and its color, the same in the list and on its page. */
+export function sessionState(
+  session: Parameters<typeof sessionPausedBy>[0] & { stoppedReason?: string | null | undefined },
+): SessionState {
+  const state = driverSessionState(
+    session,
+    endedByFault(sessionEndReason(session.stoppedReason ?? null)),
+  );
+  const tone = driverSessionTone(state);
+  return {
+    state,
+    labelKey: STATE_I18N[state] ?? `sessionStatus.${state}`,
+    color: TONE_COLOR[tone],
+    wrong: tone === 'destructive',
+  };
 }
 
 /** The background of a port's status badge, the colors of the driver portal. */

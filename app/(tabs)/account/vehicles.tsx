@@ -22,6 +22,7 @@ import {
   useApiErrorToast,
   useConfirm,
 } from '@/components/ui';
+import { FIRST_VEHICLE_YEAR, isVehicleYear, lastVehicleYear } from '@/lib/vehicle-year.generated';
 import { hsl } from '@/lib/theme';
 import { formatDateTime } from '@/lib/format';
 import { autochargeControl, formatVehicleId } from '@/lib/vehicle-id';
@@ -186,9 +187,6 @@ function vehicleSubtitle(v: Vehicle, t: (key: string) => string): string | undef
   return parts.length > 0 ? parts.join(' · ') : undefined;
 }
 
-// The first model year the driver portal takes.
-const FIRST_YEAR = 1990;
-
 const NO_APPEARANCE: Appearance = { color: '', bodyType: '' };
 
 export default function VehiclesScreen(): React.JSX.Element {
@@ -221,15 +219,13 @@ export default function VehiclesScreen(): React.JSX.Element {
   const makes = lookup.data?.makes ?? [];
   const models = (lookup.data?.models ?? []).filter((m) => m.make === make).map((m) => m.model);
 
-  const lastYear = new Date().getFullYear() + 1;
   const [yearError, setYearError] = React.useState<string | null>(null);
 
   const onAdd = async (): Promise<void> => {
     const typedYear = year.trim();
-    const inRange =
-      /^\d{4}$/.test(typedYear) && Number(typedYear) >= FIRST_YEAR && Number(typedYear) <= lastYear;
+    const inRange = isVehicleYear(typedYear);
     if (typedYear !== '' && !inRange) {
-      setYearError(t('account.yearRange', { from: FIRST_YEAR, to: lastYear }));
+      setYearError(t('account.yearRange', { from: FIRST_VEHICLE_YEAR, to: lastVehicleYear() }));
       return;
     }
     try {

@@ -17,6 +17,7 @@ import {
   usePortalNotice,
   OptionRow,
 } from '@/components/ui';
+import { timezoneLabel, timezoneOptions } from '@/lib/timezone-options.generated';
 import { useAuth } from '@/lib/auth';
 import { ApiError, apiErrorMessage, getApiErrorFieldDetails, portalPageUrl } from '@/lib/api';
 import { driverHoldsFactor, PORTAL_PERSONAL_PATH } from '@/lib/mfa';
@@ -85,6 +86,7 @@ export default function PersonalInfoScreen(): React.JSX.Element {
   const [fieldErrors, setFieldErrors] = React.useState<Record<string, string>>({});
   const [langPickerVisible, setLangPickerVisible] = React.useState(false);
   const [pricePickerVisible, setPricePickerVisible] = React.useState(false);
+  const [timezonePickerVisible, setTimezonePickerVisible] = React.useState(false);
 
   const languageLabel = LANGUAGE_LABELS[language as LanguageCode] ?? language;
 
@@ -263,15 +265,17 @@ export default function PersonalInfoScreen(): React.JSX.Element {
           </Text>
         </View>
 
-        <Field
-          testID="personal-timezone"
-          label={t('account.timezone')}
-          value={timezone}
-          onChangeText={setTimezone}
-          autoCapitalize="none"
-          autoCorrect={false}
-          error={fieldErrors.timezone}
-        />
+        <View className="gap-2">
+          <Text variant="label">{t('account.timezone')}</Text>
+          <Pressable
+            testID="personal-timezone"
+            accessibilityRole="button"
+            onPress={() => setTimezonePickerVisible(true)}
+            className="rounded-xl border border-border bg-card px-4 py-3"
+          >
+            <Text variant="label">{timezoneLabel(timezone, i18n.language)}</Text>
+          </Pressable>
+        </View>
       </Card>
 
       <Button
@@ -336,6 +340,26 @@ export default function PersonalInfoScreen(): React.JSX.Element {
               // Remember the choice. It is saved with the profile on Save.
               setPriceDisplay(o.value);
               setPricePickerVisible(false);
+            }}
+          />
+        ))}
+      </Sheet>
+
+      <Sheet
+        visible={timezonePickerVisible}
+        onClose={() => setTimezonePickerVisible(false)}
+        title={t('account.timezone')}
+      >
+        {timezoneOptions(i18n.language, timezone).map((o) => (
+          <OptionRow
+            key={o.value}
+            testID={`personal-timezone-${o.value}`}
+            label={o.label}
+            selected={o.value === timezone}
+            onPress={() => {
+              // Remember the choice. It is saved with the profile on Save.
+              setTimezone(o.value);
+              setTimezonePickerVisible(false);
             }}
           />
         ))}

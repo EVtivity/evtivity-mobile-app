@@ -22,3 +22,13 @@ export function rfidCardNumberProblem(typed: string): 'required' | 'length' | 'c
   if (number.length < RFID_CARD_NUMBER_MIN || number.length > RFID_CARD_NUMBER_MAX) return 'length';
   return RFID_CARD_NUMBER_PATTERN.test(number) ? null : 'characters';
 }
+
+/**
+ * A number to store. A station sends the number of an RFID card without spaces, so a card stored
+ * with them would never start a charge. Other ids (an eMAID, a vehicle id) only lose the ends.
+ */
+export function storedTokenValue(typed: string, tokenType: string): string {
+  return tokenType === 'ISO14443' || tokenType === 'ISO15693'
+    ? normalizeRfidCardNumber(typed)
+    : typed.trim();
+}

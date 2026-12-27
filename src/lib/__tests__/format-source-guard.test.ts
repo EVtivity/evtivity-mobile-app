@@ -22,12 +22,14 @@ function matches(pattern: RegExp, allowed: string[]): string[] {
 
 describe('source guards', () => {
   it('formats dates, times, numbers and money only in format.ts', () => {
-    // price-display.ts mirrors the CSMS file; i18n reads the device language;
+    // price-basis, number and timezone-options are copies of the CSMS modules; i18n reads the device language;
     // TrendAreaChart writes the coordinates of an SVG path.
     expect(
       matches(/toLocale(String|DateString|TimeString)|Intl\.\w+Format|\.toFixed\(/, [
         'src/lib/format.ts',
-        'src/lib/price-display.ts',
+        'src/lib/price-basis.generated.ts',
+        'src/lib/number.generated.ts',
+        'src/lib/timezone-options.generated.ts',
         'src/lib/i18n/index.ts',
         'src/components/charts/TrendAreaChart.tsx',
       ]),

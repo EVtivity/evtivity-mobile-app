@@ -5,21 +5,15 @@ import { useQuery, useMutation, useQueryClient } from '@tanstack/react-query';
 import { api } from '@/lib/api';
 import { useScreenQuery } from '@/lib/use-screen-query';
 import { SUPPORTED_LANGUAGES, type LanguageCode } from '@/lib/config';
+import type { SupportCaseCategory as SupportCategory } from '@/lib/support-case-options.generated';
 import type { SupportCase, SupportMessage } from '@/lib/types';
 import { useFeatures, type Features } from './app-info';
 
 // Category enum accepted by POST /v1/portal/support-cases.
-export const SUPPORT_CATEGORIES = [
-  'billing_dispute',
-  'charging_failure',
-  'connector_damage',
-  'account_issue',
-  'payment_problem',
-  'reservation_issue',
-  'general_inquiry',
-] as const;
-
-export type SupportCategory = (typeof SUPPORT_CATEGORIES)[number];
+export {
+  SUPPORT_CASE_CATEGORIES as SUPPORT_CATEGORIES,
+  type SupportCaseCategory as SupportCategory,
+} from '@/lib/support-case-options.generated';
 
 // Driver AI support (GET /v1/portal/features driverAiSupport). The app ships
 // the consent notice text of these versions (support.ai.notice.v<n>). A server

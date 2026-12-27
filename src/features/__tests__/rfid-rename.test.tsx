@@ -143,7 +143,7 @@ it('leads with the label and keeps the masked number below it', async () => {
   mockGet.mockResolvedValue([card, { ...card, id: 'dtk_2', idToken: 'EFGH5678', label: null }]);
   const screen = await renderScreen();
   expect(await screen.findByText('Company RFID card')).toBeTruthy();
-  expect(screen.getByText('••••1234 · ISO14443')).toBeTruthy();
+  expect(screen.getByText('••••1234 · RFID card')).toBeTruthy();
   // A card without a label shows the masked number as before.
   expect(screen.getByText('••••5678')).toBeTruthy();
 });

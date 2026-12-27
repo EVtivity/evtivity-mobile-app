@@ -52,6 +52,8 @@ function maskToken(value: string): string {
 
 export default function RfidScreen(): React.JSX.Element {
   const { t } = useTranslation();
+  // A driver knows no ISO number.
+  const typeName = (type: string): string => t(`account.rfidType.${type}`, { defaultValue: type });
   const toast = useToast();
   const showApiError = useApiErrorToast();
 
@@ -218,7 +220,9 @@ export default function RfidScreen(): React.JSX.Element {
                 // A labelled card leads with its label, the masked number below it.
                 title={label ?? maskToken(tok.idToken)}
                 subtitle={
-                  label != null ? `${maskToken(tok.idToken)} · ${tok.tokenType}` : tok.tokenType
+                  label != null
+                    ? `${maskToken(tok.idToken)} · ${typeName(tok.tokenType)}`
+                    : typeName(tok.tokenType)
                 }
                 footer={
                   <View className="items-start gap-1">

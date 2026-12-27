@@ -425,7 +425,7 @@
     "status": {
       "scheduled": "Programada",
       "active": "Activa",
-      "used": "Completada",
+      "used": "Usada",
       "cancelled": "Cancelada",
       "system_cancelled": "Cancelada",
       "expired": "Expirada",
@@ -486,8 +486,8 @@
     "cancelledFeePending": "Reserva cancelada. Se está cobrando la tarifa de cancelación.",
     "cancelUnknown": "La aplicación no pudo averiguar si se canceló la reserva. Mírela de nuevo cuando tenga conexión.",
     "notCancelled": "La reserva sigue abierta, así que probablemente no se canceló.",
-    "portBusyNow": "Ocupado ahora, pero puede reservarlo para la hora elegida.",
-    "portNeedsLaterStart": "Ocupado ahora. Elija un inicio más tarde para reservarlo.",
+    "portBusyNow": "Ahora no está libre, pero puede reservarlo para la hora elegida.",
+    "portNeedsLaterStart": "Ahora no está libre. Elija un inicio más tarde para reservarlo.",
     "cancelFeeChanged": "El importe ha cambiado entretanto.",
     "cancelCostsNow": "Cancelar ahora cuesta {{fee}}."
   },
@@ -721,7 +721,11 @@
     "biometricTurnedOff": "El bloqueo de la aplicación se desactivó porque este teléfono ya no tiene bloqueo de pantalla.",
     "yearRange": "Introduzca un año entre {{from}} y {{to}}.",
     "rfidNumberLength": "El número tiene de 4 a 64 caracteres.",
-    "rfidNumberCharacters": "El número solo contiene letras, cifras y guiones."
+    "rfidNumberCharacters": "El número solo contiene letras, cifras y guiones.",
+    "rfidType": {
+      "ISO14443": "Tarjeta RFID",
+      "ISO15693": "Otra tarjeta RFID"
+    }
   },
   "payments": {
     "title": "Pago",
@@ -983,7 +987,7 @@
     "DRIVER_HAS_UNPAID_BALANCE": "Tiene una factura sin pagar. Páguela antes de eliminar su cuenta.",
     "DRIVER_HAS_UNSETTLED_CHARGES": "Algunos de sus cargos aún no están liquidados. Contacte con soporte para liquidarlos y luego elimine su cuenta.",
     "DRIVER_ERASED": "Los datos del conductor se han borrado",
-    "MFA_CODE_INVALID": "Código de verificación inválido",
+    "MFA_CODE_INVALID": "Este código es incorrecto o ya no es válido.",
     "MFA_CHALLENGE_EXHAUSTED": "Demasiados intentos fallidos. Solicite un nuevo código de verificación.",
     "MFA_RESEND_LIMITED": "Se enviaron demasiados códigos de verificación. Espere antes de solicitar otro.",
     "MFA_LOCKED": "Demasiados códigos de verificación incorrectos. Espere antes de volver a intentarlo.",
@@ -1361,5 +1365,11 @@
     "incorrect_cvc": "El código de seguridad (CVC) es incorrecto. Compruébelo e inténtelo de nuevo.",
     "authentication_required": "Su banco pide una confirmación que aquí no es posible. Use otra tarjeta de crédito.",
     "processing_error": "El banco no pudo comprobar la tarjeta de crédito en este momento. Inténtelo de nuevo en un momento."
+  },
+  "sessionStatus": {
+    "completed": "Completada",
+    "invalid": "No válida",
+    "faulted": "Con falla",
+    "failed": "Fallida"
   }
 }

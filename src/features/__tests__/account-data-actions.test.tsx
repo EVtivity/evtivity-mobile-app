@@ -345,7 +345,7 @@ describe('Delete Account', () => {
     ).toBeTruthy();
     await fireEvent.changeText(screen.getByTestId('account-delete-code'), '111111');
     await fireEvent.press(screen.getByTestId('account-delete-confirm'));
-    expect(await screen.findByText('Invalid verification code')).toBeTruthy();
+    expect(await screen.findByText('This code is wrong or no longer valid.')).toBeTruthy();
     expect(postsTo(FACTOR_PROOF)).toHaveLength(1);
     expect(screen.getByTestId('account-delete-code').props.value).toBe('');
     await fireEvent.changeText(screen.getByTestId('account-delete-code'), '222222');

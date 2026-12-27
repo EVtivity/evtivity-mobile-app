@@ -4,6 +4,7 @@
 // Shared form validation for the auth screens. Each validator returns a
 // translated error message, or undefined when the value is valid.
 
+import { isEmailAddress } from './email-address.generated';
 import {
   PASSWORD_MAX_LENGTH,
   inRuleOrder,
@@ -12,14 +13,12 @@ import {
   type PasswordRule,
 } from './password-policy';
 
-export const EMAIL_REGEX = /^\S+@\S+\.\S+$/;
-
 type Translate = (key: string, options?: Record<string, unknown>) => string;
 
 export function validateEmail(value: string, t: (key: string) => string): string | undefined {
   const trimmed = value.trim();
   if (trimmed.length === 0) return t('auth.emailRequired');
-  if (!EMAIL_REGEX.test(trimmed)) return t('auth.emailInvalid');
+  if (!isEmailAddress(trimmed)) return t('auth.emailInvalid');
   return undefined;
 }
 

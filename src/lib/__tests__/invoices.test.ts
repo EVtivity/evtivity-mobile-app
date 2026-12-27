@@ -1,7 +1,8 @@
 // Copyright (c) 2024-2027 EVtivity. All rights reserved.
 // SPDX-License-Identifier: BUSL-1.1
 
-import { billToLines, invoicePdfFileName, invoiceStatusVariant } from '@/lib/invoices';
+import { billToLines, invoicePdfFileName } from '@/lib/invoices';
+import { invoiceStatusVariant } from '@/lib/status-variants';
 import {
   isBillingAddressEmpty,
   toBillingAddressBody,
