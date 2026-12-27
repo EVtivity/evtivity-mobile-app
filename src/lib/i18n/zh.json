@@ -862,21 +862,6 @@
     "failed": "失败",
     "expired": "已过期"
   },
-  "connectorStatus": {
-    "available": "可用",
-    "occupied": "已插入",
-    "reserved": "已预约",
-    "unavailable": "不可用",
-    "faulted": "故障",
-    "charging": "充电中",
-    "preparing": "准备中",
-    "suspended_ev": "车辆已暂停",
-    "suspended_evse": "充电桩已暂停",
-    "finishing": "拔出电缆以结束",
-    "idle": "空闲",
-    "discharging": "放电中",
-    "ev_connected": "已插入"
-  },
   "paymentStatus": {
     "pending": "待处理",
     "pre_authorized": "已预授权",

@@ -862,21 +862,6 @@
     "failed": "Fallido",
     "expired": "Expirado"
   },
-  "connectorStatus": {
-    "available": "Disponible",
-    "occupied": "Conectado",
-    "reserved": "Reservado",
-    "unavailable": "No disponible",
-    "faulted": "Con falla",
-    "charging": "Cargando",
-    "preparing": "Preparando",
-    "suspended_ev": "En pausa por el vehículo",
-    "suspended_evse": "En pausa por el cargador",
-    "finishing": "Desconecte para terminar",
-    "idle": "Inactivo",
-    "discharging": "Descargando",
-    "ev_connected": "Conectado"
-  },
   "paymentStatus": {
     "pending": "Pendiente",
     "pre_authorized": "Preautorizado",

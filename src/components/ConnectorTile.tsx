@@ -9,6 +9,7 @@ import { ConnectorFaceIcon } from '@/components/ConnectorFaceIcon';
 import { Text, StatusBadge } from '@/components/ui';
 import { cn } from '@/lib/cn';
 import { hsl, useSurfaceTextVars } from '@/lib/theme';
+import { ENERGY_STATUSES, PAUSED_STATUSES, isStatusIn } from '@/lib/charger-status.generated';
 import { connectorStatusLabel, isStartable } from '@/lib/status';
 import { formatNumber, formatPowerKw } from '@/lib/format';
 import { useConnectorTypeLabel } from '@/lib/connector-label';
@@ -40,9 +41,6 @@ interface ConnectorTileProps {
   note?: string | null;
 }
 
-const CHARGING: ConnectorStatus[] = ['charging', 'discharging'];
-const IDLE: ConnectorStatus[] = ['suspended_ev', 'suspended_evse', 'idle'];
-
 function specOf(c: ConnectorTileConnector): string {
   const power = c.maxPowerKw != null && c.maxPowerKw > 0 ? formatPowerKw(c.maxPowerKw) : '';
   const amps =
@@ -68,8 +66,8 @@ export function ConnectorTile({
   // The sentence that says why a port cannot be picked stays readable.
   const dimAll = disabled && note == null;
   const dimmed = disabled && !dimAll ? 'opacity-50' : '';
-  const isCharging = CHARGING.includes(status);
-  const isIdle = IDLE.includes(status);
+  const isCharging = isStatusIn(ENERGY_STATUSES, status);
+  const isIdle = isStatusIn(PAUSED_STATUSES, status);
 
   const typeLabel = useConnectorTypeLabel();
   const lines = connectors

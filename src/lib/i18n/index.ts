@@ -5,6 +5,7 @@
 import i18n from 'i18next';
 import { initReactI18next } from 'react-i18next';
 import AsyncStorage from '@react-native-async-storage/async-storage';
+import { DRIVER_STATUS_LABELS } from '@/lib/charger-status.generated';
 import {
   ENABLED_LANGUAGES,
   DEFAULT_LANGUAGE,
@@ -37,6 +38,11 @@ const LOADERS: Record<LanguageCode, () => Record<string, unknown>> = {
 const ACCOUNT_LANGUAGE_KEY = 'app.accountLanguage';
 const loadedCatalogues = new Set<LanguageCode>();
 
+/** The texts of a language, with the words of the connector statuses. */
+function catalogue(code: LanguageCode): Record<string, unknown> {
+  return { ...LOADERS[code](), connectorStatus: DRIVER_STATUS_LABELS[code] };
+}
+
 function isSupported(code: string): code is LanguageCode {
   return (SUPPORTED_LANGUAGES as readonly string[]).includes(code);
 }
@@ -44,14 +50,14 @@ function isSupported(code: string): code is LanguageCode {
 // Register a language's catalogue with i18next once, on first use.
 function ensureCatalogue(code: LanguageCode): void {
   if (loadedCatalogues.has(code)) return;
-  i18n.addResourceBundle(code, 'translation', LOADERS[code](), true, true);
+  i18n.addResourceBundle(code, 'translation', catalogue(code), true, true);
   loadedCatalogues.add(code);
 }
 
 void i18n.use(initReactI18next).init({
   // Start with only the default language; 'en' is also loaded below as the
   // fallback so missing keys never render blank.
-  resources: { [DEFAULT_LANGUAGE]: { translation: LOADERS[DEFAULT_LANGUAGE]() } },
+  resources: { [DEFAULT_LANGUAGE]: { translation: catalogue(DEFAULT_LANGUAGE) } },
   lng: DEFAULT_LANGUAGE,
   fallbackLng: 'en',
   supportedLngs: [...SUPPORTED_LANGUAGES],

@@ -1,7 +1,21 @@
 // Copyright (c) 2024-2027 EVtivity. All rights reserved.
 // SPDX-License-Identifier: BUSL-1.1
 
+import {
+  IN_SESSION_STATUSES,
+  PLUGGED_IN_STATUSES,
+  driverStatusBackground,
+  evseDisplayStatus as displayStatusOf,
+  isStatusIn,
+  portDisplayStatus as displayedPortStatus,
+  isStartable,
+} from './charger-status.generated';
 import type { ConnectorStatus, PausedBy } from './types';
+
+// The rules of a connector status come from the CSMS (`charger-status.generated.ts`); this file
+// holds what only the app decides.
+
+export { isStartable };
 
 // English fallback label for a connector status. Used as the i18n default value
 // so a missing translation key degrades to readable text, never the raw key.
@@ -12,19 +26,6 @@ export function connectorStatusLabel(status: ConnectorStatus): string {
     .join(' ');
 }
 
-// Mirrors @evtivity/lib/evse-status of the CSMS: statuses of a port in use, strongest first.
-const IN_USE_ORDER: readonly ConnectorStatus[] = [
-  'charging',
-  'discharging',
-  'suspended_ev',
-  'suspended_evse',
-  'idle',
-  'occupied',
-  'ev_connected',
-  'preparing',
-  'finishing',
-];
-
 /**
  * The status of a port from all its connectors, of which one is used at a time:
  * one in use wins, then a reservation, then an available one.
@@ -32,33 +33,18 @@ const IN_USE_ORDER: readonly ConnectorStatus[] = [
 export function evseDisplayStatus(evse: {
   connectors: readonly { status: ConnectorStatus }[];
 }): ConnectorStatus {
-  const statuses = evse.connectors.map((c) => c.status);
-  const order = [...IN_USE_ORDER, 'reserved', 'available', 'faulted'] as const;
-  return order.find((status) => statuses.includes(status)) ?? 'unavailable';
+  return displayStatusOf(evse.connectors.map((c) => c.status)) as ConnectorStatus;
 }
 
 /** A session runs at the port: it is in use, not broken. */
 export function isPortBusy(status: ConnectorStatus): boolean {
-  return ['charging', 'discharging', 'suspended_ev', 'suspended_evse', 'idle'].includes(status);
-}
-
-// Statuses that allow a remote start (mirrors the API's startable set).
-const STARTABLE = new Set<ConnectorStatus>([
-  'available',
-  'occupied',
-  'preparing',
-  'ev_connected',
-  'finishing',
-]);
-
-export function isStartable(status: ConnectorStatus): boolean {
-  return STARTABLE.has(status);
+  return isStatusIn(IN_SESSION_STATUSES, status);
 }
 
 // The status a port shows: one that reports Available but cannot be used (the
 // charger is offline or under maintenance) shows Unavailable, as in the portal.
 export function portDisplayStatus(status: ConnectorStatus, usable: boolean): ConnectorStatus {
-  return !usable && status === 'available' ? 'unavailable' : status;
+  return displayedPortStatus(status, usable) as ConnectorStatus;
 }
 
 export interface SelectableEvse {
@@ -126,20 +112,9 @@ export function portReservable(
   return startsAt < heldUntil ? 'later_only' : 'busy_now';
 }
 
-// Statuses that mean a cable is physically connected. The pre-start flow uses
-// this to detect whether the driver has plugged in (mirrors the portal).
-const CABLE_DETECTED = new Set<ConnectorStatus>([
-  'preparing',
-  'ev_connected',
-  'occupied',
-  'charging',
-  'suspended_ev',
-  'suspended_evse',
-  'finishing',
-]);
-
+/** A car is plugged in: the pre-start flow waits for it (as the portal). */
 export function isCableDetected(status: ConnectorStatus | null): boolean {
-  return status != null && CABLE_DETECTED.has(status);
+  return isStatusIn(PLUGGED_IN_STATUSES, status);
 }
 
 /** Who paused a running session that gets no power, null while it charges. */
@@ -194,31 +169,5 @@ export function sessionStatusLabelKey(status: string): string {
   return `status.${status}`;
 }
 
-// Mirrors the driver portal's connectorStatusClassName: a solid status color per
-// connector state (available=green, charging/occupied=blue, preparing=cyan,
-// reserved=orange, suspended/idle=yellow, finishing=violet, faulted=red).
-export function connectorStatusColor(status: string): string {
-  switch (status) {
-    case 'available':
-      return 'bg-green-500';
-    case 'finishing':
-      return 'bg-violet-500';
-    case 'occupied':
-    case 'charging':
-    case 'discharging':
-      return 'bg-blue-500';
-    case 'preparing':
-    case 'ev_connected':
-      return 'bg-cyan-500';
-    case 'reserved':
-      return 'bg-orange-500';
-    case 'suspended_ev':
-    case 'suspended_evse':
-    case 'idle':
-      return 'bg-yellow-500';
-    case 'faulted':
-    case 'unavailable':
-    default:
-      return 'bg-red-500';
-  }
-}
+/** The background of a port's status badge, the colors of the driver portal. */
+export const connectorStatusColor = driverStatusBackground;

@@ -60,20 +60,7 @@ export function isMfaRequired(r: LoginResult): r is MfaRequired {
   return (r as MfaRequired).mfaRequired === true;
 }
 
-export type ConnectorStatus =
-  | 'available'
-  | 'occupied'
-  | 'reserved'
-  | 'unavailable'
-  | 'faulted'
-  | 'charging'
-  | 'preparing'
-  | 'suspended_ev'
-  | 'suspended_evse'
-  | 'finishing'
-  | 'idle'
-  | 'discharging'
-  | 'ev_connected';
+export type { ConnectorStatus } from './charger-status.generated';
 
 /** The prices a running session is charged with now, in the session's currency. */
 export interface SessionCurrentPrice {
