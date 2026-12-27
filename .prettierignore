@@ -6,3 +6,5 @@ android
 coverage
 *.lock
 package-lock.json
+# Written by the generators of the CSMS repo, which compare them byte for byte
+*.generated.ts

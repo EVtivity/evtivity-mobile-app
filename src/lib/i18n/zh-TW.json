@@ -719,7 +719,9 @@
     "biometricMissingTitle": "此手機未設定螢幕鎖定",
     "biometricMissing": "請先在手機設定中設定指紋、臉部辨識或 PIN 碼。應用程式將用它解鎖。",
     "biometricTurnedOff": "應用程式鎖定已關閉，因為此手機不再設有螢幕鎖定。",
-    "yearRange": "請輸入 {{from}} 至 {{to}} 之間的年份。"
+    "yearRange": "請輸入 {{from}} 至 {{to}} 之間的年份。",
+    "rfidNumberLength": "RFID 卡號長度為 4 至 64 個字元。",
+    "rfidNumberCharacters": "RFID 卡號只能包含字母、數字和連字號。"
   },
   "payments": {
     "title": "付款",
@@ -768,6 +770,13 @@
     "closeFailed": "無法關閉案件，請再試一次。",
     "reopenNote": "傳送訊息即可重新開啟此案件。",
     "system": {
+      "statusChanged": "狀態已從{{from}}變更為{{to}}",
+      "priorityChanged": "優先順序已從{{from}}變更為{{to}}",
+      "categoryChanged": "類別已從{{from}}變更為{{to}}",
+      "assigned": "已指派給 {{name}}",
+      "assignmentRemoved": "已取消指派",
+      "refundRequested": "已為工作階段 {{session}} 申請退款 {{amount}}。付款服務商尚需確認。",
+      "refundIssued": "已為工作階段 {{session}} 退款 {{amount}}",
       "driverClosed": "您已關閉該請求",
       "driverReopened": "您已重新開啟該請求"
     },
@@ -837,7 +846,13 @@
         "check_token_active": "檢查 RFID 卡是否有效"
       }
     },
-    "caseCreated": "客服案件建立成功"
+    "caseCreated": "客服案件建立成功",
+    "priorities": {
+      "low": "低",
+      "medium": "中",
+      "high": "高",
+      "urgent": "緊急"
+    }
   },
   "notifications": {
     "title": "通知",

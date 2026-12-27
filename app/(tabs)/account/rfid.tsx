@@ -5,6 +5,7 @@ import React from 'react';
 import { View, Switch } from 'react-native';
 import { useTranslation } from 'react-i18next';
 import { useQueryClient } from '@tanstack/react-query';
+import { normalizeRfidCardNumber, rfidCardNumberProblem } from '@/lib/rfid-card-number.generated';
 import { usePrivateScreen } from '@/lib/use-private-screen';
 import { Lock, Nfc } from '@/components/icons';
 import {
@@ -102,9 +103,11 @@ export default function RfidScreen(): React.JSX.Element {
     });
   }, []);
 
+  const numberProblem = rfidCardNumberProblem(idToken);
+
   const onAdd = async (): Promise<void> => {
     try {
-      await addToken.mutateAsync({ idToken: idToken.trim() });
+      await addToken.mutateAsync({ idToken: normalizeRfidCardNumber(idToken) });
       setIdToken('');
       setOpen(false);
       toast.show(t('account.rfidAdded'), 'success');
@@ -310,12 +313,14 @@ export default function RfidScreen(): React.JSX.Element {
           onChangeText={setIdToken}
           autoCapitalize="characters"
           autoCorrect={false}
+          helper={t('account.rfidNumberLength')}
+          {...(numberProblem === 'characters' ? { error: t('account.rfidNumberCharacters') } : {})}
         />
         <Button
           testID="rfid-submit"
           title={t('common.add')}
           loading={addToken.isPending}
-          disabled={idToken.trim().length < 4}
+          disabled={numberProblem != null}
           onPress={() => void onAdd()}
         />
       </Sheet>

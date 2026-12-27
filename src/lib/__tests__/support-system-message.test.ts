@@ -22,4 +22,17 @@ it.each([
   expect(say('Closed by the driver')).toBe(translation.support.system.driverClosed);
   expect(say('Reopened by the driver')).toBe(translation.support.system.driverReopened);
   expect(say('Something else')).toBe('Something else');
+
+  // A driver reads these too: they came in English whatever the language.
+  const { system, status, priorities } = translation.support;
+  expect(say('Status changed from open to in_progress')).toBe(
+    system.statusChanged.replace('{{from}}', status.open).replace('{{to}}', status.in_progress),
+  );
+  expect(say('Priority changed from low to high')).toBe(
+    system.priorityChanged.replace('{{from}}', priorities.low).replace('{{to}}', priorities.high),
+  );
+  expect(say('Assigned to Ana & Ben')).toContain('Ana');
+  expect(say('Refund of $5.00 issued for session ses_1')).toBe(
+    system.refundIssued.replace('{{amount}}', '$5.00').replace('{{session}}', 'ses_1'),
+  );
 });

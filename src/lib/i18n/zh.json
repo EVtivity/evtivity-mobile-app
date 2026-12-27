@@ -719,7 +719,9 @@
     "biometricMissingTitle": "此手机未设置锁屏",
     "biometricMissing": "请先在手机设置中设置指纹、面容识别或 PIN 码。应用将用它解锁。",
     "biometricTurnedOff": "应用锁已关闭，因为此手机不再设有锁屏。",
-    "yearRange": "请输入 {{from}} 至 {{to}} 之间的年份。"
+    "yearRange": "请输入 {{from}} 至 {{to}} 之间的年份。",
+    "rfidNumberLength": "RFID 卡号长度为 4 至 64 个字符。",
+    "rfidNumberCharacters": "RFID 卡号只能包含字母、数字和连字符。"
   },
   "payments": {
     "title": "支付",
@@ -768,6 +770,13 @@
     "closeFailed": "无法关闭工单，请重试。",
     "reopenNote": "发送消息即可重新打开此工单。",
     "system": {
+      "statusChanged": "状态已从{{from}}更改为{{to}}",
+      "priorityChanged": "优先级已从{{from}}更改为{{to}}",
+      "categoryChanged": "类别已从{{from}}更改为{{to}}",
+      "assigned": "已分配给 {{name}}",
+      "assignmentRemoved": "已取消分配",
+      "refundRequested": "已为会话 {{session}} 申请退款 {{amount}}。支付服务商尚需确认。",
+      "refundIssued": "已为会话 {{session}} 退款 {{amount}}",
       "driverClosed": "您已关闭该请求",
       "driverReopened": "您已重新打开该请求"
     },
@@ -837,7 +846,13 @@
         "check_token_active": "检查 RFID 卡是否有效"
       }
     },
-    "caseCreated": "工单创建成功"
+    "caseCreated": "工单创建成功",
+    "priorities": {
+      "low": "低",
+      "medium": "中",
+      "high": "高",
+      "urgent": "紧急"
+    }
   },
   "notifications": {
     "title": "通知",

@@ -1,0 +1,24 @@
+// Copyright (c) 2024-2027 EVtivity. All rights reserved.
+// SPDX-License-Identifier: BUSL-1.1
+
+// GENERATED from @evtivity/lib/rfid-card-number (the CSMS repo). Do not edit by hand;
+// regenerate it from the CSMS repo.
+
+// The number of an RFID card as a driver types it. The API refuses what this refuses.
+
+export const RFID_CARD_NUMBER_MIN = 4;
+export const RFID_CARD_NUMBER_MAX = 64;
+export const RFID_CARD_NUMBER_PATTERN = /^[a-zA-Z0-9-]+$/;
+
+/** Printed numbers often come in groups ("04 A2 B3"): spaces are not part of the number. */
+export function normalizeRfidCardNumber(typed: string): string {
+  return typed.replace(/\s/g, '');
+}
+
+/** What is wrong with a typed number, null for a good one. */
+export function rfidCardNumberProblem(typed: string): 'required' | 'length' | 'characters' | null {
+  const number = normalizeRfidCardNumber(typed);
+  if (number === '') return 'required';
+  if (number.length < RFID_CARD_NUMBER_MIN || number.length > RFID_CARD_NUMBER_MAX) return 'length';
+  return RFID_CARD_NUMBER_PATTERN.test(number) ? null : 'characters';
+}

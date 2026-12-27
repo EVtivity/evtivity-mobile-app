@@ -719,7 +719,9 @@
     "biometricMissingTitle": "No Screen Lock on This Phone",
     "biometricMissing": "Set up a fingerprint, face recognition or a PIN in the settings of your phone first. The app uses it to unlock.",
     "biometricTurnedOff": "The app lock was turned off, because this phone has no screen lock any more.",
-    "yearRange": "Enter a year from {{from}} to {{to}}."
+    "yearRange": "Enter a year from {{from}} to {{to}}.",
+    "rfidNumberLength": "The number has 4 to 64 characters.",
+    "rfidNumberCharacters": "The number has only letters, digits and dashes."
   },
   "payments": {
     "title": "Payment",
@@ -768,6 +770,13 @@
     "closeFailed": "Failed to close the case. Please try again.",
     "reopenNote": "Sending a message reopens this case.",
     "system": {
+      "statusChanged": "Status changed from {{from}} to {{to}}",
+      "priorityChanged": "Priority changed from {{from}} to {{to}}",
+      "categoryChanged": "Category changed from {{from}} to {{to}}",
+      "assigned": "Assigned to {{name}}",
+      "assignmentRemoved": "Assignment removed",
+      "refundRequested": "Refund of {{amount}} requested for session {{session}}. The payment provider still has to confirm it.",
+      "refundIssued": "Refund of {{amount}} issued for session {{session}}",
       "driverClosed": "You closed the request",
       "driverReopened": "You reopened the request"
     },
@@ -837,7 +846,13 @@
         "check_token_active": "Check that the RFID card is active"
       }
     },
-    "caseCreated": "Case created successfully"
+    "caseCreated": "Case created successfully",
+    "priorities": {
+      "low": "Low",
+      "medium": "Medium",
+      "high": "High",
+      "urgent": "Urgent"
+    }
   },
   "notifications": {
     "title": "Notifications",

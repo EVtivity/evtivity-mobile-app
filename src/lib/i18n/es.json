@@ -719,7 +719,9 @@
     "biometricMissingTitle": "Este teléfono no tiene bloqueo de pantalla",
     "biometricMissing": "Configure primero una huella, el reconocimiento facial o un PIN en los ajustes del teléfono. La aplicación lo usa para desbloquearse.",
     "biometricTurnedOff": "El bloqueo de la aplicación se desactivó porque este teléfono ya no tiene bloqueo de pantalla.",
-    "yearRange": "Introduzca un año entre {{from}} y {{to}}."
+    "yearRange": "Introduzca un año entre {{from}} y {{to}}.",
+    "rfidNumberLength": "El número tiene de 4 a 64 caracteres.",
+    "rfidNumberCharacters": "El número solo contiene letras, cifras y guiones."
   },
   "payments": {
     "title": "Pago",
@@ -768,6 +770,13 @@
     "closeFailed": "No se pudo cerrar el caso. Inténtelo de nuevo.",
     "reopenNote": "Si envía un mensaje, este caso se vuelve a abrir.",
     "system": {
+      "statusChanged": "Estado cambiado de {{from}} a {{to}}",
+      "priorityChanged": "Prioridad cambiada de {{from}} a {{to}}",
+      "categoryChanged": "Categoría cambiada de {{from}} a {{to}}",
+      "assigned": "Asignado a {{name}}",
+      "assignmentRemoved": "Asignación eliminada",
+      "refundRequested": "Reembolso de {{amount}} solicitado para la sesión {{session}}. El proveedor de pagos aún debe confirmarlo.",
+      "refundIssued": "Reembolso de {{amount}} emitido para la sesión {{session}}",
       "driverClosed": "Usted cerró la solicitud",
       "driverReopened": "Usted reabrió la solicitud"
     },
@@ -837,7 +846,13 @@
         "check_token_active": "Comprobar que la tarjeta RFID esté activa"
       }
     },
-    "caseCreated": "Caso creado con éxito"
+    "caseCreated": "Caso creado con éxito",
+    "priorities": {
+      "low": "Baja",
+      "medium": "Media",
+      "high": "Alta",
+      "urgent": "Urgente"
+    }
   },
   "notifications": {
     "title": "Notificaciones",

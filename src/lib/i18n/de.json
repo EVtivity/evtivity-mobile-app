@@ -719,7 +719,9 @@
     "biometricMissingTitle": "Keine Displaysperre auf diesem Telefon",
     "biometricMissing": "Richte zuerst einen Fingerabdruck, die Gesichtserkennung oder eine PIN in den Einstellungen deines Telefons ein. Die App entsperrt sich damit.",
     "biometricTurnedOff": "Die App-Sperre wurde ausgeschaltet, weil dieses Telefon keine Displaysperre mehr hat.",
-    "yearRange": "Gib ein Jahr von {{from}} bis {{to}} ein."
+    "yearRange": "Gib ein Jahr von {{from}} bis {{to}} ein.",
+    "rfidNumberLength": "Die Nummer hat 4 bis 64 Zeichen.",
+    "rfidNumberCharacters": "Die Nummer enthält nur Buchstaben, Ziffern und Bindestriche."
   },
   "payments": {
     "title": "Zahlung",
@@ -768,6 +770,13 @@
     "closeFailed": "Der Fall konnte nicht geschlossen werden. Bitte versuche es erneut.",
     "reopenNote": "Eine neue Nachricht öffnet diesen Fall wieder.",
     "system": {
+      "statusChanged": "Status von {{from}} zu {{to}} geändert",
+      "priorityChanged": "Priorität von {{from}} zu {{to}} geändert",
+      "categoryChanged": "Kategorie von {{from}} zu {{to}} geändert",
+      "assigned": "Zugewiesen an {{name}}",
+      "assignmentRemoved": "Zuweisung aufgehoben",
+      "refundRequested": "Erstattung von {{amount}} für den Ladevorgang {{session}} angefordert. Der Zahlungsanbieter muss sie noch bestätigen.",
+      "refundIssued": "Erstattung von {{amount}} für den Ladevorgang {{session}} ausgeführt",
       "driverClosed": "Du hast die Anfrage geschlossen",
       "driverReopened": "Du hast die Anfrage wieder geöffnet"
     },
@@ -837,7 +846,13 @@
         "check_token_active": "Prüfen, ob die RFID-Karte aktiv ist"
       }
     },
-    "caseCreated": "Fall erfolgreich erstellt"
+    "caseCreated": "Fall erfolgreich erstellt",
+    "priorities": {
+      "low": "Niedrig",
+      "medium": "Mittel",
+      "high": "Hoch",
+      "urgent": "Dringend"
+    }
   },
   "notifications": {
     "title": "Benachrichtigungen",
