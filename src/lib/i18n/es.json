@@ -38,7 +38,7 @@
     "hidePassword": "Ocultar contraseña",
     "connectionLost": "Se perdió la conexión",
     "amountPlusTax": "{{amount}} más impuestos",
-    "notCharged": "Sin Cargo"
+    "notCharged": "Sin cargo"
   },
   "auth": {
     "signIn": "Iniciar sesión",
@@ -116,8 +116,8 @@
     "verifyEmailWhy": "Hasta que lo confirme, no podrá cargar ni buscar cargadores.",
     "verifyEmailDone": "Ya lo he confirmado",
     "verifyEmailNotYet": "Su dirección de correo electrónico aún no está confirmada.",
-    "useRecoveryCode": "Usar un Código de Recuperación",
-    "useVerificationCode": "Usar un Código de Verificación",
+    "useRecoveryCode": "Usar un código de recuperación",
+    "useVerificationCode": "Usar un código de verificación",
     "recoveryCodeSubtitle": "Introduzca uno de sus códigos de recuperación",
     "recoveryCodeLabel": "Código de recuperación",
     "recoveryCodeInvalid": "Código de recuperación no válido o ya usado. Inténtelo de nuevo.",
@@ -382,7 +382,7 @@
     "startChecking": "Se interrumpió la conexión. La aplicación está comprobando si comenzó la carga.",
     "chargerNumber": "Cargador {{station}}",
     "restrictionTimezoneUtc": "Las horas están en {{timezone}}",
-    "openActivity": "Abrir Actividad",
+    "openActivity": "Abrir actividad",
     "askAgain": "Comprobar de nuevo",
     "startNotConfirmed": "No pudimos confirmar el inicio y no hay ninguna sesión de carga suya en este cargador. Toque Iniciar carga para intentarlo de nuevo.",
     "startUnchecked": "Sigue sin haber conexión, así que no pudimos averiguar si la carga ha comenzado. Mire el cargador o su actividad antes de volver a iniciar.",
@@ -498,7 +498,7 @@
     "notificationPrefs": {
       "intro": "Elija qué notificaciones recibe en cada canal.",
       "notification": "Notificación",
-      "allNotifications": "Todas las Notificaciones",
+      "allNotifications": "Todas las notificaciones",
       "allChannelLabel": "Todas las notificaciones por {{channel}}",
       "eventChannelLabel": "{{event}} por {{channel}}",
       "channels": {
@@ -511,16 +511,16 @@
       "alwaysSentNote": "Los mensajes de cuenta y seguridad, como el restablecimiento de contraseña y los códigos de verificación, siempre se envían.",
       "noChannels": "Su operador aún no ha configurado notificaciones por correo electrónico ni por SMS.",
       "groups": {
-        "sessions": "Sesiones de Carga",
+        "sessions": "Sesiones de carga",
         "payments": "Pagos",
         "reservations": "Reservas",
         "invoices": "Facturas",
-        "supportCases": "Casos de Soporte",
+        "supportCases": "Casos de soporte",
         "rfidCards": "Tarjetas RFID",
         "maintenance": "Mantenimiento",
-        "stationWatch": "Seguimiento de Estaciones",
-        "prepaidBalance": "Saldo Prepago",
-        "fleetBilling": "Facturación de Flota"
+        "stationWatch": "Seguimiento de estaciones",
+        "prepaidBalance": "Saldo prepago",
+        "fleetBilling": "Facturación de flota"
       },
       "events": {
         "session.Started": "Carga iniciada",
@@ -653,7 +653,7 @@
     "priceDisplayNet": "Sin impuestos (neto)",
     "priceDisplayHelper": "Con impuestos muestra los precios con los impuestos sumados. Sin impuestos muestra los precios antes de impuestos. El importe cobrado es el mismo en ambos casos, y mientras no elija, se aplica la opción del operador.",
     "invoices": "Facturas",
-    "billingAddress": "Dirección de Facturación",
+    "billingAddress": "Dirección de facturación",
     "rfidBlockedByOperator": "Desactivada por el operador",
     "rfidExpired": "Vencida",
     "avatar": "Avatar",
@@ -700,7 +700,7 @@
       "none": "Predeterminada",
       "horizontal": "Reflejada"
     },
-    "editVehicle": "Editar Vehículo",
+    "editVehicle": "Editar vehículo",
     "vehicleSaved": "Vehículo guardado",
     "rfidManagedByOperator": "Su operador gestiona sus tarjetas RFID. Para añadir, cambiar o eliminar una tarjeta RFID, o para bloquear una perdida, contacte al operador.",
     "noRfidAssigned": "No tiene tarjetas RFID asignadas",
@@ -767,7 +767,7 @@
     "reply": "Responder",
     "none": "Sin casos de soporte",
     "submit": "Enviar",
-    "closeCase": "Cerrar Caso",
+    "closeCase": "Cerrar caso",
     "closeConfirmTitle": "¿Cerrar Este Caso?",
     "closeConfirmDescription": "El equipo de soporte verá que lo cerró. Envíe un mensaje en cualquier momento para volver a abrirlo.",
     "closeFailed": "No se pudo cerrar el caso. Inténtelo de nuevo.",
@@ -922,7 +922,7 @@
     "refunded": "Reembolsado"
   },
   "watch": {
-    "notifyWhenFree": "Avisarme Cuando Esté Libre",
+    "notifyWhenFree": "Avisarme cuando esté libre",
     "watching": "Dejar de vigilar",
     "added": "Le avisaremos cuando esta estación esté libre.",
     "removed": "Vigilancia eliminada.",
@@ -1140,7 +1140,7 @@
     "loadFailed": "No se pudieron cargar sus facturas. Intente nuevamente.",
     "notFound": "Factura no encontrada.",
     "invoice": "Factura",
-    "creditNote": "Nota de Crédito",
+    "creditNote": "Nota de crédito",
     "viaFleet": "A través de {{fleet}}",
     "period": "Periodo",
     "issued": "Emitida",
@@ -1165,15 +1165,15 @@
     "loadMore": "Cargar más"
   },
   "billingAddress": {
-    "title": "Dirección de Facturación",
+    "title": "Dirección de facturación",
     "description": "Aparece en las facturas que su flota le emite.",
     "nudge": "Su flota le factura sus sesiones a usted. Añada su dirección de facturación para que aparezca en sus facturas.",
-    "name": "Nombre en la Factura",
+    "name": "Nombre en la factura",
     "nameHelp": "Déjelo vacío para usar su nombre y apellidos.",
     "street": "Calle",
     "city": "Ciudad",
-    "state": "Estado o Región",
-    "zip": "Código Postal",
+    "state": "Estado o región",
+    "zip": "Código postal",
     "country": "País",
     "updated": "Dirección de facturación guardada.",
     "updateFailed": "No se pudo guardar la dirección de facturación."
@@ -1202,8 +1202,8 @@
     "lastSeen": "Visto por última vez",
     "lastSeenValue": "{{station}}, {{time}}",
     "color": "Color",
-    "bodyType": "Tipo de Carrocería",
-    "notSet": "Sin Definir",
+    "bodyType": "Tipo de carrocería",
+    "notSet": "Sin definir",
     "colors": {
       "white": "Blanco",
       "black": "Negro",
@@ -1212,17 +1212,17 @@
       "blue": "Azul",
       "red": "Rojo",
       "green": "Verde",
-      "brown_beige": "Marrón o Beige",
-      "yellow_orange": "Amarillo o Naranja",
+      "brown_beige": "Marrón o beige",
+      "yellow_orange": "Amarillo o naranja",
       "other": "Otro"
     },
     "bodyTypes": {
       "sedan": "Sedán",
       "hatchback": "Hatchback",
       "suv": "SUV",
-      "pickup_truck": "Camioneta Pickup",
+      "pickup_truck": "Camioneta pickup",
       "van": "Furgoneta",
-      "box_truck": "Camión de Caja",
+      "box_truck": "Camión de caja",
       "bus": "Autobús",
       "semi_truck": "Tractocamión"
     }
