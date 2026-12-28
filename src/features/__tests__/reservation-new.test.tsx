@@ -202,7 +202,8 @@ it('counts on the clock of the site', async () => {
 });
 
 it('asks which port to reserve; a busy one only stands in the way until it is free', async () => {
-  // Port 2 is reserved until 21:10, four hours are asked for: 22:30 is the first start for it.
+  // Port 2 is only reserved, until 21:10: it is free from then on, so 21:30 is its first start,
+  // also with four hours asked for a port that a car uses.
   evses = [evse(1), evse(2, true), evse(3)];
   features = { ...features, reservationBusyCheckHours: 4 };
   await open();
@@ -211,9 +212,9 @@ it('asks which port to reserve; a busy one only stands in the way until it is fr
   expect(screen.getByTestId('port-2')).toBeDisabled();
   expect(screen.getByText('Not free right now. Pick a later start to reserve it.')).toBeTruthy();
   await fireEvent.press(screen.getByText('Schedule'));
-  await fireEvent.press(screen.getByText(/^3:30\sAM$/));
+  await fireEvent.press(screen.getByText(/^2:30\sAM$/));
   expect(screen.getByTestId('port-2')).toBeDisabled();
-  await fireEvent.press(screen.getByText(/^4:00\sAM$/));
+  await fireEvent.press(screen.getByText(/^3:00\sAM$/));
   expect(screen.getByTestId('port-2')).toBeEnabled();
   expect(
     screen.getByText('Not free right now, but you can reserve it for the time you chose.'),
@@ -222,7 +223,7 @@ it('asks which port to reserve; a busy one only stands in the way until it is fr
   await wait(10);
   await confirm();
   expect(sent()).toEqual([
-    expect.objectContaining({ evseId: 2, startsAt: '2026-12-24T22:30:00.000Z' }),
+    expect.objectContaining({ evseId: 2, startsAt: '2026-12-24T21:30:00.000Z' }),
   ]);
   // Back to now: the port no longer fits, so nothing can be confirmed.
   await fireEvent.press(screen.getByText('Now'));

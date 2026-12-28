@@ -99,9 +99,10 @@ export type PortReservable = 'yes' | 'busy_now' | 'later_only' | 'no';
 
 /**
  * Whether the driver can reserve a port for a start, by the rules of the
- * server: a port that is busy or reserved now only for a start after the
- * reservation that holds it and at least `busyCheckHours` away. `startsAt` is
- * null for a reservation for now.
+ * server and of the portal (`isEvseSelectable` in its `connector-status.ts`): a
+ * port that is only reserved from the end of that reservation on, a port with a
+ * car for a start at least `busyCheckHours` away. `startsAt` is null for a
+ * reservation for now.
  */
 export function portReservable(
   evse: SelectableEvse,
@@ -111,13 +112,16 @@ export function portReservable(
   if (!chargerUsable(charger)) return 'no';
   if (isFreeNow(evse)) return 'yes';
   const { startsAt, now, busyCheckHours } = start;
-  if (startsAt == null || startsAt - now < busyCheckHours * 3_600_000) return 'later_only';
+  if (startsAt == null) return 'later_only';
   // A hold whose end is unknown is left to the overlap check of the server.
-  const heldUntil =
-    evse.reserved && evse.reservationExpiresAt != null
-      ? new Date(evse.reservationExpiresAt).getTime()
-      : now;
-  return startsAt < heldUntil ? 'later_only' : 'busy_now';
+  if (evse.reserved && evse.reservationExpiresAt != null) {
+    if (startsAt < new Date(evse.reservationExpiresAt).getTime()) return 'later_only';
+    // Held only by a reservation, no car at it: free from its end on.
+    if (evse.connectors.every((c) => c.status === 'available' || c.status === 'reserved')) {
+      return 'busy_now';
+    }
+  }
+  return startsAt - now < busyCheckHours * 3_600_000 ? 'later_only' : 'busy_now';
 }
 
 /** A car is plugged in: the pre-start flow waits for it (as the portal). */

@@ -154,6 +154,26 @@ describe('portReservable', () => {
     ['a port with a car later', charging, hours(3), 'busy_now'],
     ['a reserved port before the reservation ends', held, hours(3.5), 'later_only'],
     ['a reserved port after it', held, hours(4), 'busy_now'],
+    [
+      'a port only reserved, from the end of the reservation on',
+      port({
+        connectors: [{ status: 'available' }, { status: 'reserved' }],
+        reserved: true,
+        reservationExpiresAt: new Date(hours(1)).toISOString(),
+      }),
+      hours(1),
+      'busy_now',
+    ],
+    [
+      'a reserved port with a car, soon after the reservation',
+      port({
+        connectors: [{ status: 'charging' }],
+        reserved: true,
+        reservationExpiresAt: new Date(hours(1)).toISOString(),
+      }),
+      hours(1),
+      'later_only',
+    ],
     ['a reservation without a known end', port({ reserved: true }), hours(3), 'busy_now'],
   ])('%s', (_name, evse, startsAt, expected) => {
     expect(portReservable(evse, online, at(startsAt))).toBe(expected);
