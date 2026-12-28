@@ -4,7 +4,17 @@
 import React from 'react';
 import { View } from 'react-native';
 import { useTranslation } from 'react-i18next';
-import { Screen, Text, Field, Button, Card, Spinner, BackButton, useToast } from '@/components/ui';
+import {
+  Screen,
+  Text,
+  Field,
+  Button,
+  Card,
+  Spinner,
+  BackButton,
+  LoadError,
+  useToast,
+} from '@/components/ui';
 import { useAuth } from '@/lib/auth';
 import { apiErrorMessage, formFieldErrors } from '@/lib/api';
 import { isMemberBilled } from '@/lib/fleet-billing';
@@ -17,10 +27,10 @@ import {
   type DriverBillingAddress,
 } from '@/lib/billing-address';
 import { useDriverBillingAddress, useUpdateBillingAddress } from '@/features/account';
+import { useFormEdits } from '@/lib/form-edits';
 import { useFleetEnabled } from '@/features/app-info';
 import { Redirect } from 'expo-router';
 
-// The form, mounted once the stored address has loaded so it starts from it.
 function AddressForm({
   address,
 }: {
@@ -31,13 +41,14 @@ function AddressForm({
   const driver = useAuth((s) => s.driver);
   const update = useUpdateBillingAddress();
 
-  const [form, setForm] = React.useState<BillingAddressForm>(() => toBillingAddressForm(address));
+  const form = useFormEdits<BillingAddressForm>(toBillingAddressForm(address), driver?.id ?? '');
   const [fieldErrors, setFieldErrors] = React.useState<Record<string, string>>({});
 
   const onSave = async (): Promise<void> => {
     setFieldErrors({});
     try {
-      await update.mutateAsync(toBillingAddressBody(form));
+      await update.mutateAsync(toBillingAddressBody(form.changed));
+      form.saved(form.values);
       toast.show(t('billingAddress.updated'), 'success');
     } catch (err) {
       const errors = formFieldErrors(
@@ -62,8 +73,8 @@ function AddressForm({
           key={key}
           testID={`billing-address-${key}`}
           label={t(`billingAddress.${label}`)}
-          value={form[key]}
-          onChangeText={(v) => setForm((f) => ({ ...f, [key]: v }))}
+          value={form.values[key]}
+          onChangeText={(v) => form.set(key, v)}
           maxLength={maxLength}
           autoComplete={autoComplete}
           autoCapitalize="words"
@@ -90,7 +101,7 @@ function AddressForm({
 // (PATCH /v1/portal/driver/billing-address). A blank field clears it.
 export default function BillingAddressScreen(): React.JSX.Element {
   const { t } = useTranslation();
-  const { address, billing, isLoading } = useDriverBillingAddress();
+  const { address, billing, query } = useDriverBillingAddress();
   const fleetEnabled = useFleetEnabled();
   const showNudge = isMemberBilled(billing) && isBillingAddressEmpty(address);
 
@@ -114,7 +125,14 @@ export default function BillingAddressScreen(): React.JSX.Element {
         </Card>
       ) : null}
 
-      {isLoading ? <Spinner /> : <AddressForm address={address} />}
+      {query.isLoading ? (
+        <Spinner />
+      ) : query.data == null ? (
+        // Never an empty form over an address that could not be read.
+        <LoadError error={query.error} onRetry={() => void query.refetch()} />
+      ) : (
+        <AddressForm address={address} />
+      )}
     </Screen>
   );
 }

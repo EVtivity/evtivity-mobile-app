@@ -127,7 +127,7 @@ jest.mock('@/components/ui', () => {
 });
 
 import React from 'react';
-import { fireEvent, render, waitFor } from '@testing-library/react-native';
+import { act, fireEvent, render, waitFor } from '@testing-library/react-native';
 import { QueryClient, QueryClientProvider } from '@tanstack/react-query';
 import { initTestI18n } from '@/test-utils/i18n';
 import { FIRST_RENDER_TIMEOUT_MS } from '@/test-utils/timeouts';
@@ -213,6 +213,21 @@ describe('Vehicles screen color and body type', () => {
       }),
     );
     await waitFor(() => expect(mockToast).toHaveBeenCalledWith('Vehicle saved', 'success'));
+  });
+
+  it('saves only the color the driver picked, whatever the body type is by now', async () => {
+    mockPatch.mockResolvedValue({ ...KIA, color: 'red', bodyType: 'sedan' });
+    const screen = await renderScreen();
+    await fireEvent.press(await screen.findByTestId('vehicle-edit-veh_1'));
+    await fireEvent.press(await screen.findByTestId('chip-red'));
+    // The driver changes the body type in the portal while the sheet is open.
+    vehicles = [{ ...KIA, bodyType: 'sedan' }];
+    await act(async () => clients.at(-1)?.invalidateQueries());
+    expect(await screen.findByText('2025 · Green · Sedan')).toBeTruthy();
+    await fireEvent.press(screen.getByTestId('vehicle-appearance-save'));
+    await waitFor(() =>
+      expect(mockPatch).toHaveBeenCalledWith('/v1/portal/vehicles/veh_1', { color: 'red' }),
+    );
   });
 
   it('removes both with Not Set', async () => {

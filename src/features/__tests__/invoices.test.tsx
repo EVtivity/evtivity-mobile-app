@@ -28,6 +28,7 @@ jest.mock('@/lib/api', () => {
     }
   }
   return {
+    apiErrorMessage: () => 'Something went wrong',
     ApiError,
     getApiErrorFieldDetails: () => ({}),
     api: {
@@ -106,7 +107,7 @@ jest.mock('@/components/ui', () => {
 });
 
 import React from 'react';
-import { fireEvent, render, waitFor } from '@testing-library/react-native';
+import { act, fireEvent, render, waitFor } from '@testing-library/react-native';
 import { QueryClient, QueryClientProvider } from '@tanstack/react-query';
 import { initTestI18n } from '@/test-utils/i18n';
 import { FIRST_RENDER_TIMEOUT_MS } from '@/test-utils/timeouts';
@@ -298,9 +299,9 @@ describe('Invoice detail screen', () => {
 
 describe('Billing address screen', () => {
   it(
-    'nudges a member-billed driver without an address and saves blank fields as null',
+    'nudges a member-billed driver without an address and saves the edited fields only',
     async () => {
-      mockPatch.mockResolvedValue({});
+      mockPatch.mockResolvedValue(EMPTY_ADDRESS);
       const screen = await renderWithQuery(<BillingAddressScreen />);
       expect(await screen.findByTestId('billing-address-nudge')).toBeTruthy();
 
@@ -313,7 +314,6 @@ describe('Billing address screen', () => {
 
       await waitFor(() =>
         expect(mockPatch).toHaveBeenCalledWith('/v1/portal/driver/billing-address', {
-          ...EMPTY_ADDRESS,
           billingStreet: 'Main St 1',
           billingCity: 'Berlin',
         }),
@@ -324,6 +324,34 @@ describe('Billing address screen', () => {
     },
     FIRST_RENDER_TIMEOUT_MS,
   );
+
+  it('keeps the typed street and leaves a city that changed in the portal alone', async () => {
+    me = {
+      billingAddress: { ...EMPTY_ADDRESS, billingStreet: 'Main St 1', billingCity: 'Berlin' },
+    };
+    mockPatch.mockResolvedValue(EMPTY_ADDRESS);
+    const screen = await renderWithQuery(<BillingAddressScreen />);
+    const field = (key: string) => screen.getByTestId(`billing-address-${key}`);
+    await screen.findByTestId('billing-address-billingStreet');
+    await fireEvent.changeText(field('billingStreet'), 'Park Ave 2');
+    me = { billingAddress: { ...EMPTY_ADDRESS, billingStreet: 'x', billingCity: 'Hamburg' } };
+    await act(async () => clients.at(-1)?.invalidateQueries());
+    await waitFor(() => expect(field('billingCity').props.value).toBe('Hamburg'));
+    expect(field('billingStreet').props.value).toBe('Park Ave 2');
+    await fireEvent.press(screen.getByTestId('billing-address-save'));
+    await waitFor(() =>
+      expect(mockPatch).toHaveBeenCalledWith('/v1/portal/driver/billing-address', {
+        billingStreet: 'Park Ave 2',
+      }),
+    );
+  });
+
+  it('offers a retry instead of an empty form when the address could not be read', async () => {
+    mockGet.mockRejectedValue(new Error('down'));
+    const screen = await renderWithQuery(<BillingAddressScreen />);
+    expect(await screen.findByTestId('load-error-retry')).toBeTruthy();
+    expect(screen.queryByTestId('billing-address-save')).toBeNull();
+  });
 
   it('shows no nudge when the fleet itself is invoiced', async () => {
     me = { billing: { mode: 'account', fleetName: 'Acme', invoicedTo: 'fleet' } };

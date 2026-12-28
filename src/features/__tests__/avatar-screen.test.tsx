@@ -127,7 +127,7 @@ jest.mock('@/components/ui', () => {
 });
 
 import React from 'react';
-import { fireEvent, render, waitFor } from '@testing-library/react-native';
+import { act, fireEvent, render, waitFor } from '@testing-library/react-native';
 import { QueryClient, QueryClientProvider } from '@tanstack/react-query';
 import { initTestI18n } from '@/test-utils/i18n';
 import AvatarScreen from '../../../app/(tabs)/account/avatar';
@@ -195,6 +195,27 @@ describe('Avatar screen', () => {
       .getAllByTestId(/^avatar-(save|random|remove)$/)
       .map((el) => el.props.testID as string);
     expect(ids).toEqual(['avatar-save', 'avatar-random', 'avatar-remove']);
+  });
+
+  it('shows an avatar the portal saved after its own save', async () => {
+    const screen = await renderScreen();
+    await fireEvent.press(await screen.findByTestId('chip-frizzle'));
+    await fireEvent.press(screen.getByTestId('avatar-save'));
+    await waitFor(() => expect(mockToast).toHaveBeenCalledWith('Avatar saved.', 'success'));
+    avatar = { ...GENERATED, seed: 'from-the-portal' };
+    await act(async () => {
+      await clients.at(-1)?.invalidateQueries();
+      // The query tells its screens in the next task.
+      await new Promise((resolve) => setTimeout(resolve, 0));
+    });
+    mockPut.mockClear();
+    await fireEvent.press(screen.getByTestId('avatar-save'));
+    await waitFor(() =>
+      expect(mockPut).toHaveBeenCalledWith(
+        '/v1/portal/driver/avatar',
+        expect.objectContaining({ seed: 'from-the-portal' }),
+      ),
+    );
   });
 
   it('saves the saved avatar with a changed option', async () => {

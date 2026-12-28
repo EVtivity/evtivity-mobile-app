@@ -42,6 +42,7 @@ import {
   isVehicleColor,
 } from '@/lib/vehicle-appearance';
 import { useFeatures } from '@/features/app-info';
+import { useFormEdits } from '@/lib/form-edits';
 
 function IdRow({ label, value }: { label: string; value: string }): React.JSX.Element {
   return (
@@ -189,6 +190,13 @@ function vehicleSubtitle(v: Vehicle, t: (key: string) => string): string | undef
 
 const NO_APPEARANCE: Appearance = { color: '', bodyType: '' };
 
+function appearanceOf(v: Vehicle | undefined): Appearance {
+  return {
+    color: isVehicleColor(v?.color) ? v.color : '',
+    bodyType: isVehicleBodyType(v?.bodyType) ? v.bodyType : '',
+  };
+}
+
 export default function VehiclesScreen(): React.JSX.Element {
   const { t } = useTranslation();
   const toast = useToast();
@@ -214,7 +222,12 @@ export default function VehiclesScreen(): React.JSX.Element {
   const [appearance, setAppearance] = React.useState<Appearance>(NO_APPEARANCE);
   // The vehicle whose color and body type are being edited.
   const [editing, setEditing] = React.useState<{ id: string; label: string } | null>(null);
-  const [editAppearance, setEditAppearance] = React.useState<Appearance>(NO_APPEARANCE);
+
+  // The live vehicle, not a copy of the tap: only the picks of the driver are saved.
+  const appearanceEdits = useFormEdits(
+    appearanceOf(vehicles.data?.find((v) => v.id === editing?.id)),
+    editing?.id ?? '',
+  );
 
   const makes = lookup.data?.makes ?? [];
   const models = (lookup.data?.models ?? []).filter((m) => m.make === make).map((m) => m.model);
@@ -262,20 +275,17 @@ export default function VehiclesScreen(): React.JSX.Element {
   };
 
   const onEdit = (v: Vehicle, label: string): void => {
-    setEditAppearance({
-      color: isVehicleColor(v.color) ? v.color : '',
-      bodyType: isVehicleBodyType(v.bodyType) ? v.bodyType : '',
-    });
     setEditing({ id: v.id, label });
   };
 
   const onSaveAppearance = async (): Promise<void> => {
     if (editing == null) return;
+    const { color, bodyType } = appearanceEdits.changed;
     try {
       await updateAppearance.mutateAsync({
         id: editing.id,
-        color: editAppearance.color === '' ? null : editAppearance.color,
-        bodyType: editAppearance.bodyType === '' ? null : editAppearance.bodyType,
+        ...(color != null ? { color: color === '' ? null : color } : {}),
+        ...(bodyType != null ? { bodyType: bodyType === '' ? null : bodyType } : {}),
       });
       setEditing(null);
       toast.show(t('account.vehicleSaved'), 'success');
@@ -426,7 +436,14 @@ export default function VehiclesScreen(): React.JSX.Element {
       >
         <ScrollView keyboardShouldPersistTaps="handled" className="max-h-[440px]">
           <View className="gap-4">
-            <AppearanceChips value={editAppearance} onChange={setEditAppearance} />
+            <AppearanceChips
+              value={appearanceEdits.values}
+              onChange={({ color, bodyType }) => {
+                // One pick at a time: the other one is no edit.
+                if (color !== appearanceEdits.values.color) appearanceEdits.set('color', color);
+                else appearanceEdits.set('bodyType', bodyType);
+              }}
+            />
             <Button
               testID="vehicle-appearance-save"
               title={t('common.save')}

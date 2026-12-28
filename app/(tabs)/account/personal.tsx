@@ -21,8 +21,9 @@ import { timezoneLabel, timezoneOptions } from '@/lib/timezone-options.generated
 import { useAuth } from '@/lib/auth';
 import { ApiError, apiErrorMessage, getApiErrorFieldDetails, portalPageUrl } from '@/lib/api';
 import { driverHoldsFactor, PORTAL_PERSONAL_PATH } from '@/lib/mfa';
-import { useMfaStatus, useUpdateProfile } from '@/features/account';
+import { useFreshDriver, useMfaStatus, useUpdateProfile } from '@/features/account';
 import { useBranding } from '@/features/app-info';
+import { useFormEdits } from '@/lib/form-edits';
 import { useCompanyPriceDisplay } from '@/features/price-display';
 import { enabledLanguageOptions, setAppLanguage, LANGUAGE_LABELS } from '@/lib/i18n';
 import type { LanguageCode } from '@/lib/config';
@@ -33,7 +34,17 @@ import { formatPhoneAsTyped, formatPhoneForField, phoneForCountry } from '@/lib/
 // Brand-configured languages, in display order.
 const LANGUAGE_OPTIONS = enabledLanguageOptions();
 
-type DistanceUnit = 'miles' | 'km';
+interface ProfileForm {
+  firstName: string;
+  lastName: string;
+  phone: string;
+  language: string;
+  timezone: string;
+  distanceUnit: 'miles' | 'km';
+  /** Null follows the company setting. */
+  priceDisplay: PriceDisplay | null;
+  uiTheme: UiTheme;
+}
 
 const UI_THEME_LABEL_KEYS: Record<UiTheme, { label: string; description: string }> = {
   default: { label: 'account.uiThemeDefault', description: 'account.uiThemeDefaultDescription' },
@@ -52,36 +63,37 @@ export default function PersonalInfoScreen(): React.JSX.Element {
   const toast = useToast();
   const driver = useAuth((s) => s.driver);
   const updateProfile = useUpdateProfile();
+  useFreshDriver();
   const portalNotice = usePortalNotice();
   // A driver with a factor proves it to change the phone number (SMS codes go
   // there), which this app does not do: the change is made in the portal.
   const mfa = useMfaStatus();
   const branding = useBranding();
 
-  const [firstName, setFirstName] = React.useState(driver?.firstName ?? '');
-  const [lastName, setLastName] = React.useState(driver?.lastName ?? '');
-  const country = branding.data?.country ?? null;
-  // The phone field is grouped for the company country; null shows the stored number.
-  const [phoneText, setPhoneText] = React.useState<string | null>(null);
-  const storedPhone = driver?.phone ?? '';
-  const phone = phoneText ?? (storedPhone === '' ? '' : formatPhoneForField(storedPhone, country));
-  const phoneE164 = phoneForCountry(phone, country);
-  const [language, setLanguage] = React.useState(driver?.language ?? 'en');
-  const [timezone, setTimezone] = React.useState(driver?.timezone ?? '');
-  const [distanceUnit, setDistanceUnit] = React.useState<DistanceUnit>(
-    driver?.distanceUnit === 'km' ? 'km' : 'miles',
-  );
-  // Null follows the company setting.
-  const [priceDisplay, setPriceDisplay] = React.useState<PriceDisplay | null>(
-    driver?.priceDisplay ?? null,
-  );
   const companyPriceDisplay = useCompanyPriceDisplay();
   // The theme in use: the account's, else the device's copy (an older API).
   const appliedUiTheme = useUiTheme((s) => s.theme);
   const setAppliedUiTheme = useUiTheme((s) => s.setTheme);
   const accountHasUiTheme = driver?.uiTheme != null;
-  const savedUiTheme = accountHasUiTheme ? parseUiTheme(driver?.uiTheme) : appliedUiTheme;
-  const [uiTheme, setUiTheme] = React.useState<UiTheme>(savedUiTheme);
+
+  const country = branding.data?.country ?? null;
+  const storedPhone = driver?.phone ?? '';
+  const form = useFormEdits<ProfileForm>(
+    {
+      firstName: driver?.firstName ?? '',
+      lastName: driver?.lastName ?? '',
+      // The phone field is grouped for the company country.
+      phone: storedPhone === '' ? '' : formatPhoneForField(storedPhone, country),
+      language: driver?.language ?? 'en',
+      timezone: driver?.timezone ?? '',
+      distanceUnit: driver?.distanceUnit === 'km' ? 'km' : 'miles',
+      priceDisplay: driver?.priceDisplay ?? null,
+      uiTheme: accountHasUiTheme ? parseUiTheme(driver?.uiTheme) : appliedUiTheme,
+    },
+    driver?.id ?? '',
+  );
+  const { firstName, lastName, phone, language, timezone, distanceUnit, priceDisplay, uiTheme } =
+    form.values;
   const [themePickerVisible, setThemePickerVisible] = React.useState(false);
   const [fieldErrors, setFieldErrors] = React.useState<Record<string, string>>({});
   const [langPickerVisible, setLangPickerVisible] = React.useState(false);
@@ -116,22 +128,21 @@ export default function PersonalInfoScreen(): React.JSX.Element {
     }
     setFieldErrors(nameErrors);
     if (Object.keys(nameErrors).length > 0) return;
-    const input: Parameters<typeof updateProfile.mutateAsync>[0] = {};
-    if (firstName.trim() !== (driver?.firstName ?? '')) input.firstName = firstName.trim();
-    if (lastName.trim() !== (driver?.lastName ?? '')) input.lastName = lastName.trim();
     // Sent in E.164: a national number takes the company country code.
-    const phoneToSend = phone.trim() === '' ? '' : (phoneE164 ?? phone.trim());
-    if (phoneToSend !== storedPhone) input.phone = phoneToSend;
+    const phoneE164 = phoneForCountry(phone, country);
     if (phone.trim() !== '' && phoneE164 == null) {
       setFieldErrors({ phone: t('account.phoneInvalid') });
       return;
     }
-    if (language !== (driver?.language ?? '')) input.language = language;
-    if (timezone.trim() !== (driver?.timezone ?? '')) input.timezone = timezone.trim();
-    if (distanceUnit !== driver?.distanceUnit) input.distanceUnit = distanceUnit;
-    if (priceDisplay !== (driver?.priceDisplay ?? null)) input.priceDisplay = priceDisplay;
+    // The edited fields only: what the portal or an operator changed meanwhile stays.
+    const input: Parameters<typeof updateProfile.mutateAsync>[0] = { ...form.changed };
+    if (input.firstName != null) input.firstName = input.firstName.trim();
+    if (input.lastName != null) input.lastName = input.lastName.trim();
+    const phoneToSend = phoneE164 ?? '';
+    if (phoneToSend === storedPhone) delete input.phone;
+    else if (input.phone != null) input.phone = phoneToSend;
     // An API before v0.1.51 has no theme field: the choice then stays on the device.
-    if (accountHasUiTheme && uiTheme !== savedUiTheme) input.uiTheme = uiTheme;
+    if (!accountHasUiTheme) delete input.uiTheme;
 
     if (input.phone !== undefined && driverHoldsFactor(mfa.data)) {
       const message = t('account.phonePortalChange');
@@ -145,6 +156,7 @@ export default function PersonalInfoScreen(): React.JSX.Element {
       // Apply the new UI language and theme only once the preference is saved.
       if (input.language != null) await setAppLanguage(language);
       if (uiTheme !== appliedUiTheme) setAppliedUiTheme(uiTheme);
+      form.saved(form.values);
       // In the language just chosen, which this render does not know yet.
       toast.show(i18n.t('common.saved'), 'success');
     } catch (err) {
@@ -176,7 +188,7 @@ export default function PersonalInfoScreen(): React.JSX.Element {
           testID="personal-firstName"
           label={t('auth.firstName')}
           value={firstName}
-          onChangeText={setFirstName}
+          onChangeText={(value) => form.set('firstName', value)}
           autoCapitalize="words"
           error={fieldErrors.firstName}
         />
@@ -184,7 +196,7 @@ export default function PersonalInfoScreen(): React.JSX.Element {
           testID="personal-lastName"
           label={t('auth.lastName')}
           value={lastName}
-          onChangeText={setLastName}
+          onChangeText={(value) => form.set('lastName', value)}
           autoCapitalize="words"
           error={fieldErrors.lastName}
         />
@@ -194,10 +206,13 @@ export default function PersonalInfoScreen(): React.JSX.Element {
           value={phone}
           onChangeText={(next) => {
             // Deleting keeps the text, so a grouping character never blocks a backspace.
-            setPhoneText(next.length > phone.length ? formatPhoneAsTyped(next, country) : next);
+            form.set(
+              'phone',
+              next.length > phone.length ? formatPhoneAsTyped(next, country) : next,
+            );
           }}
           onBlur={() => {
-            setPhoneText(formatPhoneForField(phone, country));
+            if (form.changed.phone != null) form.set('phone', formatPhoneForField(phone, country));
           }}
           keyboardType="phone-pad"
           autoComplete="tel"
@@ -245,7 +260,7 @@ export default function PersonalInfoScreen(): React.JSX.Element {
               { value: 'km', label: t('account.unitKm') },
             ]}
             value={distanceUnit}
-            onChange={setDistanceUnit}
+            onChange={(value) => form.set('distanceUnit', value)}
           />
         </View>
 
@@ -300,7 +315,7 @@ export default function PersonalInfoScreen(): React.JSX.Element {
             selected={l.code === language}
             onPress={() => {
               // Remember the choice; the UI language switches on Save.
-              setLanguage(l.code);
+              form.set('language', l.code);
               setLangPickerVisible(false);
             }}
           />
@@ -321,7 +336,7 @@ export default function PersonalInfoScreen(): React.JSX.Element {
             selected={value === uiTheme}
             onPress={() => {
               // Remember the choice. It is saved with the profile on Save.
-              setUiTheme(value);
+              form.set('uiTheme', value);
               setThemePickerVisible(false);
             }}
           />
@@ -341,7 +356,7 @@ export default function PersonalInfoScreen(): React.JSX.Element {
             selected={o.value === priceDisplay}
             onPress={() => {
               // Remember the choice. It is saved with the profile on Save.
-              setPriceDisplay(o.value);
+              form.set('priceDisplay', o.value);
               setPricePickerVisible(false);
             }}
           />
@@ -361,7 +376,7 @@ export default function PersonalInfoScreen(): React.JSX.Element {
             selected={o.value === timezone}
             onPress={() => {
               // Remember the choice. It is saved with the profile on Save.
-              setTimezone(o.value);
+              form.set('timezone', o.value);
               setTimezonePickerVisible(false);
             }}
           />

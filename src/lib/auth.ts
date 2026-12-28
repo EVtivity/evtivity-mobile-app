@@ -88,6 +88,8 @@ interface AuthState {
   // ended (the account was deleted): no logout call, tokens and caches cleared.
   endLocalSession: () => Promise<void>;
   setDriver: (driver: Driver) => void;
+  // Reads the profile again for its form. A failed read keeps the one the app has.
+  refreshDriver: () => Promise<void>;
   lock: () => void;
   unlock: () => void;
   setBiometricEnabled: (on: boolean) => Promise<void>;
@@ -320,6 +322,14 @@ export const useAuth = create<AuthState>((set, get) => ({
   },
 
   setDriver: (driver) => set({ driver }),
+
+  refreshDriver: async () => {
+    const epoch = sessionEpoch();
+    const before = get().driver;
+    const read = await api.get<Driver>('/v1/portal/auth/me').catch(() => null);
+    // A profile saved meanwhile is newer than this answer.
+    if (read != null && epoch === sessionEpoch() && get().driver === before) set({ driver: read });
+  },
 
   lock: () => set({ locked: true }),
 

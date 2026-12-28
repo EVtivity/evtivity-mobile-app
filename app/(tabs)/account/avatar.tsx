@@ -94,7 +94,11 @@ export default function AvatarScreen(): React.JSX.Element {
   const onSave = (): void => {
     if (draft == null) return;
     setAvatar.mutate(draft, {
-      onSuccess: () => toast.show(t('account.avatarSaved'), 'success'),
+      onSuccess: () => {
+        // The saved avatar shows from here on, also when the portal changes it.
+        setEdited((now) => (now === draft ? null : now));
+        toast.show(t('account.avatarSaved'), 'success');
+      },
       onError: (err) => showApiError(err),
     });
   };

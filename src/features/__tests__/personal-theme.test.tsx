@@ -24,8 +24,13 @@ jest.mock('@/lib/api', () => ({
     del: jest.fn(),
   },
 }));
-const mockAuthState: { setDriver: jest.Mock; driver: Record<string, unknown> } = {
+const mockAuthState: {
+  setDriver: jest.Mock;
+  refreshDriver: jest.Mock;
+  driver: Record<string, unknown>;
+} = {
   setDriver: jest.fn(),
+  refreshDriver: jest.fn(async () => undefined),
   driver: {},
 };
 jest.mock('@/lib/auth', () => ({
@@ -88,7 +93,7 @@ jest.mock('@/components/ui', () => {
 
 import React from 'react';
 import { act, fireEvent, render, waitFor } from '@testing-library/react-native';
-import { QueryClient, QueryClientProvider } from '@tanstack/react-query';
+import { focusManager, QueryClient, QueryClientProvider } from '@tanstack/react-query';
 import { initTestI18n } from '@/test-utils/i18n';
 import { FIRST_RENDER_TIMEOUT_MS } from '@/test-utils/timeouts';
 import { useUiTheme } from '@/lib/ui-theme';
@@ -180,6 +185,36 @@ it('offers the three themes and saves the pick on the account, then applies it',
     }),
   );
   await waitFor(() => expect(useUiTheme.getState().theme).toBe('high-contrast'));
+});
+
+it('keeps the typed name, follows a change made in the portal and sends the name only', async () => {
+  mockPatch.mockResolvedValue(BASE_DRIVER);
+  const screen = await renderScreen();
+  expect(mockAuthState.refreshDriver).toHaveBeenCalledTimes(1);
+  await fireEvent.changeText(screen.getByTestId('personal-firstName'), 'Augusta');
+  mockAuthState.driver = {
+    ...BASE_DRIVER,
+    uiTheme: 'soft',
+    firstName: 'A.',
+    lastName: 'King',
+    phone: '+12015550199',
+  };
+  // Back in front: the profile is read again.
+  await act(async () => {
+    focusManager.setFocused(false);
+    focusManager.setFocused(true);
+  });
+  expect(mockAuthState.refreshDriver).toHaveBeenCalledTimes(2);
+  await fireEvent.changeText(screen.getByTestId('personal-firstName'), 'Augusta Ada');
+  expect(screen.getByTestId('personal-lastName').props.value).toBe('King');
+  expect(screen.getByTestId('personal-phone').props.value).toContain('0199');
+  expect(screen.getByTestId('personal-ui-theme')).toHaveTextContent('Soft');
+  await fireEvent.press(screen.getByText('Save'));
+  await waitFor(() =>
+    expect(mockPatch).toHaveBeenCalledWith('/v1/portal/driver/profile', {
+      firstName: 'Augusta Ada',
+    }),
+  );
 });
 
 it('sends no theme when it did not change', async () => {

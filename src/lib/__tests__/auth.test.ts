@@ -453,6 +453,34 @@ describe('logout', () => {
 });
 
 describe('local state actions', () => {
+  it('refreshDriver reads the profile, and keeps the one it has when that fails', async () => {
+    const m = load();
+    const store = m.auth.useAuth;
+    store.getState().setDriver(driver);
+    m.api.get.mockResolvedValueOnce({ ...driver, firstName: 'New' });
+    await store.getState().refreshDriver();
+    expect(store.getState().driver?.firstName).toBe('New');
+    m.api.get.mockRejectedValueOnce(new Error('down'));
+    await store.getState().refreshDriver();
+    expect(store.getState().driver?.firstName).toBe('New');
+  });
+
+  it('refreshDriver drops an answer older than a save or a sign-in', async () => {
+    const m = load();
+    const store = m.auth.useAuth;
+    store.getState().setDriver(driver);
+    m.api.get.mockResolvedValueOnce({ ...driver, firstName: 'Old' });
+    const read = store.getState().refreshDriver();
+    store.getState().setDriver({ ...driver, firstName: 'Saved' });
+    await read;
+    expect(store.getState().driver?.firstName).toBe('Saved');
+    m.api.get.mockResolvedValueOnce({ ...driver, firstName: 'Old' });
+    const before = store.getState().refreshDriver();
+    await m.session.clearSession();
+    await before;
+    expect(store.getState().driver?.firstName).toBe('Saved');
+  });
+
   it('setDriver replaces the driver', () => {
     const m = load();
     m.auth.useAuth.getState().setDriver(driver);

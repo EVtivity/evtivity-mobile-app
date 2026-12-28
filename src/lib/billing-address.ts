@@ -46,14 +46,13 @@ export function toBillingAddressForm(
   return form;
 }
 
-/** The PATCH body of a form: trimmed values, a blank field sent as null (clears it). */
-export function toBillingAddressBody(form: BillingAddressForm): DriverBillingAddress {
-  const body = {} as DriverBillingAddress;
-  for (const { key } of BILLING_ADDRESS_FIELDS) {
-    const value = form[key].trim();
-    body[key] = value === '' ? null : value;
-  }
-  return body;
+/** The PATCH body of the edited fields: trimmed values, a blank field sent as null (clears it). */
+export function toBillingAddressBody(
+  edited: Partial<BillingAddressForm>,
+): Partial<DriverBillingAddress> {
+  return Object.fromEntries(
+    Object.entries(edited).map(([key, value]) => [key, value.trim() === '' ? null : value.trim()]),
+  );
 }
 
 /** True when no address line is set (the name alone is not an address). */

@@ -29,6 +29,7 @@ const mockAuthState = {
   biometricEnabled: false,
   setBiometricEnabled: jest.fn(),
   setDriver: jest.fn(),
+  refreshDriver: jest.fn(async () => undefined),
   driver: {
     id: 'drv_1',
     firstName: 'Ada',

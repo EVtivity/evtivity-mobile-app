@@ -1,10 +1,18 @@
 // Copyright (c) 2024-2027 EVtivity. All rights reserved.
 // SPDX-License-Identifier: BUSL-1.1
 
-import { useQuery, useInfiniteQuery, useMutation, useQueryClient } from '@tanstack/react-query';
+import React from 'react';
+import {
+  focusManager,
+  useQuery,
+  useInfiniteQuery,
+  useMutation,
+  useQueryClient,
+} from '@tanstack/react-query';
 import { api } from '@/lib/api';
 import { useAuth } from '@/lib/auth';
 import { registerPushToken } from '@/lib/push';
+import { useScreenFocused } from '@/lib/use-screen-query';
 import type { MfaFactorState } from '@/lib/mfa';
 import type { PriceDisplay } from '@/lib/price-display';
 import type { UiTheme } from '@/lib/ui-theme';
@@ -52,18 +60,19 @@ export function useDriverBillingAddress() {
   return {
     address: query.data?.billingAddress ?? undefined,
     billing: query.data?.billing,
-    isLoading: query.isLoading,
-    refetch: query.refetch,
+    query,
   };
 }
 
-// A null field clears it.
+// The edited fields only; null clears one.
 export function useUpdateBillingAddress() {
   const qc = useQueryClient();
   return useMutation({
-    mutationFn: (input: DriverBillingAddress) =>
-      api.patch<unknown>('/v1/portal/driver/billing-address', input),
-    onSuccess: () => {
+    mutationFn: (input: Partial<DriverBillingAddress>) =>
+      api.patch<DriverBillingAddress>('/v1/portal/driver/billing-address', input),
+    onSuccess: (billingAddress) => {
+      // The form shows the stored address again as soon as it is saved.
+      qc.setQueryData<DriverMe>(DRIVER_ME_KEY, (me) => me && { ...me, billingAddress });
       void qc.invalidateQueries({ queryKey: DRIVER_ME_KEY });
     },
   });
@@ -114,6 +123,22 @@ interface UpdateProfileInput {
   distanceUnit?: 'miles' | 'km';
   // Null follows the company setting company.priceDisplay.
   priceDisplay?: PriceDisplay | null;
+}
+
+/**
+ * Reads the profile again when its form comes into view and when the app comes
+ * back to the front: the driver changes it in the portal too, an operator in the CSMS.
+ */
+export function useFreshDriver(): void {
+  const focused = useScreenFocused();
+  const refreshDriver = useAuth((s) => s.refreshDriver);
+  React.useEffect(() => {
+    if (!focused) return;
+    void refreshDriver();
+    return focusManager.subscribe((active) => {
+      if (active) void refreshDriver();
+    });
+  }, [focused, refreshDriver]);
 }
 
 export function useUpdateProfile() {
@@ -262,16 +287,17 @@ export function useDeleteVehicle() {
   });
 }
 
-// Autocharge on or off (PATCH /v1/portal/vehicles/:id).
-/** Saves a vehicle's color and body type (null removes one). */
+interface VehicleAppearance {
+  color: string | null;
+  bodyType: string | null;
+}
+
+/** Saves the color or the body type of a vehicle, or both (null removes one). */
 export function useUpdateVehicleAppearance() {
   const qc = useQueryClient();
   return useMutation({
-    mutationFn: (input: { id: string; color: string | null; bodyType: string | null }) =>
-      api.patch<Vehicle>(`/v1/portal/vehicles/${encodeURIComponent(input.id)}`, {
-        color: input.color,
-        bodyType: input.bodyType,
-      }),
+    mutationFn: ({ id, ...change }: { id: string } & Partial<VehicleAppearance>) =>
+      api.patch<Vehicle>(`/v1/portal/vehicles/${encodeURIComponent(id)}`, change),
     onSuccess: (updated) => {
       qc.setQueryData<Vehicle[]>(
         ['vehicles'],
@@ -285,6 +311,7 @@ export function useUpdateVehicleAppearance() {
   });
 }
 
+// Autocharge on or off (PATCH /v1/portal/vehicles/:id).
 export function useSetVehicleAutocharge() {
   const qc = useQueryClient();
   return useMutation({
