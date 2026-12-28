@@ -465,6 +465,17 @@ describe('local state actions', () => {
     expect(store.getState().driver?.firstName).toBe('New');
   });
 
+  it('refreshDriver takes the newest of two answers', async () => {
+    const m = load();
+    const store = m.auth.useAuth;
+    store.getState().setDriver(driver);
+    m.api.get.mockResolvedValueOnce({ ...driver, firstName: 'Old' });
+    m.api.get.mockResolvedValueOnce({ ...driver, firstName: 'New' });
+    const { refreshDriver } = store.getState();
+    await Promise.all([refreshDriver(), refreshDriver()]);
+    expect(store.getState().driver?.firstName).toBe('New');
+  });
+
   it('refreshDriver drops an answer older than a save or a sign-in', async () => {
     const m = load();
     const store = m.auth.useAuth;

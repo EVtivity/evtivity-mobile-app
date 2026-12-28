@@ -142,6 +142,9 @@ async function readMe(): Promise<{ driver: Driver | null; legal: LegalGateState 
   }
 }
 
+/** The newest `refreshDriver`: an older one that is still on its way does not count. */
+let lastRefresh = 0;
+
 export const useAuth = create<AuthState>((set, get) => ({
   status: 'loading',
   driver: null,
@@ -326,9 +329,11 @@ export const useAuth = create<AuthState>((set, get) => ({
   refreshDriver: async () => {
     const epoch = sessionEpoch();
     const before = get().driver;
+    const refresh = ++lastRefresh;
     const read = await api.get<Driver>('/v1/portal/auth/me').catch(() => null);
     // A profile saved meanwhile is newer than this answer.
-    if (read != null && epoch === sessionEpoch() && get().driver === before) set({ driver: read });
+    if (read == null || refresh !== lastRefresh) return;
+    if (epoch === sessionEpoch() && get().driver === before) set({ driver: read });
   },
 
   lock: () => set({ locked: true }),
