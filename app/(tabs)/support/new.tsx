@@ -33,6 +33,15 @@ import {
   type CreateCaseInput,
   type DriverAiConsentDecision,
 } from '@/features/support';
+import { useDraft } from '@/lib/draft';
+
+interface CaseDraft {
+  subject: string;
+  description: string;
+  category: SupportCategory;
+}
+
+const EMPTY_DRAFT: CaseDraft = { subject: '', description: '', category: 'general_inquiry' };
 
 export default function NewSupportCaseScreen(): React.JSX.Element {
   const surfaceVars = useSurfaceTextVars();
@@ -45,9 +54,12 @@ export default function NewSupportCaseScreen(): React.JSX.Element {
   const driverAi = useDriverAiNoticeVersion();
   const { data: branding } = useBranding();
 
-  const [subject, setSubject] = React.useState('');
-  const [description, setDescription] = React.useState('');
-  const [category, setCategory] = React.useState<SupportCategory>('general_inquiry');
+  const [draft, setDraft] = useDraft<CaseDraft>(
+    `support-new:${params.sessionId ?? ''}:${params.stationId ?? ''}`,
+    EMPTY_DRAFT,
+  );
+  const { subject, description, category } = draft;
+  const edit = (change: Partial<CaseDraft>): void => setDraft((now) => ({ ...now, ...change }));
   const [pickerOpen, setPickerOpen] = React.useState(false);
   // The driver's AI choice for this request: none until a press, never
   // remembered across cases.
@@ -83,6 +95,7 @@ export default function NewSupportCaseScreen(): React.JSX.Element {
 
     try {
       const created = await create.mutateAsync(input);
+      setDraft(EMPTY_DRAFT);
       toast.show(t('support.caseCreated'), 'success');
       router.replace({ pathname: '/support/[id]', params: { id: created.id } });
     } catch (err) {
@@ -149,7 +162,7 @@ export default function NewSupportCaseScreen(): React.JSX.Element {
         testID="support-subject"
         label={t('support.subject')}
         value={subject}
-        onChangeText={setSubject}
+        onChangeText={(value) => edit({ subject: value })}
         maxLength={255}
       />
 
@@ -171,7 +184,7 @@ export default function NewSupportCaseScreen(): React.JSX.Element {
         testID="support-description"
         label={t('support.description')}
         value={description}
-        onChangeText={setDescription}
+        onChangeText={(value) => edit({ description: value })}
         multiline
         numberOfLines={5}
         maxLength={5000}
@@ -199,7 +212,7 @@ export default function NewSupportCaseScreen(): React.JSX.Element {
               label={t(`support.categories.${c}`)}
               selected={c === category}
               onPress={() => {
-                setCategory(c);
+                edit({ category: c });
                 setPickerOpen(false);
               }}
             />

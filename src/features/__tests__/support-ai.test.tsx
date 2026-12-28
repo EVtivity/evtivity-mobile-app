@@ -499,6 +499,50 @@ describe('TC-AI-DR-UI-06 case screen AI step', () => {
 
 // Owner decision 2026-11-13: the driver closes the own case, and a message
 // reopens a resolved or closed case, so the composer stays.
+describe('what the driver writes', () => {
+  beforeEach(() => {
+    features = FEATURES_OFF;
+    caseDetail = detail({ consent: 'declined', state: null }, { status: 'open' });
+    mockParams.current = { id: 'c1' };
+  });
+
+  it('keeps a reply when the screen goes away, until it is sent', async () => {
+    const first = await renderWithQuery(<SupportCaseDetailScreen />);
+    await fireEvent.changeText(await first.findByTestId('support-reply-input'), 'Still broken');
+    // The biometric lock replaces every screen when the app leaves the foreground.
+    await first.unmount();
+    const again = await renderWithQuery(<SupportCaseDetailScreen />);
+    const input = await again.findByTestId('support-reply-input');
+    expect(input.props.value).toBe('Still broken');
+    let answer: (reply: unknown) => void = () => undefined;
+    mockPost.mockReturnValue(new Promise((resolve) => (answer = resolve)));
+    await fireEvent.press(again.getByTestId('support-reply-send'));
+    await fireEvent.changeText(input, 'It is port 2');
+    await act(async () => answer({ id: 3 }));
+    // Typed while the reply was on its way.
+    expect(again.getByTestId('support-reply-input').props.value).toBe('It is port 2');
+    mockPost.mockResolvedValue({ id: 4 });
+    await fireEvent.press(again.getByTestId('support-reply-send'));
+    await waitFor(() => expect(again.getByTestId('support-reply-input').props.value).toBe(''));
+  });
+
+  it('keeps a new request when the screen goes away, until it is sent', async () => {
+    mockParams.current = {};
+    const first = await renderWithQuery(<NewSupportCaseScreen />);
+    await first.findByTestId('support-subject');
+    await fillForm(first);
+    await first.unmount();
+    const again = await renderWithQuery(<NewSupportCaseScreen />);
+    expect((await again.findByTestId('support-description')).props.value).toBe('It stopped');
+    mockPost.mockResolvedValue({ id: 'c9' });
+    await fireEvent.press(again.getByTestId('support-submit'));
+    await waitFor(() => expect(mockReplace).toHaveBeenCalled());
+    await again.unmount();
+    const next = await renderWithQuery(<NewSupportCaseScreen />);
+    expect((await next.findByTestId('support-subject')).props.value).toBe('');
+  });
+});
+
 describe('Close Case on the case screen', () => {
   beforeEach(() => {
     mockParams.current = { id: 'c1' };

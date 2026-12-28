@@ -29,6 +29,7 @@ import { cn } from '@/lib/cn';
 import { formatDate } from '@/lib/format';
 import { isCaseEnded, useCloseCase, useSupportCase, useReplyCase } from '@/features/support';
 import { supportCaseStatusVariant } from '@/lib/status-variants';
+import { useDraft } from '@/lib/draft';
 
 export default function SupportCaseDetailScreen(): React.JSX.Element {
   const surfaceVars = useSurfaceTextVars();
@@ -42,7 +43,7 @@ export default function SupportCaseDetailScreen(): React.JSX.Element {
   const closeCase = useCloseCase(caseId);
   const confirm = useConfirm();
 
-  const [text, setText] = React.useState('');
+  const [text, setText] = useDraft(`support-reply:${caseId}`, '');
   const scrollRef = React.useRef<ScrollView>(null);
 
   const messages = detail.data?.messages ?? [];
@@ -64,7 +65,8 @@ export default function SupportCaseDetailScreen(): React.JSX.Element {
     if (body.length === 0) return;
     try {
       await reply.mutateAsync(body);
-      setText('');
+      // What was typed while the message was on its way stays.
+      setText((typed) => (typed.trim() === body ? '' : typed));
       // useReplyCase invalidates this case on success, which refetches it.
     } catch (err) {
       showApiError(err);
