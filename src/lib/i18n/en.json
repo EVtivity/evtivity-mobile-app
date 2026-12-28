@@ -1071,7 +1071,10 @@
     "ALREADY_VERIFIED": "Your email address is already confirmed.",
     "VERIFICATION_RESEND_LIMITED": "Too many confirmation emails. Wait before you request another one.",
     "RESERVATION_FEES_CHANGED": "The fees changed while you were choosing. Check them and confirm again.",
-    "RESERVATION_CANCEL_FEE_CHANGED": "The cancellation costs another amount now. Check it before you cancel."
+    "RESERVATION_CANCEL_FEE_CHANGED": "The cancellation costs another amount now. Check it before you cancel.",
+    "EVSE_ALREADY_RESERVED": "This connector is reserved now. Choose another connector or a later start.",
+    "EVSE_OUT_OF_SERVICE": "This connector is out of service now, for example for maintenance. Choose another connector or a later start.",
+    "STATION_NO_FREE_CONNECTOR": "The station has no free connector now. Choose another station or a later start."
   },
   "errorsWithValues": {
     "RATE_LIMITED": "Too many requests. Try again in {{wait}}.",

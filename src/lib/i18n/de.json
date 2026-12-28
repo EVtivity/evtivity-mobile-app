@@ -1071,7 +1071,10 @@
     "ALREADY_VERIFIED": "Deine E-Mail-Adresse ist bereits bestätigt.",
     "VERIFICATION_RESEND_LIMITED": "Zu viele Bestätigungs-E-Mails. Warte, bevor du eine weitere anforderst.",
     "RESERVATION_FEES_CHANGED": "Die Gebühren haben sich inzwischen geändert. Prüfe sie und bestätige noch einmal.",
-    "RESERVATION_CANCEL_FEE_CHANGED": "Die Stornierung kostet jetzt einen anderen Betrag. Prüfe ihn, bevor du stornierst."
+    "RESERVATION_CANCEL_FEE_CHANGED": "Die Stornierung kostet jetzt einen anderen Betrag. Prüfe ihn, bevor du stornierst.",
+    "EVSE_ALREADY_RESERVED": "Dieser Anschluss ist gerade reserviert. Wähle einen anderen Anschluss oder einen späteren Beginn.",
+    "EVSE_OUT_OF_SERVICE": "Dieser Anschluss ist gerade außer Betrieb, zum Beispiel wegen Wartung. Wähle einen anderen Anschluss oder einen späteren Beginn.",
+    "STATION_NO_FREE_CONNECTOR": "Die Station hat gerade keinen freien Anschluss. Wähle eine andere Station oder einen späteren Beginn."
   },
   "errorsWithValues": {
     "RATE_LIMITED": "Zu viele Anfragen. Versuche es in {{wait}} erneut.",

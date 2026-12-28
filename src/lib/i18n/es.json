@@ -1071,7 +1071,10 @@
     "ALREADY_VERIFIED": "Su dirección de correo electrónico ya está confirmada.",
     "VERIFICATION_RESEND_LIMITED": "Demasiados correos de confirmación. Espere antes de solicitar otro.",
     "RESERVATION_FEES_CHANGED": "Las tarifas han cambiado mientras elegía. Compruébelas y vuelva a confirmar.",
-    "RESERVATION_CANCEL_FEE_CHANGED": "La cancelación cuesta ahora otro importe. Compruébelo antes de cancelar."
+    "RESERVATION_CANCEL_FEE_CHANGED": "La cancelación cuesta ahora otro importe. Compruébelo antes de cancelar.",
+    "EVSE_ALREADY_RESERVED": "Este conector está reservado ahora. Elija otro conector o un inicio más tardío.",
+    "EVSE_OUT_OF_SERVICE": "Este conector está fuera de servicio ahora, por ejemplo por mantenimiento. Elija otro conector o un inicio más tardío.",
+    "STATION_NO_FREE_CONNECTOR": "La estación no tiene ningún conector libre ahora. Elija otra estación o un inicio más tardío."
   },
   "errorsWithValues": {
     "RATE_LIMITED": "Demasiadas solicitudes. Inténtelo de nuevo en {{wait}}.",

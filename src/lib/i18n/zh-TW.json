@@ -1071,7 +1071,10 @@
     "ALREADY_VERIFIED": "您的電子郵件地址已確認。",
     "VERIFICATION_RESEND_LIMITED": "確認郵件寄送過多。請稍後再要求。",
     "RESERVATION_FEES_CHANGED": "您選擇期間費用已變更。請核對後再次確認。",
-    "RESERVATION_CANCEL_FEE_CHANGED": "取消費用現已變更。請先確認金額再取消。"
+    "RESERVATION_CANCEL_FEE_CHANGED": "取消費用現已變更。請先確認金額再取消。",
+    "EVSE_ALREADY_RESERVED": "此連接器目前已被預約。請選擇其他連接器或較晚的開始時間。",
+    "EVSE_OUT_OF_SERVICE": "此連接器目前停用，例如因維護。請選擇其他連接器或較晚的開始時間。",
+    "STATION_NO_FREE_CONNECTOR": "此充電樁目前沒有空閒的連接器。請選擇其他充電樁或較晚的開始時間。"
   },
   "errorsWithValues": {
     "RATE_LIMITED": "請求過多。請在{{wait}}後再試一次。",

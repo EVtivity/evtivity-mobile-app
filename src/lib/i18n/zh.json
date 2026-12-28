@@ -1071,7 +1071,10 @@
     "ALREADY_VERIFIED": "您的邮箱地址已确认。",
     "VERIFICATION_RESEND_LIMITED": "确认邮件发送过多。请稍后再请求。",
     "RESERVATION_FEES_CHANGED": "您选择期间费用已变更。请核对后再次确认。",
-    "RESERVATION_CANCEL_FEE_CHANGED": "取消费用现已变更。请先确认金额再取消。"
+    "RESERVATION_CANCEL_FEE_CHANGED": "取消费用现已变更。请先确认金额再取消。",
+    "EVSE_ALREADY_RESERVED": "该连接器目前已被预约。请选择其他连接器或更晚的开始时间。",
+    "EVSE_OUT_OF_SERVICE": "该连接器目前停用，例如因维护。请选择其他连接器或更晚的开始时间。",
+    "STATION_NO_FREE_CONNECTOR": "该充电桩目前没有空闲的连接器。请选择其他充电桩或更晚的开始时间。"
   },
   "errorsWithValues": {
     "RATE_LIMITED": "请求过多。请在{{wait}}后重试。",
