@@ -392,6 +392,8 @@ export default function VehiclesScreen(): React.JSX.Element {
               options={makes.map((m) => ({ value: m, label: m }))}
               value={make}
               onSelect={(m) => {
+                // A model belongs to one make. A tap on the chosen make changes nothing.
+                if (m === make) return;
                 setMake(m);
                 setModel('');
               }}

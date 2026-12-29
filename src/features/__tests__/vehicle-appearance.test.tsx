@@ -45,14 +45,16 @@ jest.mock('@/components/ui', () => {
     title,
     testID,
     onPress,
+    disabled,
   }: {
     title: string;
     testID?: string;
     onPress?: () => void;
+    disabled?: boolean;
   }) =>
     React.createElement(
       RN.Pressable,
-      { testID, onPress, accessibilityRole: 'button' },
+      { testID, onPress, disabled, accessibilityRole: 'button' },
       React.createElement(Text, null, title),
     );
   return {
@@ -179,8 +181,11 @@ beforeEach(() => {
     if (path === '/v1/portal/features') return Promise.resolve({});
     if (path === '/v1/portal/vehicles/lookup') {
       return Promise.resolve({
-        makes: ['Ford'],
-        models: [{ make: 'Ford', model: 'F-150 Lightning' }],
+        makes: ['Ford', 'Tesla'],
+        models: [
+          { make: 'Ford', model: 'F-150 Lightning' },
+          { make: 'Tesla', model: 'Model 3' },
+        ],
       });
     }
     return Promise.reject(new Error(`unexpected GET ${path}`));
@@ -240,6 +245,28 @@ describe('Vehicles screen color and body type', () => {
       expect(mockPatch).toHaveBeenCalledWith('/v1/portal/vehicles/veh_1', {
         color: null,
         bodyType: null,
+      }),
+    );
+  });
+
+  it('clears the model when another make is chosen, and keeps it for the same make', async () => {
+    mockPost.mockResolvedValue({ id: 'veh_2' });
+    const screen = await renderScreen();
+    await fireEvent.press(screen.getByTestId('vehicle-add'));
+    await fireEvent.press(await screen.findByTestId('chip-Ford'));
+    await fireEvent.press(await screen.findByTestId('chip-F-150 Lightning'));
+    // Another make: Add waits for a model of it.
+    await fireEvent.press(screen.getByTestId('chip-Tesla'));
+    await fireEvent.press(screen.getByTestId('vehicle-submit'));
+    expect(mockPost).not.toHaveBeenCalled();
+    // The same make again: the chosen model stays.
+    await fireEvent.press(screen.getByTestId('chip-Model 3'));
+    await fireEvent.press(screen.getByTestId('chip-Tesla'));
+    await fireEvent.press(screen.getByTestId('vehicle-submit'));
+    await waitFor(() =>
+      expect(mockPost).toHaveBeenCalledWith('/v1/portal/vehicles', {
+        make: 'Tesla',
+        model: 'Model 3',
       }),
     );
   });
