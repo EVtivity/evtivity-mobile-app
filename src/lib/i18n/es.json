@@ -435,6 +435,7 @@
     "cancel": "Cancelar la reserva",
     "cancelMessage": "Esta reserva se cancelará.",
     "cancelled": "Reserva cancelada",
+    "newTurnedOff": "Las reservas nuevas están desactivadas. Las existentes se mantienen y se pueden cancelar.",
     "none": "Sin reservas",
     "starts": "Comienza",
     "expires": "Expira",

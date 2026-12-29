@@ -114,6 +114,12 @@ export function useSupportEnabled(): boolean {
   return isSupportEnabled(data);
 }
 
+// Whether new reservations can be made. Only an explicit false turns them off;
+// the reservations a driver already has stay, and can be cancelled.
+export function useReservationsEnabled(): boolean {
+  return useFeatures().data?.reservationEnabled !== false;
+}
+
 // Whether fleet management is on. Only an explicit false turns the fleet
 // screens off (the API leaves the fleet fields out then too).
 export function isFleetEnabled(features: Pick<Features, 'fleetEnabled'> | undefined): boolean {

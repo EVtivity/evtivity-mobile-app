@@ -5,7 +5,6 @@
 // force, free and not charged, and how long a stop is waited for.
 
 const mockData: { current: Record<string, unknown> } = { current: {} };
-const mockReservations = { current: true };
 const mockStop = jest.fn();
 const READ_AT = Date.parse('2026-01-01T11:00:00Z');
 
@@ -46,7 +45,7 @@ jest.mock('@/components/SessionVehicleIdCard', () => ({ SessionVehicleIdCard: ()
 jest.mock('@/features/price-display', () => ({ usePriceDisplay: () => 'gross' }));
 jest.mock('@/features/app-info', () => ({
   useSupportEnabled: () => false,
-  useFeatures: () => ({ data: { reservationEnabled: mockReservations.current } }),
+  useFeatures: () => ({ data: { reservationEnabled: false } }),
 }));
 jest.mock('@/features/account', () => ({ useVehicles: () => ({ data: [] }) }));
 jest.mock('@/lib/auth', () => ({ useAuth: () => 'km' }));
@@ -102,7 +101,6 @@ beforeAll(async () => {
 }, FIRST_RENDER_TIMEOUT_MS);
 beforeEach(() => {
   jest.clearAllMocks();
-  mockReservations.current = true;
 });
 
 it('says when the idle fee starts, and since when it counts', async () => {
@@ -156,12 +154,11 @@ it.each([
   expect(screen.getByTestId('session-cost-value')).toHaveTextContent(text);
 });
 
-it('links to the reservation only while reservations are on', async () => {
+it('links to the reservation of the session, also while reservations are off', async () => {
   await open({ reservationId: 'rsv_1' });
   expect(screen.getByText(detail.reservation)).toBeTruthy();
   await screen.unmount();
-  mockReservations.current = false;
-  await open({ reservationId: 'rsv_1' });
+  await open({});
   expect(screen.queryByText(detail.reservation)).toBeNull();
 });
 

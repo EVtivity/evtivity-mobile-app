@@ -48,7 +48,7 @@ import { SessionCharts } from '@/components/charts/SessionCharts';
 import { SessionVehicleIdCard } from '@/components/SessionVehicleIdCard';
 import { DetailRow as Row, SessionCostRows } from '@/components/SessionCostRows';
 import { usePriceDisplay } from '@/features/price-display';
-import { useFeatures, useSupportEnabled } from '@/features/app-info';
+import { useSupportEnabled } from '@/features/app-info';
 import { SessionNotes } from '@/components/SessionNotes';
 import { currentPriceLine } from '@/lib/price-rows';
 import { sessionCostText } from '@/lib/session-cost';
@@ -170,7 +170,6 @@ export default function SessionScreen(): React.JSX.Element {
   const chargingPointPath = useChargingPointPath();
   const router = useRouter();
   const supportEnabled = useSupportEnabled();
-  const reservationsOn = useFeatures().data?.reservationEnabled !== false;
   const toast = useToast();
   const showApiError = useApiErrorToast();
   const confirm = useConfirm();
@@ -414,7 +413,7 @@ export default function SessionScreen(): React.JSX.Element {
         </View>
       </Card>
 
-      {data.reservationId != null && reservationsOn ? (
+      {data.reservationId != null ? (
         <Card className="py-0">
           <ListRow
             title={t('charge.detail.reservation')}

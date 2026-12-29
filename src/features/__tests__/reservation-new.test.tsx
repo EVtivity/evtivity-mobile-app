@@ -392,3 +392,12 @@ describe('a lost answer', () => {
     expect(mockPost).toHaveBeenCalledTimes(1);
   });
 });
+
+it('says that new reservations are off instead of showing the form', async () => {
+  features = { currency: 'USD', reservationEnabled: false };
+  await open();
+  expect(
+    screen.getByText('New reservations are turned off. Existing ones stay and can be cancelled.'),
+  ).toBeTruthy();
+  expect(screen.queryByTestId('reservation-submit')).toBeNull();
+});

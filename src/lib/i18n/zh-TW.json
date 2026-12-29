@@ -435,6 +435,7 @@
     "cancel": "取消預約",
     "cancelMessage": "此預約將被取消。",
     "cancelled": "預約已取消",
+    "newTurnedOff": "新預約已關閉。現有預約保留，並且可以取消。",
     "none": "沒有預約",
     "starts": "開始",
     "expires": "到期",

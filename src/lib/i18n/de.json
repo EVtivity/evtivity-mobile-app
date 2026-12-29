@@ -435,6 +435,7 @@
     "cancel": "Reservierung stornieren",
     "cancelMessage": "Diese Reservierung wird storniert.",
     "cancelled": "Reservierung storniert",
+    "newTurnedOff": "Neue Reservierungen sind ausgeschaltet. Bestehende bleiben und können storniert werden.",
     "none": "Keine Reservierungen",
     "starts": "Beginnt",
     "expires": "Läuft ab",

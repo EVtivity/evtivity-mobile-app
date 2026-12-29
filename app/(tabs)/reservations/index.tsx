@@ -6,6 +6,7 @@ import { View } from 'react-native';
 import { useRouter } from 'expo-router';
 import { useTranslation } from 'react-i18next';
 import { CalendarClock } from '@/components/icons';
+import { ReservationsOffNote } from '@/components/ReservationsOffNote';
 import { SiteTimeNote } from '@/components/SiteTimeNote';
 import {
   Screen,
@@ -24,6 +25,7 @@ import { hsl } from '@/lib/theme';
 import { formatDateTime } from '@/lib/format';
 import { reservationChargeAmount } from '@/lib/reservation-fee';
 import { reservationStatusVariant } from '@/lib/status-variants';
+import { useReservationsEnabled } from '@/features/app-info';
 import {
   useReservations,
   CANCELLABLE_RESERVATION_STATUSES,
@@ -38,6 +40,7 @@ export default function ReservationsScreen(): React.JSX.Element {
   const { t } = useTranslation();
   const router = useRouter();
 
+  const enabled = useReservationsEnabled();
   const reservations = useReservations();
   const { refreshing, onRefresh } = usePullToRefresh(() => reservations.refetch());
   const { cancel, cancellingId } = useReservationCancel();
@@ -55,7 +58,11 @@ export default function ReservationsScreen(): React.JSX.Element {
     <Screen scroll refreshing={refreshing} onRefresh={onRefresh}>
       <AppHeader />
       <Text variant="h1">{t('reservations.title')}</Text>
-      <AddButton title={t('reservations.new')} onPress={() => router.push('/reservations/new')} />
+      {enabled ? (
+        <AddButton title={t('reservations.new')} onPress={() => router.push('/reservations/new')} />
+      ) : (
+        <ReservationsOffNote />
+      )}
 
       <Segmented<Tab>
         value={tab}

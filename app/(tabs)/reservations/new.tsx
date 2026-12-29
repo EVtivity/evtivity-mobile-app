@@ -26,8 +26,9 @@ import { formatDayKey, formatTime, formatWeekday } from '@/lib/format';
 import { upcomingSlots } from '@/lib/reservation-slots';
 import { SiteTimeNote } from '@/components/SiteTimeNote';
 import { ReservationCosts } from '@/components/ReservationCosts';
+import { ReservationsOffNote } from '@/components/ReservationsOffNote';
 import { usePriceDisplay } from '@/features/price-display';
-import { useFeatures } from '@/features/app-info';
+import { useFeatures, useReservationsEnabled } from '@/features/app-info';
 import { useScreenFocused } from '@/lib/use-screen-query';
 import {
   changedQuote,
@@ -52,6 +53,20 @@ const DATE_DAYS = 7; // Today plus the next six days.
 const MS_PER_MINUTE = 60_000;
 
 export default function NewReservationScreen(): React.JSX.Element {
+  const { t } = useTranslation();
+  if (useReservationsEnabled()) return <NewReservationForm />;
+  return (
+    <Screen scroll>
+      <BackButton />
+      <Text variant="h1" className="mb-4">
+        {t('reservations.new')}
+      </Text>
+      <ReservationsOffNote />
+    </Screen>
+  );
+}
+
+function NewReservationForm(): React.JSX.Element {
   const { t } = useTranslation();
   const router = useRouter();
   const toast = useToast();

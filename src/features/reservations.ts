@@ -2,6 +2,7 @@
 // SPDX-License-Identifier: BUSL-1.1
 
 import { useQuery, useMutation, useQueryClient } from '@tanstack/react-query';
+import { useReservationsEnabled } from '@/features/app-info';
 import { api, ApiError } from '@/lib/api';
 import { isLostAnswer, lookUp } from '@/lib/lost-answer';
 import { sessionEpoch } from '@/lib/session';
@@ -71,13 +72,24 @@ export const UPCOMING_RESERVATION_STATUSES = new Set(['scheduled', 'active', 'in
 // Statuses the driver can still cancel: not the one being charged on.
 export const CANCELLABLE_RESERVATION_STATUSES = new Set(['scheduled', 'active']);
 
-export function useReservations() {
+export function useReservations(enabled = true) {
   // Made and cancelled in the portal, too: read again whenever the list comes into view.
   return useScreenQuery({
     queryKey: RESERVATIONS_KEY,
     queryFn: () => api.getData<ReservationItem>('/v1/portal/reservations'),
     staleTime: 0,
+    enabled,
   });
+}
+
+/**
+ * Whether the app offers the reservations. While the operator has them off, a driver who still
+ * has an upcoming one keeps the way to it. The list is read for that only while they are off.
+ */
+export function useReservationsShown(): boolean {
+  const enabled = useReservationsEnabled();
+  const { data } = useReservations(!enabled);
+  return enabled || (data ?? []).some((r) => UPCOMING_RESERVATION_STATUSES.has(r.status));
 }
 
 // Detail shape from GET /v1/portal/reservations/:id. sessionId is set only when

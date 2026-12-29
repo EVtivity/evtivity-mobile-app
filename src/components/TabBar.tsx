@@ -9,7 +9,7 @@ import { useTranslation } from 'react-i18next';
 import type { BottomTabBarProps } from 'expo-router/js-tabs';
 import { Home, PlugZap, CalendarClock, Activity, User, type LucideIcon } from '@/components/icons';
 import { Text } from '@/components/ui';
-import { useFeatures } from '@/features/app-info';
+import { useReservationsShown } from '@/features/reservations';
 import { hsl, useSurfaceTextVars } from '@/lib/theme';
 import { shadow } from '@/lib/shadow';
 import { tapLight } from '@/lib/haptics';
@@ -57,13 +57,12 @@ export function TabBar({ state, navigation }: BottomTabBarProps): React.JSX.Elem
   const insets = useSafeAreaInsets();
   const surfaceVars = useSurfaceTextVars();
   const { t } = useTranslation();
-  const { data: features } = useFeatures();
   const activeName = state.routes[state.index]?.name;
 
-  // Hide the Reserve tab when the operator has the reservation feature off.
-  // Default to shown until features load so it never flickers.
-  const reservationEnabled = features?.reservationEnabled ?? true;
-  const items = ITEMS.filter((item) => item.name !== 'reservations' || reservationEnabled);
+  // The Reserve tab goes when the operator has reservations off, except for a driver
+  // who still has an upcoming one. Shown until the features load, so it never flickers.
+  const reservationsShown = useReservationsShown();
+  const items = ITEMS.filter((item) => item.name !== 'reservations' || reservationsShown);
 
   return (
     <View
