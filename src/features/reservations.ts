@@ -4,6 +4,7 @@
 import { useQuery, useMutation, useQueryClient } from '@tanstack/react-query';
 import { useReservationsEnabled } from '@/features/app-info';
 import { api, ApiError } from '@/lib/api';
+import { useAuth } from '@/lib/auth';
 import { isLostAnswer, lookUp } from '@/lib/lost-answer';
 import { sessionEpoch } from '@/lib/session';
 import { useScreenQuery } from '@/lib/use-screen-query';
@@ -88,7 +89,8 @@ export function useReservations(enabled = true) {
  */
 export function useReservationsShown(): boolean {
   const enabled = useReservationsEnabled();
-  const { data } = useReservations(!enabled);
+  const signedIn = useAuth((s) => s.status === 'authenticated');
+  const { data } = useReservations(!enabled && signedIn);
   return enabled || (data ?? []).some((r) => UPCOMING_RESERVATION_STATUSES.has(r.status));
 }
 

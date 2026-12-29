@@ -10,7 +10,10 @@ jest.mock('@/lib/api', () => ({
     getData: (...args: unknown[]) => mockGetData(...args),
   },
 }));
-jest.mock('@/lib/auth', () => ({ useAuth: () => null }));
+let mockStatus = 'authenticated';
+jest.mock('@/lib/auth', () => ({
+  useAuth: (select: (s: { status: string }) => unknown) => select({ status: mockStatus }),
+}));
 jest.mock('expo-router', () => ({ useRouter: () => ({ push: jest.fn() }) }));
 jest.mock('react-native-safe-area-context', () => ({ useSafeAreaInsets: () => ({ bottom: 0 }) }));
 jest.mock('react-native-svg', () => new Proxy({ __esModule: true }, { get: () => () => null }));
@@ -74,6 +77,7 @@ beforeEach(() => {
   jest.clearAllMocks();
   features = { reservationEnabled: false };
   mockGetData.mockResolvedValue([]);
+  mockStatus = 'authenticated';
 });
 
 it.each(['scheduled', 'active', 'in_use'])('keeps the tab for a %s reservation', async (status) => {
@@ -98,6 +102,13 @@ it('shows the tab while reservations are on, without reading the list', async ()
   await open(bar);
   expect(screen.getByTestId('tab-reservations')).toBeTruthy();
   expect(mockGetData).not.toHaveBeenCalled();
+});
+
+it('asks for no reservations while nobody is signed in', async () => {
+  mockStatus = 'unauthenticated';
+  await open(bar);
+  expect(mockGetData).not.toHaveBeenCalled();
+  expect(screen.queryByTestId('tab-reservations')).toBeNull();
 });
 
 it('lists the reservations with the note in place of the button', async () => {
